@@ -59,7 +59,11 @@ export function nodeDiagram(s: NodeState): string {
     { x: 66, y: 130, name: 'x₂', value: fmt(s.x2), w: s.w2, wl: 'w₂' },
     { x: 66, y: 214, name: 'bias', value: '1', w: s.b, wl: 'b' },
   ];
-  let out = '';
+  // A soft halo for whatever is firing; ids are unique to this figure.
+  let out =
+    '<defs><filter id="node-glow" x="-60%" y="-60%" width="220%" height="220%">' +
+    '<feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+    '</filter></defs>';
   for (const p of inputs) {
     const ang = Math.atan2(p.y - N.y, p.x - N.x);
     const ex = N.x + N.r * Math.cos(ang);
@@ -89,7 +93,7 @@ export function nodeDiagram(s: NodeState): string {
     out += `<text x="${p.x - 30}" y="${p.y + 5}" text-anchor="end" class="node-name">${p.name}</text>`;
   }
   // The node: a weighted sum on the left, the activation on the right.
-  out += `<circle cx="${N.x}" cy="${N.y}" r="${N.r}" class="node-body"/>`;
+  out += `<circle cx="${N.x}" cy="${N.y}" r="${N.r}" class="node-body${fires ? ' is-firing' : ''}"${fires ? ' filter="url(#node-glow)"' : ''}/>`;
   out += `<line x1="${N.x}" y1="${N.y - N.r}" x2="${N.x}" y2="${N.y + N.r}" class="node-split"/>`;
   out += `<text x="${N.x - 23}" y="${N.y + 4}" text-anchor="middle" class="node-sigma">Σ</text>`;
   out += `<text x="${N.x - 21}" y="${N.y + 23}" text-anchor="middle" class="node-small">${fmt(z)}</text>`;
@@ -101,7 +105,7 @@ export function nodeDiagram(s: NodeState): string {
   const ox = 436;
   out += `<line x1="${N.x + N.r}" y1="${N.y}" x2="${ox - 30}" y2="${N.y}" class="node-out"/>`;
   out += `<path d="M${ox - 30},${N.y} l-8,-4.5 v9 z" class="node-arrow"/>`;
-  out += `<circle cx="${ox}" cy="${N.y}" r="24" class="node-in${fires ? ' is-firing' : ''}"/>`;
+  out += `<circle cx="${ox}" cy="${N.y}" r="24" class="node-in${fires ? ' is-firing' : ''}"${fires ? ' filter="url(#node-glow)"' : ''}/>`;
   out += `<text x="${ox}" y="${N.y + 5}" text-anchor="middle" class="node-val">${fmt(a)}</text>`;
   out += `<text x="${ox}" y="${N.y - 34}" text-anchor="middle" class="node-name">a</text>`;
   out += `<text x="${ox}" y="${N.y + 44}" text-anchor="middle" class="node-state${fires ? ' is-firing' : ''}">${fires ? 'FIRES' : 'QUIET'}</text>`;

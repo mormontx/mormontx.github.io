@@ -1,25 +1,35 @@
 ---
 /**
  * The three moves of every experiment on the lab page: commit to a
- * prediction, test it on the figure, then explain what happened.
+ * prediction, test it on the figure, then explain what happened. Drawn as
+ * the Digital Textbook's "Think About It" panel.
  */
 interface Props {
   n: string;
+  predict: string;
+  try: string;
+  explain: string;
 }
-const { n } = Astro.props;
+const { n, predict, explain } = Astro.props;
+const tryIt = Astro.props.try;
+const items = [
+  ['Predict', predict],
+  ['Try', tryIt],
+  ['Explain', explain],
+];
+const stem = n.replace(/\.0$/, '');
 ---
 
-<div class="lab-inquiry mt-6" role="group" aria-label={`Experiment ${n}: predict, try, explain`}>
-  <div>
-    <p class="meta"><span class="text-accent">{n}.1</span> Predict</p>
-    <p class="mt-2"><slot name="predict" /></p>
-  </div>
-  <div>
-    <p class="meta"><span class="text-accent">{n}.2</span> Try</p>
-    <p class="mt-2"><slot name="try" /></p>
-  </div>
-  <div>
-    <p class="meta"><span class="text-accent">{n}.3</span> Explain</p>
-    <p class="mt-2"><slot name="explain" /></p>
-  </div>
+<div class="tb-think" role="group" aria-label={`Experiment ${n}: predict, try, explain`}>
+  <p class="tb-think-head">Think About It <span class="tb-think-sub">Experiment {n}</span></p>
+  <ol class="tb-think-list">
+    {
+      items.map(([label, text], i) => (
+        <li class="tb-q">
+          <p class="tb-q-num">{stem}.{i + 1} · {label}</p>
+          <p class="tb-q-text">{text}</p>
+        </li>
+      ))
+    }
+  </ol>
 </div>

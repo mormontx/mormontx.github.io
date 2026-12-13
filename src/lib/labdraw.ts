@@ -5,35 +5,45 @@
  */
 import type { Point } from './nn';
 
-/** Class 0 (blue, circle) and class 1 (rose, square): validated for CVD. */
+/**
+ * The Digital Textbook palette. Class 0 is purple (circle), class 1 green
+ * (square): the pair is validated for colour-vision deficiency on white.
+ * Neon green is kept for glows and dark grounds; on white, marks use the
+ * deeper green so they hold 3:1 contrast.
+ */
 export const LAB = {
-  c0: '#2B6CB0',
-  c1: '#B8475C',
-  ink: '#1A1A1A',
-  mute: '#6E6A63',
-  hairline: '#E5E2DC',
-  paper: '#F9F8F6',
-  accent: '#A85D6B',
+  c0: '#7E22CE',
+  c1: '#16A34A',
+  ink: '#1A0F2E',
+  deep: '#2D1B4E',
+  mute: '#6B5F7D',
+  hairline: '#ECE6F5',
+  paper: '#FFFFFF',
+  accent: '#7E22CE',
+  signal: '#16A34A',
 };
 
 type RGB = [number, number, number];
 const rgb = (hex: string): RGB => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as RGB;
 const PAPER = rgb(LAB.paper);
-const INK = rgb(LAB.ink);
+const DEEP = rgb(LAB.deep);
 const C0 = rgb(LAB.c0);
 const C1 = rgb(LAB.c1);
 const mix = (a: RGB, b: RGB, t: number): RGB =>
   [0, 1, 2].map((k) => Math.round(a[k] + (b[k] - a[k]) * t)) as RGB;
 
-/** Diverging: blue tint at 0, paper at 0.5, rose tint at 1. */
+/**
+ * Diverging: purple tint at 0, white at 0.5, green tint at 1. Purple is the
+ * darker hue, so its tint is cut back to match the green one in lightness.
+ */
 export function fieldColor(p: number, strength = 0.42): RGB {
   const t = Math.min(1, Math.abs(p - 0.5) * 2) * strength;
-  return mix(PAPER, p >= 0.5 ? C1 : C0, t);
+  return p >= 0.5 ? mix(PAPER, C1, t) : mix(PAPER, C0, t * 0.7);
 }
 
-/** Sequential, one hue: paper at 0, a soft ink at 1. */
+/** Sequential, one hue: white at 0, a soft night purple at 1. */
 export function levelColor(t: number): RGB {
-  return mix(PAPER, INK, Math.max(0, Math.min(1, t)) * 0.62);
+  return mix(PAPER, DEEP, Math.max(0, Math.min(1, t)) * 0.66);
 }
 
 export interface Domain {
@@ -143,7 +153,7 @@ export function drawGrid(s: Stage, domain: Domain, step: number): void {
   ctx.save();
   ctx.lineWidth = 1;
   for (let v = Math.ceil(domain.min / step) * step; v <= domain.max + 1e-9; v += step) {
-    ctx.strokeStyle = Math.abs(v) < 1e-9 ? 'rgba(26,26,26,0.28)' : 'rgba(26,26,26,0.09)';
+    ctx.strokeStyle = Math.abs(v) < 1e-9 ? 'rgba(26,15,46,0.28)' : 'rgba(26,15,46,0.09)';
     ctx.beginPath();
     ctx.moveTo(Math.round(s.px(v)) + 0.5, y1);
     ctx.lineTo(Math.round(s.px(v)) + 0.5, y0);
@@ -154,7 +164,7 @@ export function drawGrid(s: Stage, domain: Domain, step: number): void {
   ctx.restore();
 }
 
-/** Small mono text in the canvas, e.g. axis names, with a paper halo. */
+/** Small mono text in the canvas, e.g. axis names, with a white halo. */
 export function drawLabel(
   s: Stage,
   text: string,
@@ -169,7 +179,7 @@ export function drawLabel(
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(249,248,246,0.9)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
   ctx.strokeText(text, x, y);
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
@@ -462,10 +472,10 @@ export function columnChart(
       const rr = Math.min(2, bw / 2, h);
       const l = cx - bw / 2;
       const r = cx + bw / 2;
-      out += `<path d="M${l},${y(0)} V${top + rr} Q${l},${top} ${l + rr},${top} H${r - rr} Q${r},${top} ${r},${top + rr} V${y(0)} Z" fill="${LAB.ink}"/>`;
+      out += `<path d="M${l},${y(0)} V${top + rr} Q${l},${top} ${l + rr},${top} H${r - rr} Q${r},${top} ${r},${top + rr} V${y(0)} Z" fill="${LAB.deep}"/>`;
     } else {
       // A clean epoch: a short tick on the baseline, so "zero" is visible.
-      out += `<line x1="${cx - bw / 2}" x2="${cx + bw / 2}" y1="${y(0) - 1}" y2="${y(0) - 1}" stroke="${LAB.accent}" stroke-width="2"/>`;
+      out += `<line x1="${cx - bw / 2}" x2="${cx + bw / 2}" y1="${y(0) - 1}" y2="${y(0) - 1}" stroke="${LAB.signal}" stroke-width="2.5"/>`;
     }
     out += `<rect x="${cx - slot / 2}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent" data-tip="${opts.tip(i, v)}"/>`;
   });

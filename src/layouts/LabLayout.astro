@@ -1,0 +1,259 @@
+---
+/**
+ * The lab pages wear the Digital Textbook's clothes: a night-purple tab bar
+ * with a toxic-green edge, a galaxy-headed sidebar of sections, white pages
+ * framed in green, and a "Think About It" rail that follows the reader.
+ * The rest of the portfolio keeps its paper-and-ink BaseLayout.
+ */
+import '../styles/global.css';
+import '@fontsource-variable/crimson-pro/wght.css';
+import '@fontsource-variable/crimson-pro/wght-italic.css';
+import '../styles/textbook.css';
+import '../styles/lab.css';
+import { site } from '../data/site';
+
+export interface NavItem {
+  href: string;
+  label: string;
+  num?: string;
+  badge?: string;
+  /** Section id for the scroll-spy; omit for links that leave the page. */
+  spy?: string;
+}
+
+export interface ThinkGroup {
+  title: string;
+  items: { label: string; text: string }[];
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  active: 'lab' | 'index';
+  sideTitle: string;
+  sideSub: string;
+  navTopic: string;
+  nav: NavItem[];
+  related?: NavItem[];
+  /** Questions for the rail, keyed by section id. */
+  think?: Record<string, ThinkGroup>;
+}
+
+const { title, description = site.description, active, sideTitle, sideSub, navTopic, nav, related = [], think } = Astro.props;
+
+const fullTitle = `${title} · ${site.siteTitle}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL('/og.png', Astro.site);
+
+const tabs = [
+  { key: 'lab', href: '/lab/a4-neural-networks/', long: 'Lab 01 · Neural Networks', short: 'Neural Networks' },
+  { key: 'index', href: '/lab/', long: 'All Labs', short: 'All Labs' },
+  { key: 'home', href: '/', long: 'Portfolio', short: 'Portfolio' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="theme-color" content="#1A0F2E" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/lab/galaxy.jpg" />
+
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content={site.siteTitle} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="robots" content="index,follow" />
+  </head>
+  <body class="tb">
+    <a href="#main" class="tb-skip">Skip to content</a>
+
+    <header class="tb-tabs">
+      <nav aria-label="Lab">
+        <ul>
+          {
+            tabs.map((t) => (
+              <li>
+                <a href={t.href} class:list={['tb-tab', { 'is-active': t.key === active }]} aria-current={t.key === active ? 'page' : undefined}>
+                  <span class="max-sm:hidden">{t.long}</span>
+                  <span class="sm:hidden">{t.short}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </header>
+
+    <div class="tb-banner lg:hidden" aria-hidden="true">
+      <p class="tb-galaxy-title">{sideTitle}</p>
+      <p class="tb-galaxy-sub">{sideSub}</p>
+    </div>
+
+    <div class="tb-frame">
+      <aside class="tb-side" aria-label="Sections">
+        <div class="tb-galaxy">
+          <p class="tb-galaxy-title">{sideTitle}</p>
+          <p class="tb-galaxy-sub">{sideSub}</p>
+        </div>
+        <nav class="tb-side-nav" aria-label="Sections of this page">
+          <p class="tb-side-topic">{navTopic}</p>
+          <ol>
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={item.href} class="tb-side-link" data-spy={item.spy}>
+                    {item.num && <span class="tb-side-num">{item.num}</span>}
+                    <span class="tb-side-label">
+                      {item.label}
+                      {item.badge && <span class="tb-badge">{item.badge}</span>}
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+          {
+            related.length > 0 && (
+              <>
+                <p class="tb-side-topic mt-6">Related</p>
+                <ol>
+                  {related.map((item) => (
+                    <li>
+                      <a href={item.href} class="tb-side-link">
+                        <span class="tb-side-label">{item.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )
+          }
+        </nav>
+      </aside>
+
+      <main id="main" class:list={['tb-main', { 'has-rail': !!think }]}>
+        <div class="tb-content">
+          <slot />
+        </div>
+        <footer class="tb-foot">
+          <p>
+            <a href="/">{site.siteTitle}</a> · a teaching portfolio by {site.name}
+          </p>
+          <p class="tb-foot-small">Every simulation runs in your browser and is seeded: same settings, same result.</p>
+        </footer>
+      </main>
+    </div>
+
+    {
+      think && (
+        <aside class="tb-rail" data-rail aria-label="Think About It">
+          <button type="button" class="tb-rail-tab" aria-expanded="false" aria-controls="tb-rail-panel" data-rail-toggle>
+            <span class="tb-rail-text">Think About It</span>
+            <span class="tb-rail-arrow" aria-hidden="true">←</span>
+          </button>
+          <div id="tb-rail-panel" class="tb-rail-panel" hidden>
+            <div class="tb-rail-head">
+              <p class="tb-rail-title">Think About It</p>
+              <button type="button" class="tb-rail-close" aria-label="Close Think About It" data-rail-close>→</button>
+            </div>
+            {Object.entries(think).map(([id, g]) => (
+              <div data-think-for={id} hidden>
+                <p class="tb-rail-sub">{g.title}</p>
+                <ol class="tb-rail-list">
+                  {g.items.map((q) => (
+                    <li class="tb-q">
+                      <p class="tb-q-num">{q.label}</p>
+                      <p class="tb-q-text">{q.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+            <p class="tb-rail-foot">The questions follow the section you are reading.</p>
+          </div>
+        </aside>
+      )
+    }
+
+    <script>
+      // Scroll-spy: mark the section being read in the sidebar, and show
+      // that section's questions in the Think About It rail.
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy]')];
+      const sections = links
+        .map((a) => document.getElementById(a.dataset.spy ?? ''))
+        .filter((s): s is HTMLElement => !!s);
+      const groups = [...document.querySelectorAll<HTMLElement>('[data-think-for]')];
+      let current = '';
+
+      const update = () => {
+        if (!sections.length) return;
+        const line = window.innerHeight * 0.3;
+        let id = sections[0].id;
+        for (const s of sections) if (s.getBoundingClientRect().top <= line) id = s.id;
+        if (id === current) return;
+        current = id;
+        for (const a of links) {
+          if (a.dataset.spy === id) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+        }
+        let shown = false;
+        for (const g of groups) {
+          g.hidden = g.dataset.thinkFor !== id;
+          shown ||= !g.hidden;
+        }
+        // A section without questions keeps the last group on screen.
+        if (!shown && groups.length) {
+          const before = sections.slice(0, sections.findIndex((s) => s.id === id) + 1).reverse();
+          const fallback = before.map((s) => groups.find((g) => g.dataset.thinkFor === s.id)).find(Boolean);
+          if (fallback) fallback.hidden = false;
+        }
+      };
+
+      let queued = false;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {
+            queued = false;
+            update();
+          });
+        },
+        { passive: true },
+      );
+      window.addEventListener('resize', update);
+      update();
+
+      const rail = document.querySelector<HTMLElement>('[data-rail]');
+      if (rail) {
+        const toggle = rail.querySelector<HTMLButtonElement>('[data-rail-toggle]')!;
+        const panel = rail.querySelector<HTMLElement>('#tb-rail-panel')!;
+        const close = rail.querySelector<HTMLButtonElement>('[data-rail-close]')!;
+        const set = (open: boolean) => {
+          rail.classList.toggle('is-open', open);
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.hidden = open;
+          panel.hidden = !open;
+          (open ? close : toggle).focus({ preventScroll: true });
+        };
+        toggle.addEventListener('click', () => set(true));
+        close.addEventListener('click', () => set(false));
+        rail.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && rail.classList.contains('is-open')) set(false);
+        });
+      }
+    </script>
+  </body>
+</html>

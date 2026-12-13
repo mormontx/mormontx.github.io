@@ -4,9 +4,9 @@
  * learning topic of IB DP Computer Science, framed as Group 4 science:
  * every figure is an experiment with a prediction, a test and an
  * explanation, and every random choice is seeded so results reproduce.
+ * Dressed in the Digital Textbook's purple and toxic green.
  */
-import '../../styles/lab.css';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import LabLayout, { type NavItem, type ThinkGroup } from '../../layouts/LabLayout.astro';
 import NodeLab from '../../components/lab/NodeLab.astro';
 import GateLab from '../../components/lab/GateLab.astro';
 import PerceptronLab from '../../components/lab/PerceptronLab.astro';
@@ -20,17 +20,91 @@ import perceptronPy from '../../data/lab/perceptron.py?raw';
 import networkPy from '../../data/lab/network.py?raw';
 
 const sections = [
-  { id: 'science', label: 'Computation as a science' },
-  { id: 'node', label: 'The computational node' },
-  { id: 'line', label: 'A node draws a line' },
-  { id: 'learning', label: 'Learning from evidence' },
-  { id: 'network', label: 'From node to network' },
-  { id: 'investigation', label: 'Run it like a scientist' },
-  { id: 'python', label: 'Build it in Python' },
-  { id: 'lesson', label: 'Teaching it' },
-  { id: 'course', label: 'Where it sits in the course' },
+  { id: 'science', label: 'Computation as a science', part: 'Framing' },
+  { id: 'node', label: 'The computational node', part: 'The model', live: true },
+  { id: 'line', label: 'A node draws a line', part: 'Hypothesis and falsification', live: true },
+  { id: 'learning', label: 'Learning from evidence', part: 'Evidence', live: true },
+  { id: 'network', label: 'From node to network', part: 'Measurement', live: true },
+  { id: 'investigation', label: 'Run it like a scientist', part: 'Controlled investigation', live: true },
+  { id: 'python', label: 'Build it in Python', part: 'Build it' },
+  { id: 'lesson', label: 'Teaching it', part: 'Pedagogy' },
+  { id: 'course', label: 'Where it sits in the course', part: 'Syllabus' },
 ];
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
+const pill = (id: string) => `§${num(id)} • ${sections.find((s) => s.id === id)!.part}`;
+
+const nav: NavItem[] = sections.map((s, i) => ({
+  href: `#${s.id}`,
+  spy: s.id,
+  num: String(i).padStart(2, '0'),
+  label: s.label,
+  badge: s.live ? 'Live' : undefined,
+}));
+const related: NavItem[] = [
+  { href: '/structures/01-the-dialectic-room/', label: 'The Dialectic Room' },
+  { href: '/lab/', label: 'All labs' },
+];
+
+/** The experiments: drawn inline as panels, and repeated in the rail. */
+const experiments: Record<string, { n: string; predict: string; try: string; explain: string }> = {
+  node: {
+    n: '1.0',
+    predict: 'Set x₁ = 1 and x₂ = 0. If you make w₁ negative, will the node fire? Decide, and say why, before you drag anything.',
+    try: 'Hold the inputs still and drag b from −3 to 3. Watch the marker travel along the curve. Then switch between step and sigmoid.',
+    explain: 'Why is the bias called a threshold? Rewrite “fires when z ≥ 0” as a condition on w₁x₁ + w₂x₂. What does sigmoid give you that step does not?',
+  },
+  line: {
+    n: '2.0',
+    predict: 'For AND, only (1, 1) should fire. Sketch on paper where the line has to go before you touch a slider.',
+    try: 'Find weights for AND, then OR, then NAND. Then XOR. When you are ready to give up on XOR, press Search.',
+    explain: 'The search checked 29,791 settings and found none. Is that a proof? What does the argument in the box do that no search can?',
+  },
+  learning: {
+    n: '3.0',
+    predict: 'Will the rule learn AND in fewer epochs with η = 0.05 or with η = 0.5? Write the guess down.',
+    try: 'Step through AND one example at a time, reading the log. Then press Run for OR, NAND and XOR. Use New start to repeat from different starting lines.',
+    explain: 'Why does XOR never give a clean pass? Connect your answer to the argument in §02.',
+  },
+  network: {
+    n: '4.0',
+    predict: 'Ring and core, two hidden nodes: can the network fence in the core? How many straight lines does it take to enclose a region?',
+    try: 'Train with 2 hidden nodes, then 3, then 4. Hover over the hidden tiles to read each node’s line. Then take 60 points, noise 0.3 and 8 hidden nodes, and watch the two loss curves.',
+    explain: 'Where do the hidden nodes put their lines, and why there? When train accuracy pulls ahead of test accuracy, what has the network learnt that is not true of the shape?',
+  },
+  investigation: {
+    n: '5.0',
+    predict: 'Before you press Run, sketch the graph you expect: test accuracy against the number of hidden nodes, for the ring and core.',
+    try: 'Run it with 5 trials per setting. Switch to learning rate, then to noise. Then repeat with 10 trials: do any of your conclusions change?',
+    explain: 'Which differences are real, and which are inside the spread? What would your method section need so that someone else could reproduce your graph exactly?',
+  },
+};
+
+const discuss: Record<string, { label: string; text: string }[]> = {
+  science: [{ label: 'Discuss', text: 'Biology, chemistry and physics each run experiments. What would an experiment in computing look like, and what would count as its evidence?' }],
+  python: [{ label: 'Discuss', text: 'Seed 9 gets stuck and seed 1 does not. Is the code wrong, or the start? What test would tell the two apart?' }],
+  lesson: [{ label: 'Exit question', text: 'A network scores 99% on its training data. What else would you need to know before you trusted it?' }],
+  course: [{ label: 'Discuss', text: 'Which people would your training data leave out, and what would the network say about them?' }],
+};
+
+const think: Record<string, ThinkGroup> = Object.fromEntries(
+  sections.map((s) => {
+    const e = experiments[s.id];
+    const title = `§${num(s.id)} · ${s.label}`;
+    if (!e) return [s.id, { title, items: discuss[s.id] ?? [] }];
+    const stem = e.n.replace(/\.0$/, '');
+    return [
+      s.id,
+      {
+        title: `${title} · Experiment ${e.n}`,
+        items: [
+          { label: `${stem}.1 · Predict`, text: e.predict },
+          { label: `${stem}.2 · Try`, text: e.try },
+          { label: `${stem}.3 · Explain`, text: e.explain },
+        ],
+      },
+    ];
+  }),
+);
 
 const spec = [
   ['Course', 'IB DP Computer Science · first assessment 2027'],
@@ -69,40 +143,49 @@ const course = [
   ['Theme B · computational thinking', 'Classes, functions and loops in Python; tracing an algorithm by hand', '§03, §06'],
   ['Theory of knowledge', 'Evidence and proof; what it means to say a machine “knows”', '§02, §04'],
 ];
-
-const linkClass = 'text-accent underline decoration-hairline underline-offset-4 transition-colors hover:decoration-accent';
 ---
 
-<BaseLayout
+<LabLayout
   title="From a Node to a Network"
   description="Lab 01 for IB DP Computer Science, A4 Machine learning: build a neural network from one computational node, with live simulations, Python and a lesson plan, framed as computation in the Group 4 sciences."
+  active="lab"
+  sideTitle="A4 Machine Learning"
+  sideSub="Interactive Lab"
+  navTopic="Lab 01 · From a node to a network"
+  nav={nav}
+  related={related}
+  think={think}
 >
-  <header class="shell pt-16 sm:pt-20">
-    <p class="meta"><a href="/lab/" class="hover:text-accent">Lab</a> 01 · IB DP Computer Science · A4 Machine learning</p>
-    <h1 class="mt-4 font-display text-4xl text-ink sm:text-6xl [text-wrap:balance]">From a Node to a Network</h1>
-    <p class="mt-5 max-w-2xl font-serif text-lg italic text-mute sm:text-xl">
-      Build a neural network the way a scientist builds any model: state a hypothesis, run the experiment, and let the evidence decide. Every figure below runs live in the browser.
+  <header>
+    <span class="tb-pill">Lab 01 • Topic A4 • Machine learning</span>
+    <h1 class="tb-h1">From a Node to a Network</h1>
+    <p class="tb-lede">
+      Build a neural network the way a scientist builds any model: state a hypothesis, run the experiment, and let the evidence decide. <strong>Every figure below runs live in the browser.</strong>
     </p>
 
-    <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-hairline pt-5 sm:grid-cols-3 lg:grid-cols-5">
+    <dl class="tb-spec">
       {
         spec.map(([k, v]) => (
           <div>
-            <dt class="meta">{k}</dt>
-            <dd class="mt-1 font-mono text-sm text-ink">{v}</dd>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
           </div>
         ))
       }
     </dl>
 
-    <nav class="mt-8 border-t border-hairline pt-5" aria-label="Lab sections">
+    <nav class="tb-toc lg:hidden" aria-label="Lab sections">
       <p class="meta">Contents</p>
-      <ol class="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+      <ol>
         {
           sections.map((s, i) => (
             <li>
-              <a href={`#${s.id}`} class="meta transition-colors hover:text-accent">
-                <span class="text-accent">{String(i).padStart(2, '0')}</span> · {s.label}
+              <a href={`#${s.id}`}>
+                <span class="tb-num">{String(i).padStart(2, '0')}</span>
+                <span>
+                  {s.label}
+                  {s.live && <span class="tb-badge">Live</span>}
+                </span>
               </a>
             </li>
           ))
@@ -112,10 +195,10 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
   </header>
 
   <!-- 00 · Computation as a science -->
-  <section id="science" class="shell scroll-mt-8 pt-16 sm:pt-20">
-    <p class="meta text-accent">{num('science')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">Computation as a science</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="science" class="tb-card">
+    <span class="tb-pill">{pill('science')}</span>
+    <h2 class="tb-h2">Computation as a science</h2>
+    <div class="tb-prose mt-5">
       <p>
         In the Diploma Programme, Computer Science sits in Group 4 beside biology, chemistry and physics. That placement is a claim: computing is a way of finding out about the world, with experiments of its own.
       </p>
@@ -127,17 +210,17 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
       </p>
     </div>
 
-    <div class="mt-8 overflow-x-auto">
-      <table class="lab-table min-w-[36rem]">
+    <div class="tb-table-wrap">
+      <table class="tb-table min-w-[34rem]">
         <caption class="sr-only">Practices of science and where they appear in this lab</caption>
         <thead><tr><th>Practice of science</th><th>In this lab</th><th>Where</th></tr></thead>
         <tbody>
           {
             science.map(([a, b, c]) => (
               <tr>
-                <td class="!whitespace-nowrap font-medium">{a}</td>
-                <td class="!whitespace-normal font-serif text-base">{b}</td>
-                <td class="text-mute">{c}</td>
+                <td class="is-key">{a}</td>
+                <td>{b}</td>
+                <td class="is-ref">{c}</td>
               </tr>
             ))
           }
@@ -147,23 +230,19 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
   </section>
 
   <!-- 01 · The computational node -->
-  <section id="node" class="shell scroll-mt-8 pt-20">
-    <p class="meta text-accent">{num('node')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">The computational node</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="node" class="tb-card">
+    <span class="tb-pill">{pill('node')}</span>
+    <h2 class="tb-h2">The computational node</h2>
+    <div class="tb-prose mt-5">
       <p>
-        A node, or artificial neuron, does two things. First it weighs its inputs and adds them up, together with a bias: <span class="font-mono text-base">z = w₁x₁ + w₂x₂ + b</span>. Then it passes that sum through an <em>activation function</em>, which decides how strongly to respond: <span class="font-mono text-base">a = f(z)</span>.
+        A node, or artificial neuron, does two things. First it weighs its inputs and adds them up, together with a bias: <span class="tb-code">z = w₁x₁ + w₂x₂ + b</span>. Then it passes that sum through an <em>activation function</em>, which decides how strongly to respond: <span class="tb-code">a = f(z)</span>.
       </p>
       <p>
         The weights say how much each input matters, and in which direction. The bias says how ready the node is to fire before any input arrives. Nothing else is hidden inside. Bigger networks have far more of these, wired in more elaborate ways, but the part itself stays this simple.
       </p>
     </div>
     <div class="mt-8"><NodeLab /></div>
-    <Inquiry n="1.0">
-      <Fragment slot="predict">Set x₁ = 1 and x₂ = 0. If you make w₁ negative, will the node fire? Decide, and say why, before you drag anything.</Fragment>
-      <Fragment slot="try">Hold the inputs still and drag b from −3 to 3. Watch the marker travel along the curve. Then switch between step and sigmoid.</Fragment>
-      <Fragment slot="explain">Why is the bias called a threshold? Rewrite “fires when z ≥ 0” as a condition on w₁x₁ + w₂x₂. What does sigmoid give you that step does not?</Fragment>
-    </Inquiry>
+    <Inquiry {...experiments.node} />
     <TeacherNote>
       <p>The node fires when <strong>w₁x₁ + w₂x₂ ≥ −b</strong>: the bias sets the bar the weighted evidence has to clear. A negative bias makes the node sceptical; a positive one makes it eager.</p>
       <p>Step gives a verdict; sigmoid gives a degree of confidence that changes smoothly with z. That smoothness is what learning by gradient needs in §04: a small change to a weight makes a small, measurable change to the output. Step’s output does not move at all until it jumps, so it gives the learning nothing to follow.</p>
@@ -172,32 +251,28 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
   </section>
 
   <!-- 02 · A node draws a line -->
-  <section id="line" class="shell scroll-mt-8 pt-20">
-    <p class="meta text-accent">{num('line')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">A node draws a line</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="line" class="tb-card">
+    <span class="tb-pill">{pill('line')}</span>
+    <h2 class="tb-h2">A node draws a line</h2>
+    <div class="tb-prose mt-5">
       <p>
-        Give a step node two inputs that are each 0 or 1 and it becomes a logic gate. Look at it as geometry and something more useful appears. The inputs where z is exactly 0 form a straight line, <span class="font-mono text-base">w₁x₁ + w₂x₂ + b = 0</span>. On one side the node fires; on the other it stays quiet. Changing the weights turns the line; changing the bias slides it.
+        Give a step node two inputs that are each 0 or 1 and it becomes a logic gate. Look at it as geometry and something more useful appears. The inputs where z is exactly 0 form a straight line, <span class="tb-code">w₁x₁ + w₂x₂ + b = 0</span>. On one side the node fires; on the other it stays quiet. Changing the weights turns the line; changing the bias slides it.
       </p>
       <p>
         So here is a hypothesis to test: <em>one node can compute any two-input logic gate.</em>
       </p>
     </div>
     <div class="mt-8"><GateLab /></div>
-    <aside class="mt-6 max-w-[65ch] border-l-2 border-accent bg-white px-5 py-4">
-      <p class="meta text-accent">Why the search finds nothing</p>
-      <p class="mt-2 font-serif text-base leading-relaxed text-ink/85">
-        Suppose some node computes XOR. Row (0, 0) → 0 needs <span class="font-mono text-sm">b &lt; 0</span>. Rows (1, 0) → 1 and (0, 1) → 1 need <span class="font-mono text-sm">w₁ + b ≥ 0</span> and <span class="font-mono text-sm">w₂ + b ≥ 0</span>. Add those two: <span class="font-mono text-sm">w₁ + w₂ + 2b ≥ 0</span>, so <span class="font-mono text-sm">w₁ + w₂ + b ≥ −b &gt; 0</span>. But row (1, 1) → 0 needs <span class="font-mono text-sm">w₁ + w₂ + b &lt; 0</span>. Both cannot hold, so no such weights exist, on any grid, however fine.
+    <aside class="tb-callout mt-6 max-w-[65ch]">
+      <p class="tb-callout-title">Why the search finds nothing</p>
+      <p>
+        Suppose some node computes XOR. Row (0, 0) → 0 needs <span class="tb-code">b &lt; 0</span>. Rows (1, 0) → 1 and (0, 1) → 1 need <span class="tb-code">w₁ + b ≥ 0</span> and <span class="tb-code">w₂ + b ≥ 0</span>. Add those two: <span class="tb-code">w₁ + w₂ + 2b ≥ 0</span>, so <span class="tb-code">w₁ + w₂ + b ≥ −b &gt; 0</span>. But row (1, 1) → 0 needs <span class="tb-code">w₁ + w₂ + b &lt; 0</span>. Both cannot hold, so no such weights exist, on any grid, however fine.
       </p>
-      <p class="mt-3 font-serif text-base leading-relaxed text-ink/85">
+      <p>
         Minsky and Papert made this limit famous in 1969. Their book is often blamed for the decade in which neural-network research lost much of its funding.
       </p>
     </aside>
-    <Inquiry n="2.0">
-      <Fragment slot="predict">For AND, only (1, 1) should fire. Sketch on paper where the line has to go before you touch a slider.</Fragment>
-      <Fragment slot="try">Find weights for AND, then OR, then NAND. Then XOR. When you are ready to give up on XOR, press Search.</Fragment>
-      <Fragment slot="explain">The search checked 29,791 settings and found none. Is that a proof? What does the argument in the box do that no search can?</Fragment>
-    </Inquiry>
+    <Inquiry {...experiments.line} />
     <TeacherNote>
       <p>Let the class fail at XOR for a while before anyone presses Search. The claim worth hearing is the shift from “we can’t find one” to “there isn’t one”, and the question that follows: how could you <strong>know</strong>?</p>
       <p>This is a clean Theory of Knowledge moment. The search is inductive evidence: strong, but always open to a finer grid. The four-line argument is deductive: it covers every possible weight at once. Science leans on the first; mathematics demands the second.</p>
@@ -206,24 +281,22 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
   </section>
 
   <!-- 03 · Learning from evidence -->
-  <section id="learning" class="shell scroll-mt-8 pt-20">
-    <p class="meta text-accent">{num('learning')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">Learning from evidence</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="learning" class="tb-card">
+    <span class="tb-pill">{pill('learning')}</span>
+    <h2 class="tb-h2">Learning from evidence</h2>
+    <div class="tb-prose mt-5">
       <p>
-        Setting weights by hand is design. Machine learning lets the evidence set them. Frank Rosenblatt’s perceptron rule (1958) does it with one line of arithmetic. Show the node an example. If its answer <span class="font-mono text-base">y</span> differs from the target <span class="font-mono text-base">t</span>, move each weight a little in the direction that would have helped:
+        Setting weights by hand is design. Machine learning lets the evidence set them. Frank Rosenblatt’s perceptron rule (1958) does it with one line of arithmetic. Show the node an example. If its answer <span class="tb-code">y</span> differs from the target <span class="tb-code">t</span>, move each weight a little in the direction that would have helped:
       </p>
-      <p class="font-mono text-base text-ink">w ← w + η (t − y) x &nbsp;&nbsp; and &nbsp;&nbsp; b ← b + η (t − y)</p>
       <p>
-        <span class="font-mono text-base">η</span> is the <em>learning rate</em>: how big each correction is. A right answer changes nothing. A wrong one pulls the line towards the example it got wrong. One pass through all the examples is an <em>epoch</em>; training stops after an epoch with no mistakes.
+        <span class="tb-formula">w ← w + η (t − y) x<span class="max-sm:hidden">&nbsp;&nbsp; and &nbsp;&nbsp;</span><br class="sm:hidden" />b ← b + η (t − y)</span>
+      </p>
+      <p>
+        <span class="tb-code">η</span> is the <em>learning rate</em>: how big each correction is. A right answer changes nothing. A wrong one pulls the line towards the example it got wrong. One pass through all the examples is an <em>epoch</em>; training stops after an epoch with no mistakes.
       </p>
     </div>
     <div class="mt-8"><PerceptronLab /></div>
-    <Inquiry n="3.0">
-      <Fragment slot="predict">Will the rule learn AND in fewer epochs with η = 0.05 or with η = 0.5? Write the guess down.</Fragment>
-      <Fragment slot="try">Step through AND one example at a time, reading the log. Then press Run for OR, NAND and XOR. Use New start to repeat from different starting lines.</Fragment>
-      <Fragment slot="explain">Why does XOR never give a clean pass? Connect your answer to the argument in §02.</Fragment>
-    </Inquiry>
+    <Inquiry {...experiments.learning} />
     <TeacherNote>
       <p>The perceptron convergence theorem (Novikoff, 1962) guarantees that when a separating line exists, the rule finds one after a finite number of mistakes. When none exists, as for XOR, it cycles for ever. The mistakes chart makes both visible.</p>
       <p>A subtle answer to the prediction: if the weights started at zero, η would make <strong>no difference at all</strong>, because every weight would be a whole-number multiple of η and the line would sit in the same place. Here the start is random, so η changes the story. Students who find this have understood what the rule is doing.</p>
@@ -232,32 +305,28 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
   </section>
 
   <!-- 04 · From node to network -->
-  <section id="network" class="shell scroll-mt-8 pt-20">
-    <p class="meta text-accent">{num('network')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">From node to network</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="network" class="tb-card">
+    <span class="tb-pill">{pill('network')}</span>
+    <h2 class="tb-h2">From node to network</h2>
+    <div class="tb-prose mt-5">
       <p>
         If one node draws one line, several nodes draw several. Put a layer of them between the inputs and the output, a <em>hidden layer</em>, and let one more node combine their verdicts. Two lines can cut off two corners, which is all XOR needs. Three can fence in a triangle. More can follow a curve.
       </p>
       <p>
         This network learns by <em>backpropagation</em> (Rumelhart, Hinton and Williams, 1986). It works through the training points in small batches, and for each batch:
       </p>
-      <ol class="list-decimal space-y-2 pl-6">
-        <li><strong class="font-semibold text-ink">Forward pass.</strong> Compute every node’s output, ending with the network’s probability that the point is class 1.</li>
-        <li><strong class="font-semibold text-ink">Loss.</strong> Measure how wrong that probability was. Here the measure is cross-entropy, under which a confident wrong answer costs far more than a hesitant one.</li>
-        <li><strong class="font-semibold text-ink">Backward pass.</strong> Work out, for every weight, how a small change would alter the loss. The blame flows back from the output through each hidden node, in proportion to the weight that joins them.</li>
-        <li><strong class="font-semibold text-ink">Step downhill.</strong> Change every weight a little in the direction that lowers the loss, scaled by η.</li>
+      <ol>
+        <li><strong>Forward pass.</strong> Compute every node’s output, ending with the network’s probability that the point is class 1.</li>
+        <li><strong>Loss.</strong> Measure how wrong that probability was. Here the measure is cross-entropy, under which a confident wrong answer costs far more than a hesitant one.</li>
+        <li><strong>Backward pass.</strong> Work out, for every weight, how a small change would alter the loss. The blame flows back from the output through each hidden node, in proportion to the weight that joins them.</li>
+        <li><strong>Step downhill.</strong> Change every weight a little in the direction that lowers the loss, scaled by η.</li>
       </ol>
       <p>
         Step has no slope to follow, so the hidden nodes here use sigmoid, tanh or ReLU. Of the points, 70% are for training. The other 30% are held back and never used for learning. They are the independent test: training loss says how well the network fits what it has seen; test loss says whether it has learnt something true about the shape.
       </p>
     </div>
     <div class="mt-8"><NetworkLab /></div>
-    <Inquiry n="4.0">
-      <Fragment slot="predict">Ring and core, two hidden nodes: can the network fence in the core? How many straight lines does it take to enclose a region?</Fragment>
-      <Fragment slot="try">Train with 2 hidden nodes, then 3, then 4. Hover over the hidden tiles to read each node’s line. Then take 60 points, noise 0.3 and 8 hidden nodes, and watch the two loss curves.</Fragment>
-      <Fragment slot="explain">Where do the hidden nodes put their lines, and why there? When train accuracy pulls ahead of test accuracy, what has the network learnt that is not true of the shape?</Fragment>
-    </Inquiry>
+    <Inquiry {...experiments.network} />
     <TeacherNote>
       <p>Enclosing a region takes at least <strong>three</strong> lines, a triangle. With two hidden nodes the ring and core stalls at roughly three-quarters accuracy; with four it usually passes 95%. The hidden tiles show students the answer in their own terms: each node has drawn one side of the fence.</p>
       <p>With 60 points, noise at 0.3 and eight hidden nodes, the training loss keeps falling while the test loss turns and climbs; train accuracy ends well above 90% while test accuracy sits near 60%. That gap is <strong>overfitting</strong>: the network has fitted the accidents of a small sample. It is the same error as drawing a curve through every point of a noisy scatter graph in a physics practical. With 200 points the same network barely overfits: more evidence is the first cure.</p>
@@ -266,10 +335,10 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
   </section>
 
   <!-- 05 · Run it like a scientist -->
-  <section id="investigation" class="shell scroll-mt-8 pt-20">
-    <p class="meta text-accent">{num('investigation')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">Run it like a scientist</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="investigation" class="tb-card">
+    <span class="tb-pill">{pill('investigation')}</span>
+    <h2 class="tb-h2">Run it like a scientist</h2>
+    <div class="tb-prose mt-5">
       <p>
         One training run is an anecdote. Change only the starting weights and the same network, on the same data, can finish somewhere else. To claim that one setting is better than another, change that setting alone, hold everything else constant, and repeat each trial enough times to see the spread.
       </p>
@@ -278,11 +347,7 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
       </p>
     </div>
     <div class="mt-8"><InvestigationLab /></div>
-    <Inquiry n="5.0">
-      <Fragment slot="predict">Before you press Run, sketch the graph you expect: test accuracy against the number of hidden nodes, for the ring and core.</Fragment>
-      <Fragment slot="try">Run it with 5 trials per setting. Switch to learning rate, then to noise. Then repeat with 10 trials: do any of your conclusions change?</Fragment>
-      <Fragment slot="explain">Which differences are real, and which are inside the spread? What would your method section need so that someone else could reproduce your graph exactly?</Fragment>
-    </Inquiry>
+    <Inquiry {...experiments.investigation} />
     <TeacherNote>
       <p>The reproducibility answer: the data and how it was generated (here, its seed), the train/test split, the starting-weight seeds, every hyperparameter, the number of epochs, and the code. Everything on this page is seeded, so two students who choose the same settings get identical dots. That is worth demonstrating live.</p>
       <p>The conclusion line under the figure names the settings whose ranges overlap with the best one. Use it to push for claims of the right strength: “4 and 8 nodes did equally well within our uncertainty”, not “8 is best”.</p>
@@ -291,34 +356,34 @@ const linkClass = 'text-accent underline decoration-hairline underline-offset-4 
   </section>
 
   <!-- 06 · Build it in Python -->
-  <section id="python" class="shell scroll-mt-8 pt-20">
-    <p class="meta text-accent">{num('python')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">Build it in Python</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="python" class="tb-card">
+    <span class="tb-pill">{pill('python')}</span>
+    <h2 class="tb-h2">Build it in Python</h2>
+    <div class="tb-prose mt-5">
       <p>
-        Everything above fits in a few dozen lines of plain Python, with no libraries to install. Save each file, run it with <span class="font-mono text-base">python3</span>, and check the output against the figures.
+        Everything above fits in a few dozen lines of plain Python, with no libraries to install. Save each file, run it with <span class="tb-code">python3</span>, and check the output against the figures.
       </p>
     </div>
 
-    <div class="mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <div>
-        <p class="meta text-accent">Step 1</p>
-        <h3 class="mt-1 font-display text-xl text-ink">One node, as a class</h3>
-        <p class="mt-2 font-serif text-base text-ink/85">The weights and bias are the hypothesis. Printing the truth table tests it.</p>
+    <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-y-4">
+      <div class="min-w-0 max-w-[65ch]">
+        <span class="tb-step">Step 1</span>
+        <h3 class="tb-h3 mt-2">One node, as a class</h3>
+        <p class="mt-2 text-[1.05rem] leading-relaxed">The weights and bias are the hypothesis. Printing the truth table tests it.</p>
         <p class="meta mt-4">Expected output</p>
-        <pre class="mt-1 font-mono text-xs leading-relaxed text-ink">0 0 -> 0
+        <pre class="tb-term">0 0 -> 0
 0 1 -> 0
 1 0 -> 0
 1 1 -> 1</pre>
       </div>
       <CodeBlock code={nodePy} file="node.py" />
 
-      <div class="mt-8 lg:mt-10">
-        <p class="meta text-accent">Step 2</p>
-        <h3 class="mt-1 font-display text-xl text-ink">Let the evidence set the weights</h3>
-        <p class="mt-2 font-serif text-base text-ink/85">Rosenblatt’s rule, starting from zero. It returns the weights it found, or <span class="font-mono text-sm">None</span> if it never had a clean pass.</p>
+      <div class="mt-10 min-w-0 max-w-[65ch]">
+        <span class="tb-step">Step 2</span>
+        <h3 class="tb-h3 mt-2">Let the evidence set the weights</h3>
+        <p class="mt-2 text-[1.05rem] leading-relaxed">Rosenblatt’s rule, starting from zero. It returns the weights it found, or <span class="tb-code">None</span> if it never had a clean pass.</p>
         <p class="meta mt-4">Expected output</p>
-        <pre class="mt-1 font-mono text-xs leading-relaxed text-ink">epoch  4: 0 mistakes
+        <pre class="tb-term">epoch  4: 0 mistakes
 AND -> (0.2, 0.1, -0.2)
 …
 epoch 10: 4 mistakes
@@ -326,91 +391,91 @@ XOR -> None</pre>
       </div>
       <CodeBlock code={perceptronPy} file="perceptron.py" />
 
-      <div class="mt-8 lg:mt-10">
-        <p class="meta text-accent">Step 3</p>
-        <h3 class="mt-1 font-display text-xl text-ink">A network that learns XOR</h3>
-        <p class="mt-2 font-serif text-base text-ink/85">Two hidden nodes and one output, trained by backpropagation. Notice the long plateau before the loss falls.</p>
+      <div class="mt-10 min-w-0 max-w-[65ch]">
+        <span class="tb-step">Step 3</span>
+        <h3 class="tb-h3 mt-2">A network that learns XOR</h3>
+        <p class="mt-2 text-[1.05rem] leading-relaxed">Two hidden nodes and one output, trained by backpropagation. Notice the long plateau before the loss falls.</p>
         <p class="meta mt-4">Expected output</p>
-        <pre class="mt-1 font-mono text-xs leading-relaxed text-ink">epoch     1: loss 0.7975
+        <pre class="tb-term">epoch     1: loss 0.7975
 epoch   100: loss 0.7604
 epoch  1000: loss 0.0061
 epoch 10000: loss 0.0005</pre>
-        <p class="mt-3 font-serif text-base text-ink/85">Now change <span class="font-mono text-sm">random.seed(1)</span> to <span class="font-mono text-sm">random.seed(9)</span>. Same code, different start: the loss sticks near 0.38, and the network can no longer tell (1, 0) from (1, 1). One run is not enough.</p>
+        <p class="mt-3 text-[1.05rem] leading-relaxed">Now change <span class="tb-code">random.seed(1)</span> to <span class="tb-code">random.seed(9)</span>. Same code, different start: the loss sticks near 0.38, and the network can no longer tell (1, 0) from (1, 1). One run is not enough.</p>
       </div>
       <CodeBlock code={networkPy} file="network.py" />
     </div>
 
-    <div class="mt-10 max-w-[65ch]">
-      <p class="meta">Extensions</p>
-      <ul class="mt-3 list-disc space-y-1.5 pl-6 font-serif text-base text-ink/85">
-        <li>Swap sigmoid for tanh in <span class="font-mono text-sm">network.py</span>. Which line of the backward pass must change, and to what?</li>
+    <div class="tb-mini mt-10 max-w-[65ch]">
+      <p class="tb-callout-title">Extensions</p>
+      <ul class="tb-list mt-2 text-[1.05rem] leading-relaxed">
+        <li>Swap sigmoid for tanh in <span class="tb-code">network.py</span>. Which line of the backward pass must change, and to what?</li>
         <li>Add a third hidden node. Does the plateau get shorter?</li>
-        <li>Write <span class="font-mono text-sm">accuracy(data)</span>, then train on a noisy sample and measure on a separate one.</li>
-        <li>Run <span class="font-mono text-sm">network.py</span> with seeds 1 to 20 and count how many get stuck. What is your estimate of the failure rate, and how sure are you?</li>
+        <li>Write <span class="tb-code">accuracy(data)</span>, then train on a noisy sample and measure on a separate one.</li>
+        <li>Run <span class="tb-code">network.py</span> with seeds 1 to 20 and count how many get stuck. What is your estimate of the failure rate, and how sure are you?</li>
       </ul>
     </div>
   </section>
 
   <!-- 07 · Teaching it -->
-  <section id="lesson" class="shell scroll-mt-8 pt-20">
-    <p class="meta text-accent">{num('lesson')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">Teaching it: one lesson, five moves</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="lesson" class="tb-card">
+    <span class="tb-pill">{pill('lesson')}</span>
+    <h2 class="tb-h2">Teaching it: one lesson, five moves</h2>
+    <div class="tb-prose mt-5">
       <p>
-        The figures are built so that the class finds each limit for itself: the XOR wall, the fence of lines, the spread between runs. The teacher’s work is to ask, to wait, and to listen for the reasoning, as in <a href="/structures/01-the-dialectic-room/" class={linkClass}>The Dialectic Room</a>.
+        The figures are built so that the class finds each limit for itself: the XOR wall, the fence of lines, the spread between runs. The teacher’s work is to ask, to wait, and to listen for the reasoning, as in <a href="/structures/01-the-dialectic-room/" class="tb-link">The Dialectic Room</a>.
       </p>
     </div>
-    <div class="mt-8 overflow-x-auto">
-      <table class="lab-table min-w-[44rem]">
+    <div class="tb-table-wrap">
+      <table class="tb-table min-w-[42rem]">
         <caption class="sr-only">Lesson sequence</caption>
         <thead><tr><th>Move</th><th>Figure</th><th>Min</th><th>The class</th><th>Listen for</th></tr></thead>
         <tbody>
           {
             lesson.map(([n, name, fig, min, does, listen]) => (
               <tr>
-                <td><span class="text-accent">{n}</span> {name}</td>
-                <td class="text-mute">{fig}</td>
-                <td>{min}</td>
-                <td class="!whitespace-normal font-serif text-base">{does}</td>
-                <td class="!whitespace-normal font-serif text-base">{listen}</td>
+                <td class="is-key"><span class="tb-num">{n}</span> {name}</td>
+                <td class="is-ref">{fig}</td>
+                <td class="tb-num !text-[0.85rem] !text-[#1a0f2e]">{min}</td>
+                <td>{does}</td>
+                <td>{listen}</td>
               </tr>
             ))
           }
         </tbody>
       </table>
     </div>
-    <div class="mt-6 grid gap-6 sm:grid-cols-2">
-      <div class="border-t border-hairline pt-4">
-        <p class="meta">Exit question</p>
-        <p class="mt-2 font-serif text-base italic text-ink/85">A network scores 99% on its training data. What else would you need to know before you trusted it?</p>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div class="tb-mini">
+        <p class="tb-callout-title">Exit question</p>
+        <p class="mt-2 text-[1.05rem] italic leading-relaxed">A network scores 99% on its training data. What else would you need to know before you trusted it?</p>
       </div>
-      <div class="border-t border-hairline pt-4">
-        <p class="meta">Homework</p>
-        <p class="mt-2 font-serif text-base text-ink/85">Run the three Python files in §06 and attempt one extension. Bring a result and its uncertainty.</p>
+      <div class="tb-mini">
+        <p class="tb-callout-title">Homework</p>
+        <p class="mt-2 text-[1.05rem] leading-relaxed">Run the three Python files in §06 and attempt one extension. Bring a result and its uncertainty.</p>
       </div>
     </div>
   </section>
 
   <!-- 08 · Where it sits in the course -->
-  <section id="course" class="shell scroll-mt-8 pt-20 pb-24">
-    <p class="meta text-accent">{num('course')}</p>
-    <h2 class="mt-2 font-display text-3xl text-ink">Where it sits in the course</h2>
-    <div class="mt-6 max-w-[65ch] space-y-5 font-serif text-lg text-ink/85">
+  <section id="course" class="tb-card">
+    <span class="tb-pill">{pill('course')}</span>
+    <h2 class="tb-h2">Where it sits in the course</h2>
+    <div class="tb-prose mt-5">
       <p>
         The redesigned DP Computer Science course, first assessed in 2027, places machine learning in Theme A as A4. This lab covers its core ideas and reaches into Theme B and Theory of Knowledge.
       </p>
     </div>
-    <div class="mt-8 overflow-x-auto">
-      <table class="lab-table min-w-[40rem]">
+    <div class="tb-table-wrap">
+      <table class="tb-table min-w-[38rem]">
         <caption class="sr-only">Course topics and where this lab covers them</caption>
         <thead><tr><th>Topic</th><th>What the lab covers</th><th>Where</th></tr></thead>
         <tbody>
           {
             course.map(([a, b, c]) => (
               <tr>
-                <td class="font-medium">{a}</td>
-                <td class="!whitespace-normal font-serif text-base">{b}</td>
-                <td class="text-mute">{c}</td>
+                <td class="is-key !whitespace-normal">{a}</td>
+                <td>{b}</td>
+                <td class="is-ref">{c}</td>
               </tr>
             ))
           }
@@ -418,25 +483,25 @@ epoch 10000: loss 0.0005</pre>
       </table>
     </div>
 
-    <div class="mt-10 max-w-[65ch] border-l-2 border-accent pl-5">
-      <p class="meta text-accent">Ethics · bias in, bias out</p>
-      <p class="mt-2 font-serif text-lg text-ink/85">
+    <aside class="tb-callout is-purple mt-8 max-w-[65ch]">
+      <p class="tb-callout-title">Ethics · bias in, bias out</p>
+      <p>
         A network can only learn the world its data shows. Look at the corners of the map in §04, far from any training point: the network still answers, often confidently. In the world, the points are people, and the confident wrong answers fall on whoever the sample left out. The scientific habit of asking “what is this conclusion <em>not</em> based on?” is also an ethical one.
       </p>
-    </div>
+    </aside>
 
-    <div class="mt-14 border-t border-hairline pt-5">
+    <div class="mt-10 border-t border-hairline pt-5">
       <p class="meta">References</p>
-      <ol class="mt-3 space-y-2 font-mono text-xs leading-relaxed text-mute">
+      <ol class="tb-refs">
         <li>Rosenblatt, F. (1958). The perceptron: a probabilistic model for information storage and organization in the brain. <em>Psychological Review</em>, 65(6), 386–408.</li>
         <li>Novikoff, A. B. J. (1962). On convergence proofs on perceptrons. <em>Symposium on the Mathematical Theory of Automata</em>, 12, 615–622.</li>
         <li>Minsky, M. &amp; Papert, S. (1969). <em>Perceptrons: An Introduction to Computational Geometry</em>. MIT Press.</li>
         <li>Rumelhart, D. E., Hinton, G. E. &amp; Williams, R. J. (1986). Learning representations by back-propagating errors. <em>Nature</em>, 323, 533–536.</li>
-        <li>International Baccalaureate. <a href="https://www.ibo.org/programmes/diploma-programme/curriculum/sciences/computer-science/" class={linkClass} rel="noopener">DP Computer Science</a>, course overview.</li>
+        <li>International Baccalaureate. <a href="https://www.ibo.org/programmes/diploma-programme/curriculum/sciences/computer-science/" class="tb-link" rel="noopener">DP Computer Science</a>, course overview.</li>
       </ol>
-      <p class="mt-5 font-mono text-xs leading-relaxed text-mute">
-        The simulations are written from scratch for this page in TypeScript, with no machine-learning libraries. Same settings, same seed, same result.
+      <p class="mt-4 text-[0.95rem] italic text-mute">
+        The simulations are written from scratch for this page in TypeScript, with no machine-learning libraries.
       </p>
     </div>
   </section>
-</BaseLayout>
+</LabLayout>

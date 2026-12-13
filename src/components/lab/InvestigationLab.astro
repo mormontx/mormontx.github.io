@@ -195,7 +195,7 @@ import { DATASETS } from '../../lib/nn';
           svg += `<circle cx="${(x + dx).toFixed(1)}" cy="${Y(r.testAcc).toFixed(1)}" r="4.5" fill="${LAB.ink}" fill-opacity="0.55" stroke="#fff" stroke-width="1.5" data-tip="${iv.label} ${iv.show(s.value)} · weights #${r.seed}&#10;test accuracy ${pct(r.testAcc)}&#10;train accuracy ${pct(r.trainAcc)}"/>`;
         });
         if (s.n === trials()) {
-          svg += `<line x1="${x - 14}" x2="${x + 14}" y1="${Y(s.mean)}" y2="${Y(s.mean)}" stroke="${LAB.accent}" stroke-width="3" stroke-linecap="round" data-tip="${iv.label} ${iv.show(s.value)}&#10;mean ${pct(s.mean)} over ${s.n} trials&#10;range ${pct(s.min)} – ${pct(s.max)}"/>`;
+          svg += `<line x1="${x - 14}" x2="${x + 14}" y1="${Y(s.mean)}" y2="${Y(s.mean)}" stroke="${LAB.signal}" stroke-width="3.5" stroke-linecap="round" data-tip="${iv.label} ${iv.show(s.value)}&#10;mean ${pct(s.mean)} over ${s.n} trials&#10;range ${pct(s.min)} – ${pct(s.max)}"/>`;
           svg += `<text x="${x}" y="${Math.max(T + 2, Y(s.max) - 10)}" text-anchor="middle" class="lab-tick lab-tick-ink">${pct(s.mean)}</text>`;
         }
       }
