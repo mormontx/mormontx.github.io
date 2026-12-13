@@ -1,0 +1,82 @@
+---
+/**
+ * A Python listing with a copy button. Highlighting is deliberately light:
+ * comments, keywords and strings, done at build time.
+ */
+interface Props {
+  code: string;
+  file: string;
+  caption?: string;
+}
+const { code, file } = Astro.props;
+
+const KEYWORDS = /\b(def|class|return|for|in|if|else|elif|import|from|None|True|False|not|and|or|lambda|while|range|print|self)\b/g;
+
+function escape(s: string) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/** Split each line into code / string / comment runs, then colour them. */
+function highlight(src: string) {
+  return src
+    .split('\n')
+    .map((line) => {
+      let out = '';
+      let i = 0;
+      while (i < line.length) {
+        const ch = line[i];
+        if (ch === '#') {
+          out += `<span class="tok-c">${escape(line.slice(i))}</span>`;
+          break;
+        }
+        if (ch === '"' || ch === "'") {
+          let j = i + 1;
+          while (j < line.length && line[j] !== ch) j += 1;
+          // f-strings keep their prefix outside the colour.
+          out += `<span class="tok-s">${escape(line.slice(i, j + 1))}</span>`;
+          i = j + 1;
+          continue;
+        }
+        let j = i;
+        while (j < line.length && line[j] !== '#' && line[j] !== '"' && line[j] !== "'") j += 1;
+        out += escape(line.slice(i, j)).replace(KEYWORDS, '<span class="tok-k">$1</span>');
+        i = j;
+      }
+      return out;
+    })
+    .join('\n');
+}
+
+const html = highlight(code.trimEnd());
+---
+
+<figure class="lab-code min-w-0" data-code>
+  <div class="lab-code-head">
+    <span class="meta">{file}</span>
+    <button type="button" class="lab-btn" data-copy hidden>Copy</button>
+  </div>
+  <pre><code set:html={html} data-code-text></code></pre>
+</figure>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-code]')) {
+    const btn = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const text = root.querySelector<HTMLElement>('[data-code-text]')!;
+    btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(text.textContent ?? '');
+        btn.textContent = 'Copied';
+      } catch {
+        // Clipboard refused: select the listing so Ctrl/Cmd+C works.
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+        btn.textContent = 'Selected';
+      }
+      window.setTimeout(() => (btn.textContent = 'Copy'), 1600);
+    });
+  }
+</script>

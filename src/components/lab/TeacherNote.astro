@@ -1,0 +1,17 @@
+---
+/** A folded note for whoever is teaching the section: answers and moves. */
+interface Props {
+  title?: string;
+}
+const { title = 'For the teacher' } = Astro.props;
+---
+
+<details class="group mt-6 border-t border-b border-hairline">
+  <summary class="flex cursor-pointer list-none items-baseline justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+    <span class="meta">{title}</span>
+    <span class="font-mono text-base text-ink transition-transform group-open:rotate-45 group-hover:text-accent" aria-hidden="true">+</span>
+  </summary>
+  <div class="pb-5 font-serif text-base leading-relaxed text-ink/85 space-y-3 [&_strong]:font-semibold [&_strong]:text-ink">
+    <slot />
+  </div>
+</details>

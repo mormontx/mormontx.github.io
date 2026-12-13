@@ -1,0 +1,257 @@
+---
+/**
+ * FIG. 2: a step node is a straight line across the input plane. Set its
+ * weights to compute AND, OR or NAND; then try XOR, and search the grid.
+ */
+import ClassKey from './ClassKey.astro';
+
+const gates = ['AND', 'OR', 'NAND', 'XOR'];
+const start = { w1: 0.5, w2: 0.5, b: -0.2 };
+const sliders = [
+  { key: 'w1', label: 'Weight w₁' },
+  { key: 'w2', label: 'Weight w₂' },
+  { key: 'b', label: 'Bias b' },
+] as const;
+const fmt = (v: number) => (v < 0 ? `−${Math.abs(v).toFixed(2)}` : v.toFixed(2));
+---
+
+<figure class="plate" data-gate-lab>
+  <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div class="min-w-0">
+      <div data-gate-plot>
+        <canvas class="lab-canvas" aria-label="The input plane from 0 to 1 on each axis, the four rows of the truth table as points, and the node's decision line." role="img" data-gate-canvas></canvas>
+      </div>
+      <div class="mt-3"><ClassKey zero="Target 0" one="Target 1" /></div>
+    </div>
+
+    <div class="min-w-0">
+      <div class="lab-field">
+        <span class="lab-field-head">Logic gate to compute</span>
+        <div class="lab-seg" role="radiogroup" aria-label="Logic gate">
+          {
+            gates.map((g, i) => (
+              <label>
+                <input type="radio" name="gate" value={g} checked={i === 0} data-gate />
+                <span>{g}</span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mt-5 overflow-x-auto">
+        <table class="lab-table" data-gate-table>
+          <thead>
+            <tr><th>x₁</th><th>x₂</th><th>Target</th><th>z</th><th>Output</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="mt-5 lab-controls">
+        {
+          sliders.map((c) => (
+            <label class="lab-field">
+              <span class="lab-field-head">
+                {c.label}
+                <output data-out={c.key}>{fmt(start[c.key])}</output>
+              </span>
+              <input class="lab-range" type="range" min="-3" max="3" step="0.1" value={start[c.key]} data-in={c.key} />
+            </label>
+          ))
+        }
+      </div>
+
+      <div class="mt-5 lab-buttons" hidden data-gate-buttons>
+        <button type="button" class="lab-btn is-primary" data-gate-search>Search 29,791 settings</button>
+        <button type="button" class="lab-btn" data-gate-reset>Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <dl class="lab-readouts mt-5">
+    <div><dt>Rows correct</dt><dd data-gate-score>—</dd></div>
+    <div><dt>Line</dt><dd class="is-wrap" data-gate-line>—</dd></div>
+  </dl>
+  <p class="lab-note mt-3" aria-live="polite" data-gate-note>
+    Move the sliders until every row of the truth table is correct.
+  </p>
+
+  <figcaption>
+    <span>FIG. 2 — A NODE IS A LINE</span>
+    <span class="max-sm:hidden">Activation: step</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { gate, type GateName, type Point } from '../../lib/nn';
+  import { drawBoundary, drawField, drawGrid, drawLabel, drawPoints, LAB, stage, tipLayer } from '../../lib/labdraw';
+  import { fmt } from '../../lib/labsvg';
+
+  const DOMAIN = { min: -0.3, max: 1.3 };
+  const START = { w1: 0.5, w2: 0.5, b: -0.2 };
+  const GRID = Array.from({ length: 31 }, (_, i) => Math.round((-3 + i * 0.2) * 10) / 10);
+
+  const zOf = (w: typeof START, p: Point) => w.w1 * p.x + w.w2 * p.y + w.b;
+  const outOf = (z: number): 0 | 1 => (z >= 0 ? 1 : 0);
+
+  const shape = (label: 0 | 1) =>
+    label
+      ? `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="display:inline;margin-right:6px"><rect x="1" y="1" width="8" height="8" fill="${LAB.c1}"/></svg>1`
+      : `<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" style="display:inline;margin-right:6px"><circle cx="5" cy="5" r="4.2" fill="${LAB.c0}"/></svg>0`;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gate-lab]')) {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-gate-canvas]')!;
+    const plotHost = root.querySelector<HTMLElement>('[data-gate-plot]')!;
+    const tbody = root.querySelector<HTMLElement>('[data-gate-table] tbody')!;
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-in]')];
+    const gates = [...root.querySelectorAll<HTMLInputElement>('[data-gate]')];
+    const score = root.querySelector<HTMLElement>('[data-gate-score]')!;
+    const lineOut = root.querySelector<HTMLElement>('[data-gate-line]')!;
+    const note = root.querySelector<HTMLElement>('[data-gate-note]')!;
+    const search = root.querySelector<HTMLButtonElement>('[data-gate-search]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-gate-reset]')!;
+    root.querySelector<HTMLElement>('[data-gate-buttons]')!.hidden = false;
+    const tip = tipLayer(plotHost);
+
+    let w = { ...START };
+    let name: GateName = 'AND';
+    let rows = gate(name);
+    let lastCorrect = -1;
+
+    const draw = () => {
+      const s = stage(canvas, DOMAIN);
+      drawField(s, DOMAIN, (x, y) => 1 / (1 + Math.exp(-4 * (w.w1 * x + w.w2 * y + w.b))), 48);
+      drawGrid(s, DOMAIN, 0.5);
+      drawBoundary(s, DOMAIN, w.w1, w.w2, w.b);
+      // Ring each row the node gets wrong.
+      const { ctx } = s;
+      for (const p of rows) {
+        if (outOf(zOf(w, p)) === p.label) continue;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(s.px(p.x), s.py(p.y), 17, 0, Math.PI * 2);
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = LAB.accent;
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawPoints(s, rows, { size: 9 });
+      drawLabel(s, 'x₁', s.px(1.24), s.py(-0.06), 'center');
+      drawLabel(s, 'x₂', s.px(-0.06), s.py(1.24), 'center');
+      drawLabel(s, '0', s.px(-0.07), s.py(-0.07), 'center');
+      drawLabel(s, '1', s.px(1), s.py(-0.1), 'center');
+      drawLabel(s, '1', s.px(-0.1), s.py(1), 'center');
+    };
+
+    const render = (announce = true) => {
+      let correct = 0;
+      tbody.innerHTML = rows
+        .map((p) => {
+          const z = zOf(w, p);
+          const out = outOf(z);
+          const ok = out === p.label;
+          if (ok) correct += 1;
+          return `<tr class="${ok ? '' : 'is-wrong'}"><td>${p.x}</td><td>${p.y}</td><td>${shape(p.label)}</td><td>${fmt(z)}</td><td>${out}</td><td class="verdict">${ok ? 'RIGHT' : 'WRONG'}</td></tr>`;
+        })
+        .join('');
+      score.textContent = `${correct} of 4`;
+      const term = (v: number, tag: string) => `${v < 0 ? '−' : '+'} ${fmt(Math.abs(v))}${tag}`;
+      lineOut.textContent = `${fmt(w.w1)}x₁ ${term(w.w2, 'x₂')} ${term(w.b, '')} = 0`;
+      for (const el of inputs) root.querySelector(`[data-out="${el.dataset.in}"]`)!.textContent = fmt(w[el.dataset.in as keyof typeof w]);
+      if (announce && correct !== lastCorrect) {
+        if (correct === 4) note.innerHTML = `<strong>All four rows correct.</strong> One straight line separates the 1s from the 0s: this node computes ${name}.`;
+        else if (name === 'XOR' && correct === 3) note.textContent = 'Three of four. Can you get the fourth without losing another? Try, then run the search.';
+        else note.textContent = 'Move the sliders until every row of the truth table is correct.';
+      }
+      lastCorrect = correct;
+      draw();
+    };
+
+    const setSliders = () => {
+      for (const el of inputs) el.value = String(w[el.dataset.in as keyof typeof w]);
+    };
+
+    for (const el of inputs) {
+      el.addEventListener('input', () => {
+        w[el.dataset.in as keyof typeof w] = Number(el.value);
+        render();
+      });
+    }
+    for (const el of gates) {
+      el.addEventListener('change', () => {
+        if (!el.checked) return;
+        name = el.value as GateName;
+        rows = gate(name);
+        lastCorrect = -1;
+        render();
+      });
+    }
+
+    // Exhaustive search over a grid of settings: evidence, not proof.
+    search.addEventListener('click', () => {
+      let best = -1;
+      let count = 0;
+      let pick = { ...w };
+      let pickMargin = -Infinity;
+      let pickRaw = -Infinity;
+      for (const w1 of GRID) for (const w2 of GRID) for (const b of GRID) {
+        const cand = { w1, w2, b };
+        let correct = 0;
+        let margin = Infinity;
+        let raw = Infinity;
+        const norm = Math.hypot(w1, w2) || 1e-9;
+        for (const p of rows) {
+          const z = zOf(cand, p);
+          if (outOf(z) === p.label) correct += 1;
+          const signed = (p.label ? z : -z) / norm;
+          margin = Math.min(margin, signed);
+          raw = Math.min(raw, Math.abs(z));
+        }
+        if (correct > best) {
+          best = correct;
+          count = 0;
+          pickMargin = -Infinity;
+        }
+        if (correct === best) {
+          count += 1;
+          if (margin > pickMargin + 1e-9 || (Math.abs(margin - pickMargin) <= 1e-9 && raw > pickRaw)) {
+            pick = cand;
+            pickMargin = margin;
+            pickRaw = raw;
+          }
+        }
+      }
+      const total = GRID.length ** 3;
+      if (best === 4) {
+        w = pick;
+        setSliders();
+        render(false);
+        lastCorrect = 4;
+        note.innerHTML = `<strong>Searched ${total.toLocaleString('en')} settings: ${count.toLocaleString('en')} compute ${name}.</strong> The one with the widest margin between the line and the nearest point is now set.`;
+      } else {
+        render(false);
+        note.innerHTML = `<strong>Searched ${total.toLocaleString('en')} settings: none computes ${name}.</strong> The best manage ${best} of 4 rows. That is strong evidence. It is not yet a proof: a finer grid might hide a solution. The proof is below the figure.`;
+      }
+    });
+
+    reset.addEventListener('click', () => {
+      w = { ...START };
+      setSliders();
+      lastCorrect = -1;
+      render();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const x = DOMAIN.min + ((e.clientX - r.left) / r.width) * (DOMAIN.max - DOMAIN.min);
+      const y = DOMAIN.max - ((e.clientY - r.top) / r.height) * (DOMAIN.max - DOMAIN.min);
+      const z = w.w1 * x + w.w2 * y + w.b;
+      tip.show(`x₁ ${fmt(x)}  x₂ ${fmt(y)}\nz ${fmt(z)} → output ${outOf(z)}`, e.clientX - r.left, e.clientY - r.top);
+    });
+
+    new ResizeObserver(() => draw()).observe(canvas);
+    render();
+  }
+</script>

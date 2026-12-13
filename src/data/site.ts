@@ -10,5 +10,6 @@ export const navLinks = [
   { href: '/', label: 'Index' },
   { href: '/notes/', label: 'Notes' },
   { href: '/register/', label: 'Register' },
+  { href: '/lab/', label: 'Lab' },
   { href: '/about/', label: 'About' },
 ];

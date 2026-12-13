@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const labs = [
+  {
+    n: '01',
+    href: '/lab/a4-neural-networks/',
+    title: 'From a Node to a Network',
+    course: 'IB DP Computer Science · A4 Machine learning',
+    summary:
+      'Build a neural network from a single computational node: five live experiments, plain Python to run, and a lesson plan, framed as computation in the Group 4 sciences.',
+  },
+];
+---
+
+<BaseLayout title="Lab" description="Working simulations for teaching: each lab runs in the browser and is built to be used live in a lesson.">
+  <section class="shell py-16 sm:py-20">
+    <p class="meta">Lab / Working Models</p>
+    <h1 class="mt-4 font-display text-4xl text-ink sm:text-5xl">The Lab</h1>
+    <p class="mt-4 max-w-2xl font-serif text-lg italic text-mute">
+      Simulations built for teaching. Each one runs in the browser, asks for a prediction before it shows anything, and can be used live in a lesson.
+    </p>
+
+    <ul class="mt-12 border-t border-hairline">
+      {
+        labs.map((lab) => (
+          <li class="border-b border-hairline">
+            <a href={lab.href} class="group grid gap-2 py-6 sm:grid-cols-[5rem_1fr] sm:gap-6">
+              <span class="font-mono text-sm text-accent">LAB {lab.n}</span>
+              <span>
+                <span class="block font-display text-2xl text-ink transition-colors group-hover:text-accent">{lab.title}</span>
+                <span class="meta mt-1 block">{lab.course}</span>
+                <span class="mt-3 block max-w-[62ch] font-serif text-base text-ink/85">{lab.summary}</span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

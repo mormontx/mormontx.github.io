@@ -1,0 +1,141 @@
+---
+/**
+ * FIG. 1: one computational node. Sliders set two inputs, their weights and
+ * the bias; the node takes the weighted sum z and passes it through an
+ * activation f. The diagram and the curve are rendered at build time from
+ * the same functions the script uses to redraw them.
+ */
+import { ACTIVATIONS, type ActName } from '../../lib/nn';
+import { activationPlot, evaluate, fmt, nodeDiagram, NODE_START } from '../../lib/labsvg';
+
+const s = NODE_START;
+const { z, a } = evaluate(s);
+const sliders = [
+  { key: 'x1', label: 'Input x₁', min: 0, max: 1, step: 0.05 },
+  { key: 'x2', label: 'Input x₂', min: 0, max: 1, step: 0.05 },
+  { key: 'w1', label: 'Weight w₁', min: -3, max: 3, step: 0.1 },
+  { key: 'w2', label: 'Weight w₂', min: -3, max: 3, step: 0.1 },
+  { key: 'b', label: 'Bias b', min: -3, max: 3, step: 0.1 },
+] as const;
+const acts = Object.keys(ACTIVATIONS) as ActName[];
+---
+
+<figure class="plate" data-node-lab>
+  <div class="grid gap-4 lg:grid-cols-2">
+    <svg viewBox="0 0 480 260" class="block h-auto w-full" role="img" aria-label="A node with two inputs and a bias, each joined to the node by a weighted edge." data-node-diagram set:html={nodeDiagram(s)}></svg>
+    <svg viewBox="0 0 480 250" class="block h-auto w-full" role="img" aria-label="The activation curve, with the node's current weighted sum marked on it." data-node-plot set:html={activationPlot(s)}></svg>
+  </div>
+
+  <div class="mt-4 border-t border-hairline pt-4">
+    <p class="lab-eq" data-node-eq>
+      z = w₁x₁ + w₂x₂ + b<br class="sm:hidden" /> = ({fmt(s.w1)})({fmt(s.x1)}) + ({fmt(s.w2)})({fmt(s.x2)}) + ({fmt(s.b)})<br class="sm:hidden" /> = <strong>{fmt(z)}</strong><br />
+      a = f(z) = {fmt(a, 3)} <span class="is-dim">· {ACTIVATIONS[s.act].formula}</span>
+    </p>
+  </div>
+
+  <div class="mt-5 lab-controls">
+    {
+      sliders.map((c) => (
+        <label class="lab-field">
+          <span class="lab-field-head">
+            {c.label}
+            <output data-out={c.key}>{fmt(s[c.key])}</output>
+          </span>
+          <input class="lab-range" type="range" min={c.min} max={c.max} step={c.step} value={s[c.key]} data-in={c.key} />
+        </label>
+      ))
+    }
+    <div class="lab-field lab-field-wide">
+      <span class="lab-field-head"><span>Activation <span class="normal-case">f</span></span></span>
+      <div class="lab-seg" role="radiogroup" aria-label="Activation function">
+        {
+          acts.map((k) => (
+            <label>
+              <input type="radio" name="node-act" value={k} checked={k === s.act} data-act />
+              <span>{ACTIVATIONS[k].label}</span>
+            </label>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <p class="lab-note mt-4" data-node-note>
+    Fires: the weighted inputs (0.80) outweigh the bias against firing (−0.20).
+  </p>
+  <p class="sr-only" aria-live="polite" data-node-live></p>
+
+  <figcaption>
+    <span>FIG. 1 — ONE NODE: WEIGH, ADD, DECIDE</span>
+    <button type="button" class="uppercase tracking-[inherit] transition-colors hover:text-accent" data-node-reset hidden>Reset</button>
+  </figcaption>
+</figure>
+
+<script>
+  import { ACTIVATIONS, type ActName } from '../../lib/nn';
+  import { activationPlot, evaluate, fmt, nodeDiagram, NODE_START, type NodeState } from '../../lib/labsvg';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-node-lab]')) {
+    const diagram = root.querySelector<SVGSVGElement>('[data-node-diagram]')!;
+    const plot = root.querySelector<SVGSVGElement>('[data-node-plot]')!;
+    const eq = root.querySelector<HTMLElement>('[data-node-eq]')!;
+    const note = root.querySelector<HTMLElement>('[data-node-note]')!;
+    const live = root.querySelector<HTMLElement>('[data-node-live]')!;
+    const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-in]')];
+    const acts = [...root.querySelectorAll<HTMLInputElement>('[data-act]')];
+    const reset = root.querySelector<HTMLButtonElement>('[data-node-reset]')!;
+    reset.hidden = false;
+
+    let s: NodeState = { ...NODE_START };
+    let lastFires: boolean | null = null;
+
+    const describe = (st: NodeState) => {
+      const { z, fires } = evaluate(st);
+      const pull = st.w1 * st.x1 + st.w2 * st.x2;
+      if (st.act === 'relu' && !fires) return 'Quiet: ReLU passes nothing when z is negative or zero, however strong the negative evidence.';
+      if (fires && st.b < 0) return `Fires: the weighted inputs (${fmt(pull)}) outweigh the bias against firing (${fmt(st.b)}).`;
+      if (fires) return `Fires: with b = ${fmt(st.b)} the node leans towards firing even before the inputs speak.`;
+      if (Math.abs(z) < 0.15) return 'On the edge: z is close to 0, the threshold. A small nudge to any slider decides it.';
+      return `Quiet: the weighted inputs (${fmt(pull)}) are not enough to overcome the bias (${fmt(st.b)}).`;
+    };
+
+    const render = () => {
+      const { z, a, fires } = evaluate(s);
+      diagram.innerHTML = nodeDiagram(s);
+      plot.innerHTML = activationPlot(s);
+      eq.innerHTML =
+        `z = w₁x₁ + w₂x₂ + b<br class="sm:hidden"> = (${fmt(s.w1)})(${fmt(s.x1)}) + (${fmt(s.w2)})(${fmt(s.x2)}) + (${fmt(s.b)})<br class="sm:hidden"> = <strong>${fmt(z)}</strong><br>` +
+        `a = f(z) = ${fmt(a, 3)} <span class="is-dim">· ${ACTIVATIONS[s.act].formula}</span>`;
+      for (const el of inputs) {
+        const k = el.dataset.in as keyof NodeState;
+        root.querySelector(`[data-out="${k}"]`)!.textContent = fmt(s[k] as number);
+      }
+      note.textContent = describe(s);
+      // Announce only when the decision flips, not on every slider tick.
+      if (lastFires !== null && fires !== lastFires) live.textContent = fires ? 'The node now fires.' : 'The node is now quiet.';
+      lastFires = fires;
+    };
+
+    for (const el of inputs) {
+      el.addEventListener('input', () => {
+        (s as unknown as Record<string, number>)[el.dataset.in!] = Number(el.value);
+        render();
+      });
+    }
+    for (const el of acts) {
+      el.addEventListener('change', () => {
+        if (el.checked) {
+          s.act = el.value as ActName;
+          render();
+        }
+      });
+    }
+    reset.addEventListener('click', () => {
+      s = { ...NODE_START };
+      for (const el of inputs) el.value = String(s[el.dataset.in as keyof NodeState]);
+      for (const el of acts) el.checked = el.value === s.act;
+      render();
+    });
+    render();
+  }
+</script>

@@ -1,0 +1,25 @@
+---
+/**
+ * The three moves of every experiment on the lab page: commit to a
+ * prediction, test it on the figure, then explain what happened.
+ */
+interface Props {
+  n: string;
+}
+const { n } = Astro.props;
+---
+
+<div class="lab-inquiry mt-6" role="group" aria-label={`Experiment ${n}: predict, try, explain`}>
+  <div>
+    <p class="meta"><span class="text-accent">{n}.1</span> Predict</p>
+    <p class="mt-2"><slot name="predict" /></p>
+  </div>
+  <div>
+    <p class="meta"><span class="text-accent">{n}.2</span> Try</p>
+    <p class="mt-2"><slot name="try" /></p>
+  </div>
+  <div>
+    <p class="meta"><span class="text-accent">{n}.3</span> Explain</p>
+    <p class="mt-2"><slot name="explain" /></p>
+  </div>
+</div>
