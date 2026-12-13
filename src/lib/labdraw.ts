@@ -224,7 +224,7 @@ export function drawPoints(
   }
 }
 
-/** The line w1·x + w2·y + b = 0, clipped to the domain, ticked on the side where z > 0. */
+/** The line w1·x + w2·y + b = 0, clipped to the domain, with an arrow towards the side where z > 0. */
 export function drawBoundary(
   s: Stage,
   domain: Domain,
@@ -261,14 +261,31 @@ export function drawBoundary(
   ctx.lineTo(s.px(best[1][0]), s.py(best[1][1]));
   ctx.stroke();
   if (opts.tick !== false) {
+    // An arrow from the middle of the line towards the side that fires
+    // (z > 0), along the weight vector (w1, w2).
     const mx = (best[0][0] + best[1][0]) / 2;
     const my = (best[0][1] + best[1][1]) / 2;
     const n = Math.hypot(w1, w2) || 1;
-    const k = (max - min) * 0.07;
+    const k = (max - min) * 0.09;
+    const x0 = s.px(mx);
+    const y0 = s.py(my);
+    const x1 = s.px(mx + (w1 / n) * k);
+    const y1 = s.py(my + (w2 / n) * k);
+    const ang = Math.atan2(y1 - y0, x1 - x0);
+    const head = Math.max(8, ctx.lineWidth * 4.5);
+    const spread = 0.42;
+    // Stop the shaft inside the head so its round cap does not poke out.
     ctx.beginPath();
-    ctx.moveTo(s.px(mx), s.py(my));
-    ctx.lineTo(s.px(mx + (w1 / n) * k), s.py(my + (w2 / n) * k));
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1 - Math.cos(ang) * head * 0.7, y1 - Math.sin(ang) * head * 0.7);
     ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x1 - head * Math.cos(ang - spread), y1 - head * Math.sin(ang - spread));
+    ctx.lineTo(x1 - head * Math.cos(ang + spread), y1 - head * Math.sin(ang + spread));
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.restore();
   return true;
