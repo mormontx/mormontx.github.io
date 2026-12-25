@@ -280,6 +280,24 @@
   min-width: 0;
 }
 
+/* The link on to the next page of the lab: set off by a rule, with an arrow. */
+li:has(> .tb-side-link.is-next) {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed #d8c8f0;
+}
+
+.tb-side-arrow {
+  margin-left: auto;
+  font-family: var(--tb-mono);
+  color: #15803d;
+  transition: transform 0.15s;
+}
+
+.tb-side-link:hover .tb-side-arrow {
+  transform: translateX(3px);
+}
+
 /* The textbook's HL tag, reused to mark sections that run live. */
 .tb-badge {
   display: inline-block;

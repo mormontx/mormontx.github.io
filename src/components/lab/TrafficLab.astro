@@ -1,0 +1,120 @@
+---
+/**
+ * FIG. 8: the counts of FIGS. 6 and 7 turned into energy per MAC, for any
+ * array size. Same arithmetic, different traffic: the one-ALU design reads
+ * 2n³ values, the systolic array 2n², so its cost per MAC falls as 1/n.
+ */
+import { perMac, pj, SIZES, trafficChart } from '../../lib/hardware';
+
+const start = 1;
+const n = SIZES[start];
+const mem = 'dram';
+const e = perMac(n, mem);
+const fmt = (v: number) => v.toLocaleString('en');
+---
+
+<figure class="plate" data-traffic-lab>
+  <div class="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+    <div class="min-w-0">
+      <div data-traffic-host>
+        <svg viewBox="0 0 480 280" class="block h-auto w-full" role="img" aria-label="Energy per multiply-accumulate against array size, on log scales, for one ALU and for a systolic array, with the energy of the arithmetic alone as a dashed floor." data-traffic-svg set:html={trafficChart(n, mem)}></svg>
+      </div>
+      <div class="lab-key mt-2" aria-hidden="true">
+        <span><svg width="22" height="10" viewBox="0 0 22 10"><line x1="1" x2="21" y1="5" y2="5" stroke="#7E22CE" stroke-width="2.5" /></svg>One ALU</span>
+        <span><svg width="22" height="10" viewBox="0 0 22 10"><line x1="1" x2="21" y1="5" y2="5" stroke="#16A34A" stroke-width="2.5" /></svg>Systolic array</span>
+        <span><svg width="22" height="10" viewBox="0 0 22 10"><line x1="1" x2="21" y1="5" y2="5" stroke="#6B5F7D" stroke-width="1.5" stroke-dasharray="4 3" /></svg>Arithmetic alone</span>
+      </div>
+    </div>
+
+    <div class="min-w-0">
+      <div class="lab-controls !grid-cols-1">
+        <label class="lab-field">
+          <span class="lab-field-head">Array size <output data-traffic-n>n = {n}</output></span>
+          <input class="lab-range" type="range" min="0" max={SIZES.length - 1} step="1" value={start} aria-valuetext={`n = ${n}`} data-traffic-size />
+        </label>
+        <div class="lab-field">
+          <span class="lab-field-head">Memory</span>
+          <div class="lab-seg" role="radiogroup" aria-label="Memory">
+            <label><input type="radio" name="traffic-mem" value="sram" data-traffic-mem /><span>SRAM · 5 pJ</span></label>
+            <label><input type="radio" name="traffic-mem" value="dram" checked data-traffic-mem /><span>DRAM · 640 pJ</span></label>
+          </div>
+        </div>
+      </div>
+
+      <dl class="lab-readouts mt-5">
+        <div><dt>MACs</dt><dd data-traffic-out="macs">{fmt(n ** 3)}</dd></div>
+        <div><dt>Uses per read</dt><dd data-traffic-out="reuse">{n}</dd></div>
+        <div><dt>Trips · one ALU</dt><dd data-traffic-out="tripsAlu">{fmt(2 * n ** 3 + n * n)}</dd></div>
+        <div><dt>Trips · systolic</dt><dd data-traffic-out="tripsSys">{fmt(3 * n * n)}</dd></div>
+        <div><dt>Per MAC · one ALU</dt><dd data-traffic-out="eAlu">{pj(e.alu)}</dd></div>
+        <div><dt>Per MAC · systolic</dt><dd data-traffic-out="eSys">{pj(e.sys)}</dd></div>
+      </dl>
+      <p class="lab-note mt-4" aria-live="polite" data-traffic-note>
+        At n = 3, the size of Figs. 6 and 7, the array uses 2.3 times less energy per MAC.
+      </p>
+    </div>
+  </div>
+
+  <figcaption>
+    <span>FIG. 8 — SAME ARITHMETIC, DIFFERENT TRAFFIC</span>
+    <span class="max-sm:hidden">Energy: Horowitz (2014), 45 nm</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { chartN, type MemKind, perMac, pj, SIZES, trafficChart } from '../../lib/hardware';
+  import { tipLayer } from '../../lib/labdraw';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-traffic-lab]')) {
+    const svg = root.querySelector<SVGSVGElement>('[data-traffic-svg]')!;
+    const host = root.querySelector<HTMLElement>('[data-traffic-host]')!;
+    const size = root.querySelector<HTMLInputElement>('[data-traffic-size]')!;
+    const nOut = root.querySelector<HTMLElement>('[data-traffic-n]')!;
+    const note = root.querySelector<HTMLElement>('[data-traffic-note]')!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-traffic-out="${k}"]`)!;
+    const tip = tipLayer(host);
+    const fmt = (v: number) => v.toLocaleString('en');
+
+    let mem: MemKind = 'dram';
+
+    const render = () => {
+      const n = SIZES[Number(size.value)];
+      const e = perMac(n, mem);
+      svg.innerHTML = trafficChart(n, mem);
+      nOut.textContent = `n = ${n}`;
+      size.setAttribute('aria-valuetext', `n = ${n}`);
+      out('macs').textContent = fmt(n ** 3);
+      out('reuse').textContent = fmt(n);
+      out('tripsAlu').textContent = fmt(2 * n ** 3 + n * n);
+      out('tripsSys').textContent = fmt(3 * n * n);
+      out('eAlu').textContent = pj(e.alu);
+      out('eSys').textContent = pj(e.sys);
+      const ratio = e.alu / e.sys;
+      const shareAlu = (100 * e.aluMove) / e.alu;
+      const shareSys = (100 * e.sysMove) / e.sys;
+      const lead = n === 3 ? 'At n = 3, the size of Figs. 6 and 7, the' : `At n = ${n}, the`;
+      note.innerHTML = `${lead} array uses <strong>${ratio.toFixed(1)} times less energy per MAC</strong>. Moving data takes ${shareAlu.toFixed(1)}% of the one-ALU energy and ${shareSys.toFixed(0)}% of the array’s.`;
+    };
+
+    size.addEventListener('input', render);
+    for (const el of root.querySelectorAll<HTMLInputElement>('[data-traffic-mem]'))
+      el.addEventListener('change', () => {
+        if (!el.checked) return;
+        mem = el.value as MemKind;
+        render();
+      });
+
+    host.addEventListener('pointermove', (e) => {
+      const r = svg.getBoundingClientRect();
+      const px = ((e.clientX - r.left) / r.width) * 480;
+      if (px < 50 || px > 392) return tip.hide();
+      const n = Math.round(chartN(px));
+      const v = perMac(n, mem);
+      const hr = host.getBoundingClientRect();
+      tip.show(`n = ${n}\none ALU   ${pj(v.alu)}\nsystolic  ${pj(v.sys)}`, e.clientX - hr.left, e.clientY - hr.top);
+    });
+    host.addEventListener('pointerleave', () => tip.hide());
+
+    render();
+  }
+</script>

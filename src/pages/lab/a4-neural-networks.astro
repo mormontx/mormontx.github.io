@@ -33,13 +33,19 @@ const sections = [
 const num = (id: string) => String(sections.findIndex((s) => s.id === id)).padStart(2, '0');
 const pill = (id: string) => `§${num(id)} • ${sections.find((s) => s.id === id)!.part}`;
 
-const nav: NavItem[] = sections.map((s, i) => ({
-  href: `#${s.id}`,
-  spy: s.id,
-  num: String(i).padStart(2, '0'),
-  label: s.label,
-  badge: s.live ? 'Live' : undefined,
-}));
+/** Part 2 carries the numbering on: the hardware the arithmetic runs on. */
+const PART2 = { href: '/lab/hardware-build/', num: String(sections.length).padStart(2, '0'), label: 'Hardware build' };
+
+const nav: NavItem[] = [
+  ...sections.map((s, i) => ({
+    href: `#${s.id}`,
+    spy: s.id,
+    num: String(i).padStart(2, '0'),
+    label: s.label,
+    badge: s.live ? 'Live' : undefined,
+  })),
+  { ...PART2, badge: 'Live', next: true },
+];
 const related: NavItem[] = [
   { href: '/structures/01-the-dialectic-room/', label: 'The Dialectic Room' },
   { href: '/lab/', label: 'All labs' },
@@ -190,6 +196,15 @@ const course = [
             </li>
           ))
         }
+        <li>
+          <a href={PART2.href}>
+            <span class="tb-num">{PART2.num}</span>
+            <span>
+              {PART2.label} <span aria-hidden="true">→</span>
+              <span class="tb-badge">Live</span>
+            </span>
+          </a>
+        </li>
       </ol>
     </nav>
   </header>
@@ -504,4 +519,16 @@ epoch 10000: loss 0.0005</pre>
       </p>
     </div>
   </section>
+
+  <!-- On to part 2 -->
+  <aside class="tb-card">
+    <span class="tb-pill">§{PART2.num} • Part 2</span>
+    <h2 class="tb-h2">Next: the hardware build</h2>
+    <p class="mt-4 max-w-[62ch] text-[1.05rem] leading-relaxed">
+      Every node above multiplies and adds. Part 2 asks where that arithmetic physically happens: why a conventional processor spends most of its time and energy moving numbers to and from memory, and how a systolic array fetches each value once and reuses it as it streams through the grid.
+    </p>
+    <p class="mt-6">
+      <a href={PART2.href} class="tb-cta">Continue to part 2 <span aria-hidden="true">→</span></a>
+    </p>
+  </aside>
 </LabLayout>

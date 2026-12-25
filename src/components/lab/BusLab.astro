@@ -1,0 +1,214 @@
+---
+/**
+ * FIG. 6: one ALU computes Z = XW and fetches both numbers of every
+ * product across a single bus. Each memory cell counts its trips, and the
+ * readouts split the energy between arithmetic and moving data.
+ */
+import { aluState, aluSvg } from '../../lib/hardware';
+
+const n = 3;
+const s = aluState(n, 0);
+const ops = n * n * (3 * n + 1);
+---
+
+<figure class="plate" data-alu-lab>
+  <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div class="min-w-0">
+      <svg viewBox="0 0 360 420" class="mx-auto block h-auto w-full max-w-[26rem]" role="img" aria-label="Memory holding the matrices X, W and Z, a single bus, and a CPU with two operand registers, an ALU and a running-sum register." data-alu-svg set:html={aluSvg(s, 'sram')}></svg>
+    </div>
+
+    <div class="min-w-0">
+      <div class="lab-controls">
+        <div class="lab-field">
+          <span class="lab-field-head">Matrices</span>
+          <div class="lab-seg" role="radiogroup" aria-label="Matrix size">
+            {
+              [2, 3].map((k) => (
+                <label>
+                  <input type="radio" name="alu-n" value={k} checked={k === n} data-alu-n />
+                  <span>{k} × {k}</span>
+                </label>
+              ))
+            }
+          </div>
+        </div>
+        <div class="lab-field">
+          <span class="lab-field-head">Memory</span>
+          <div class="lab-seg" role="radiogroup" aria-label="Memory">
+            <label><input type="radio" name="alu-mem" value="sram" checked data-alu-mem /><span>SRAM</span></label>
+            <label><input type="radio" name="alu-mem" value="dram" data-alu-mem /><span>DRAM</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 lab-buttons" hidden data-alu-buttons>
+        <button type="button" class="lab-btn is-primary" data-alu-step>Step</button>
+        <button type="button" class="lab-btn" aria-pressed="false" data-alu-play>Play</button>
+        <button type="button" class="lab-btn" data-alu-finish>Finish</button>
+        <button type="button" class="lab-btn" data-alu-reset>Reset</button>
+      </div>
+
+      <dl class="lab-readouts mt-5">
+        <div><dt>Memory reads</dt><dd data-alu-out="reads">0</dd></div>
+        <div><dt>Memory writes</dt><dd data-alu-out="writes">0</dd></div>
+        <div><dt>MACs</dt><dd data-alu-out="macs">0 of {n ** 3}</dd></div>
+        <div><dt>ALU busy</dt><dd data-alu-out="busy">0 of 0 steps</dd></div>
+        <div><dt>Energy</dt><dd data-alu-out="energy">0 pJ</dd></div>
+        <div><dt>Spent moving data</dt><dd data-alu-out="share">—</dd></div>
+      </dl>
+      <p class="lab-note mt-4" aria-live="polite" data-alu-note>
+        Z = XW takes {n ** 3} multiply-accumulates ({ops} steps in all). Press Step to send the first value across the bus, or Play to watch it run.
+      </p>
+    </div>
+  </div>
+
+  <figcaption>
+    <span>FIG. 6 — ONE ALU, ONE BUS</span>
+    <span class="max-sm:hidden">Z = XW, every operand from memory</span>
+  </figcaption>
+</figure>
+
+<script>
+  import { aluProgram, aluState, aluSvg, ENERGY, MATRICES, type MemKind, pj, sub } from '../../lib/hardware';
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-alu-lab]')) {
+    const svg = root.querySelector<SVGSVGElement>('[data-alu-svg]')!;
+    const note = root.querySelector<HTMLElement>('[data-alu-note]')!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-alu-out="${k}"]`)!;
+    const stepBtn = root.querySelector<HTMLButtonElement>('[data-alu-step]')!;
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-alu-play]')!;
+    const finishBtn = root.querySelector<HTMLButtonElement>('[data-alu-finish]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-alu-reset]')!;
+    root.querySelector<HTMLElement>('[data-alu-buttons]')!.hidden = false;
+
+    let n = 3;
+    let mem: MemKind = 'sram';
+    let ops = aluProgram(n);
+    let done = 0;
+    let playing = false;
+    let anim: { start: number; dur: number; raf: number } | null = null;
+
+    const describe = () => {
+      const s = aluState(n, done);
+      if (done === 0) return `Z = XW takes ${n ** 3} multiply-accumulates (${ops.length} steps in all). Press Step to send the first value across the bus, or Play to watch it run.`;
+      if (done === ops.length)
+        return `<strong>Done: ${n ** 3} MACs took ${s.reads} reads and ${s.writes} writes.</strong> Every input crossed the bus ${n} times, and so did every weight. The ALU worked on ${s.macs} of ${done} steps.`;
+      const op = ops[done - 1];
+      const { X, W } = MATRICES[n];
+      if (op.t === 'load') {
+        const v = op.m === 'x' ? X[op.r][op.c] : W[op.r][op.c];
+        return `Load ${op.m}${sub(op.r, op.c)} = ${v} across the bus: read ${s.reads}. The ALU waits.`;
+      }
+      if (op.t === 'mac') {
+        const prev = op.k === 0 ? 0 : (s.acc ?? 0) - (s.regX ?? 0) * (s.regW ?? 0);
+        return `Multiply-add: running sum ${prev} + ${s.regX} × ${s.regW} = ${s.acc}. One step of real work.`;
+      }
+      return `Store z${sub(op.i, op.j)} = ${s.acc} back in memory: write ${s.writes}. Output ${s.writes} of ${n * n} done.`;
+    };
+
+    const render = (p = 0) => {
+      const s = aluState(n, done);
+      const active = anim ? ops[done] : null;
+      svg.innerHTML = aluSvg(s, mem, active, p);
+      out('reads').textContent = String(s.reads);
+      out('writes').textContent = String(s.writes);
+      out('macs').textContent = `${s.macs} of ${n ** 3}`;
+      out('busy').textContent = `${s.macs} of ${done} steps`;
+      const move = (s.reads + s.writes) * ENERGY[mem];
+      const total = move + s.macs * ENERGY.mac;
+      out('energy').textContent = pj(total);
+      out('share').textContent = total ? `${((100 * move) / total).toFixed(1)}%` : '—';
+      stepBtn.disabled = finishBtn.disabled = done >= ops.length;
+      playBtn.disabled = done >= ops.length;
+      playBtn.setAttribute('aria-pressed', String(playing));
+      playBtn.textContent = playing ? 'Pause' : 'Play';
+    };
+
+    const settle = () => {
+      if (anim) cancelAnimationFrame(anim.raf);
+      anim = null;
+      done = Math.min(ops.length, done + 1);
+      if (done >= ops.length) playing = false;
+      render();
+      note.innerHTML = describe();
+    };
+
+    const step = () => {
+      if (anim) return settle();
+      if (done >= ops.length) return;
+      const op = ops[done];
+      const dur = reduced.matches ? 0 : playing ? (op.t === 'mac' ? 220 : 380) : op.t === 'mac' ? 320 : 560;
+      if (!dur) return settle();
+      anim = { start: performance.now(), dur, raf: 0 };
+      const frame = (now: number) => {
+        if (!anim) return;
+        const p = Math.min(1, (now - anim.start) / anim.dur);
+        render(p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
+        if (p < 1) anim.raf = requestAnimationFrame(frame);
+        else {
+          settle();
+          if (playing) setTimeout(() => playing && step(), 60);
+        }
+      };
+      anim.raf = requestAnimationFrame(frame);
+    };
+
+    const stop = () => {
+      playing = false;
+      if (anim) {
+        cancelAnimationFrame(anim.raf);
+        anim = null;
+      }
+    };
+
+    stepBtn.addEventListener('click', () => {
+      if (playing) {
+        playing = false;
+        render();
+        return;
+      }
+      step();
+    });
+    playBtn.addEventListener('click', () => {
+      if (playing) {
+        playing = false;
+        render();
+        return;
+      }
+      playing = true;
+      render();
+      if (!anim) step();
+    });
+    finishBtn.addEventListener('click', () => {
+      stop();
+      done = ops.length;
+      render();
+      note.innerHTML = describe();
+    });
+    resetBtn.addEventListener('click', () => {
+      stop();
+      done = 0;
+      render();
+      note.innerHTML = describe();
+    });
+    for (const el of root.querySelectorAll<HTMLInputElement>('[data-alu-n]'))
+      el.addEventListener('change', () => {
+        if (!el.checked) return;
+        stop();
+        n = Number(el.value);
+        ops = aluProgram(n);
+        done = 0;
+        render();
+        note.innerHTML = describe();
+      });
+    for (const el of root.querySelectorAll<HTMLInputElement>('[data-alu-mem]'))
+      el.addEventListener('change', () => {
+        if (!el.checked) return;
+        mem = el.value as MemKind;
+        render();
+      });
+    render();
+  }
+</script>

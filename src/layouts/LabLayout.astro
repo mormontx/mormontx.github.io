@@ -19,6 +19,8 @@ export interface NavItem {
   badge?: string;
   /** Section id for the scroll-spy; omit for links that leave the page. */
   spy?: string;
+  /** A link on to the next page of the same lab, drawn with an arrow. */
+  next?: boolean;
 }
 
 export interface ThinkGroup {
@@ -111,12 +113,13 @@ const tabs = [
             {
               nav.map((item) => (
                 <li>
-                  <a href={item.href} class="tb-side-link" data-spy={item.spy}>
+                  <a href={item.href} class:list={['tb-side-link', { 'is-next': item.next }]} data-spy={item.spy}>
                     {item.num && <span class="tb-side-num">{item.num}</span>}
                     <span class="tb-side-label">
                       {item.label}
                       {item.badge && <span class="tb-badge">{item.badge}</span>}
                     </span>
+                    {item.next && <span class="tb-side-arrow" aria-hidden="true">→</span>}
                   </a>
                 </li>
               ))

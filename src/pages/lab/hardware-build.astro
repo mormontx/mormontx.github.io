@@ -1,0 +1,429 @@
+---
+/**
+ * Lab 01, part 2: the hardware build. After the theory of part 1, where the
+ * arithmetic of a network physically happens: one ALU fed across a bus,
+ * the von Neumann bottleneck, and the systolic array that fetches each
+ * value once and reuses it as it streams through. Sections continue part
+ * 1's numbering, so the two pages read as one lab.
+ */
+import LabLayout, { type NavItem, type ThinkGroup } from '../../layouts/LabLayout.astro';
+import BusLab from '../../components/lab/BusLab.astro';
+import SystolicLab from '../../components/lab/SystolicLab.astro';
+import TrafficLab from '../../components/lab/TrafficLab.astro';
+import Inquiry from '../../components/lab/Inquiry.astro';
+import TeacherNote from '../../components/lab/TeacherNote.astro';
+import CodeBlock from '../../components/lab/CodeBlock.astro';
+import systolicPy from '../../data/lab/systolic.py?raw';
+
+const FIRST = 9;
+const sections = [
+  { id: 'arithmetic', label: 'A network is arithmetic', part: 'Framing' },
+  { id: 'bottleneck', label: 'The von Neumann bottleneck', part: 'The problem', live: true },
+  { id: 'systolic', label: 'A systolic array', part: 'The design', live: true },
+  { id: 'traffic', label: 'Counting the traffic', part: 'Measurement', live: true },
+  { id: 'build', label: 'Build it in Python', part: 'Build it' },
+  { id: 'teach', label: 'Teaching it', part: 'Pedagogy and syllabus' },
+];
+const num = (id: string) => String(FIRST + sections.findIndex((s) => s.id === id)).padStart(2, '0');
+const pill = (id: string) => `§${num(id)} • ${sections.find((s) => s.id === id)!.part}`;
+
+const nav: NavItem[] = sections.map((s) => ({
+  href: `#${s.id}`,
+  spy: s.id,
+  num: num(s.id),
+  label: s.label,
+  badge: s.live ? 'Live' : undefined,
+}));
+const related: NavItem[] = [
+  { href: '/lab/a4-neural-networks/', label: '← 00–08 · From a node to a network' },
+  { href: '/lab/', label: 'All labs' },
+];
+
+const experiments: Record<string, { n: string; predict: string; try: string; explain: string }> = {
+  bottleneck: {
+    n: '6.0',
+    predict: 'Z = XW for two 3 × 3 matrices takes 27 multiply-accumulates. How many trips across the bus will it take? Write a number down before you press anything.',
+    try: 'Step through the first output, z₁₁, one trip at a time. Then press Finish and read the counts on the memory cells. Switch the memory from SRAM to DRAM and read the energy again.',
+    explain: 'Which values crossed the bus more than once, and how many times each? Why is the ALU idle for most of the steps, when it is the part that does the work?',
+  },
+  systolic: {
+    n: '7.0',
+    predict: 'Before you press Step: in which cycle does the bottom-right PE do its first multiply? How many cycles until every PE has finished?',
+    try: 'Step one cycle at a time and follow x₁₁, the first value in the top row, as it moves right. Count the PEs it visits. Then compare the memory reads with Fig. 6 for the same matrices.',
+    explain: 'Why does row 2 of X enter one cycle after row 1, and column 2 of W one cycle after column 1? What would go wrong if every row entered at once?',
+  },
+  traffic: {
+    n: '8.0',
+    predict: 'Sketch the graph you expect: energy per MAC against array size, for one ALU and for the systolic array. Will the gap grow, shrink or stay the same as n grows?',
+    try: 'With DRAM, drag n from 2 to 256 and read the energy per MAC for both designs. Then repeat with SRAM. Hover over the chart to read any size.',
+    explain: 'Why does the systolic line fall as n grows but never reach the dashed line? Why is the gain so much larger with DRAM than with SRAM?',
+  },
+};
+
+const discuss: Record<string, { label: string; text: string }[]> = {
+  arithmetic: [{ label: 'Discuss', text: 'Training runs the network forward, then backwards to share out the blame. Roughly how many MACs does one training step cost, compared with one prediction?' }],
+  build: [{ label: 'Discuss', text: 'Change X and W to 4 × 4. Predict both read counts before you run the file. What formula fits each?' }],
+  teach: [{ label: 'Exit question', text: 'A chip designer doubles the side of a systolic array, from n to 2n. What happens to the memory reads per MAC, and why?' }],
+};
+
+const think: Record<string, ThinkGroup> = Object.fromEntries(
+  sections.map((s) => {
+    const e = experiments[s.id];
+    const title = `§${num(s.id)} · ${s.label}`;
+    if (!e) return [s.id, { title, items: discuss[s.id] ?? [] }];
+    const stem = e.n.replace(/\.0$/, '');
+    return [
+      s.id,
+      {
+        title: `${title} · Experiment ${e.n}`,
+        items: [
+          { label: `${stem}.1 · Predict`, text: e.predict },
+          { label: `${stem}.2 · Try`, text: e.try },
+          { label: `${stem}.3 · Explain`, text: e.explain },
+        ],
+      },
+    ];
+  }),
+);
+
+const spec = [
+  ['Course', 'IB DP Computer Science · first assessment 2027'],
+  ['Topics', 'A1 Computer fundamentals · A4 Machine learning'],
+  ['Subject group', 'Group 4 · the sciences'],
+  ['Time', 'One 40-minute lesson, after §00–§08'],
+  ['Runs on', 'Any browser · Python 3 for §13'],
+];
+
+const counts = [
+  ['One node, Fig. 1', '2 inputs, 1 node', '2'],
+  ['Ring and core, Fig. 4, four hidden nodes', '2 → 4 → 1, per point', '12'],
+  ['Z = XW in Figs. 6 and 7', '3 examples, 3 inputs, 3 nodes', '27'],
+  ['A language model with 7 billion weights', 'per word it writes', 'about 7 billion'],
+];
+
+const energy = [
+  ['Add two 32-bit numbers', '0.9 pJ', '×0.2'],
+  ['Multiply two 32-bit numbers', '3.7 pJ', '×0.8'],
+  ['One MAC: multiply, then add', '4.6 pJ', '×1'],
+  ['Read 32 bits from an SRAM cache on the chip', '5 pJ', '×1.1'],
+  ['Read 32 bits from DRAM, off the chip', '640 pJ', '×139'],
+];
+
+const lesson = [
+  ['01', 'Recall', '§09', '5', 'Count the MACs in the node of Fig. 1 and the network of Fig. 4.', 'A layer described as a grid of multiply-adds.'],
+  ['02', 'Bottleneck', '§10', '10', 'Predict the bus trips for Fig. 6, then run it with SRAM and with DRAM.', '“The ALU is waiting”, and why.'],
+  ['03', 'Unplugged', '§11', '10', 'Be a 3 × 3 systolic array: pass cards on each clap (below).', 'Why the rows have to enter in a staircase.'],
+  ['04', 'Array', '§11', '10', 'Run Fig. 7 and compare its reads with Fig. 6 for the same matrices.', 'Reuse: one fetch, n uses.'],
+  ['05', 'Scale', '§12', '5', 'Predict the shape of Fig. 8, then test it; exit question.', 'Claims that name the model’s assumptions.'],
+];
+
+const course = [
+  ['A1 · Computer fundamentals', 'The CPU, its ALU and registers, memory, the bus between them, and the fetch–execute cycle', '§10'],
+  ['A1 · Specialised processors', 'Why GPUs and accelerators exist; how their design differs from a CPU’s', '§10, §11'],
+  ['A4 · Machine learning', 'The hardware machine learning needs, from a laptop to accelerators such as Google’s TPU', '§09, §12'],
+  ['Theme B · Computational thinking', '2D lists, nested loops and a clocked simulation in Python', '§13'],
+  ['Group 4 and Theory of knowledge', 'A model with stated assumptions; when a simplified model is good enough to decide with', '§12'],
+];
+---
+
+<LabLayout
+  title="Hardware Build"
+  description="Lab 01, part 2, for IB DP Computer Science: where a neural network's arithmetic happens. The von Neumann bottleneck and the systolic array, with live simulations, Python and a lesson plan."
+  active="lab"
+  sideTitle="A4 Machine Learning"
+  sideSub="Hardware Build"
+  navTopic="Lab 01 · Part 2 · Hardware build"
+  nav={nav}
+  related={related}
+  think={think}
+>
+  <header>
+    <span class="tb-pill">Lab 01 • Part 2 • Hardware build</span>
+    <h1 class="tb-h1">Hardware Build</h1>
+    <p class="tb-lede">
+      Every node in <a href="/lab/a4-neural-networks/" class="tb-link">part 1</a> does the same small job: multiply, then add. This part asks where that arithmetic physically happens, and finds that moving the numbers costs more than the arithmetic itself. <strong>Every figure below runs live in the browser.</strong>
+    </p>
+
+    <dl class="tb-spec">
+      {
+        spec.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <nav class="tb-toc lg:hidden" aria-label="Sections of part 2">
+      <p class="meta">Contents</p>
+      <ol>
+        {
+          sections.map((s) => (
+            <li>
+              <a href={`#${s.id}`}>
+                <span class="tb-num">{num(s.id)}</span>
+                <span>
+                  {s.label}
+                  {s.live && <span class="tb-badge">Live</span>}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </header>
+
+  <!-- 09 · A network is arithmetic -->
+  <section id="arithmetic" class="tb-card">
+    <span class="tb-pill">{pill('arithmetic')}</span>
+    <h2 class="tb-h2">A network is arithmetic</h2>
+    <div class="tb-prose mt-5">
+      <p>
+        Each node in part 1 computes <span class="tb-code">z = w₁x₁ + w₂x₂ + b</span>: multiply, add, multiply, add. A multiply followed by an add into a running total is called a <em>multiply-accumulate</em>, or MAC. It is nearly all the arithmetic a network does.
+      </p>
+      <p>
+        Put the examples in the rows of a matrix <span class="tb-code">X</span> and the weights of a layer in the columns of a matrix <span class="tb-code">W</span>. Then every node’s weighted sum, for every example, is one matrix product: <span class="tb-code">Z = XW</span>, with <span class="tb-code">z_ij = Σ x_ik · w_kj</span>. For a batch of B examples, n inputs and m nodes, that is B × n × m MACs.
+      </p>
+    </div>
+
+    <div class="tb-table-wrap">
+      <table class="tb-table min-w-[34rem]">
+        <caption class="sr-only">How many multiply-accumulates some computations take</caption>
+        <thead><tr><th>Computation</th><th>Shape</th><th>MACs</th></tr></thead>
+        <tbody>
+          {
+            counts.map(([a, b, c]) => (
+              <tr>
+                <td class="is-key !whitespace-normal">{a}</td>
+                <td>{b}</td>
+                <td class="is-ref">{c}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tb-prose mt-6">
+      <p>
+        So the hard question for hardware is not how to do one MAC. Any chip can. It is how to <em>feed</em> billions of them with numbers, and that turns out to be where the time and the energy go.
+      </p>
+    </div>
+  </section>
+
+  <!-- 10 · The von Neumann bottleneck -->
+  <section id="bottleneck" class="tb-card">
+    <span class="tb-pill">{pill('bottleneck')}</span>
+    <h2 class="tb-h2">The von Neumann bottleneck</h2>
+    <div class="tb-prose mt-5">
+      <p>
+        In a conventional processor the arithmetic and the memory are separate. The arithmetic logic unit (ALU) holds only a few values at a time, in registers. Everything else, the inputs and the weights, lives in memory, and each value has to cross the bus to reach the ALU. John Backus called that lane the <em>von Neumann bottleneck</em> in 1978: the processor can only work as fast as the bus can feed it.
+      </p>
+      <p>
+        And moving a value costs more than using it. In Mark Horowitz’s figures for a 45 nm chip, a 32-bit MAC takes about 4.6 picojoules. Fetching one 32-bit number from DRAM takes about 640, the energy of more than a hundred MACs:
+      </p>
+    </div>
+
+    <div class="tb-table-wrap">
+      <table class="tb-table min-w-[34rem]">
+        <caption class="sr-only">Energy of arithmetic and of memory reads, 32-bit values, 45 nm</caption>
+        <thead><tr><th>Operation</th><th>Energy</th><th>In MACs</th></tr></thead>
+        <tbody>
+          {
+            energy.map(([a, b, c]) => (
+              <tr>
+                <td class="is-key !whitespace-normal">{a}</td>
+                <td>{b}</td>
+                <td class="is-ref">{c}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tb-prose mt-6">
+      <p>
+        Fig. 6 runs the plainest version. One ALU computes <span class="tb-code">Z = XW</span> and fetches both numbers of every product from memory. It keeps the running total in a register, so each result is written back only once.
+      </p>
+    </div>
+    <div class="mt-8"><BusLab /></div>
+    <Inquiry {...experiments.bottleneck} />
+    <TeacherNote>
+      <p>The answer to the prediction: <strong>63 trips</strong>, 54 reads and 9 writes. Each input value crosses the bus 3 times, once for every column of W, and each weight 3 times, once for every row of X. For n × n matrices that is 2n³ reads for n³ MACs.</p>
+      <p>Even if a trip took no longer than a MAC, the ALU would work on 27 of 90 steps, 30%. A real DRAM access takes tens of nanoseconds, many clock cycles, so the true figure is far worse. With DRAM, more than 99% of the energy goes on moving data.</p>
+      <p>Real CPUs soften this with caches, which keep recently used values close, and GPUs copy tiles of a matrix into fast shared memory so that each value is used many times once it arrives. Both are ways to get <strong>reuse</strong>. The figure shows the cost of no reuse at all: the baseline every design improves on. Note too that a GPU’s thousands of ALUs make the feeding problem harder, not easier: more mouths, the same memory.</p>
+    </TeacherNote>
+  </section>
+
+  <!-- 11 · A systolic array -->
+  <section id="systolic" class="tb-card">
+    <span class="tb-pill">{pill('systolic')}</span>
+    <h2 class="tb-h2">A systolic array</h2>
+    <div class="tb-prose mt-5">
+      <p>
+        A systolic array turns the problem around. Instead of one ALU and a long trip for every number, it lays out a grid of small <em>processing elements</em> (PEs). Each can do one MAC per clock tick and hand its numbers on to its neighbour. H. T. Kung and Charles Leiserson named it in 1978 after the heart: on every beat, the data pulse one step through the grid.
+      </p>
+      <p>
+        Each value is fetched once, at the edge. A row of <span class="tb-code">X</span> enters from the left and moves one PE to the right on each tick; a column of <span class="tb-code">W</span> enters from the top and moves one PE down. Every PE that holds two numbers multiplies them and adds the product to its own running total, which stays put until the end. Each input is used by every PE in its row and each weight by every PE in its column: <strong>n uses for one fetch</strong>, and the hand-offs travel along short wires between neighbours instead of the shared bus.
+      </p>
+      <p>
+        The rows enter in a staircase, each one tick behind the one above, and so do the columns. That timing is what makes the right pairs meet: <span class="tb-code">x_ik</span> always reaches a PE at the same moment as <span class="tb-code">w_kj</span>.
+      </p>
+    </div>
+    <div class="mt-8"><SystolicLab /></div>
+    <aside class="tb-callout mt-6 max-w-[65ch]">
+      <p class="tb-callout-title">Inside a real chip</p>
+      <p>
+        Google’s first Tensor Processing Unit, described in 2017, is built around a 256 × 256 systolic array of 8-bit MACs: 65,536 of them, working on every tick. It keeps the <em>weights</em> standing still in the PEs and streams the inputs through, passing the partial sums down. Fig. 7 keeps the <em>outputs</em> standing still instead. The principle is the same: fetch once, reuse many times.
+      </p>
+    </aside>
+    <Inquiry {...experiments.systolic} />
+    <TeacherNote>
+      <p>The bottom-right PE does its first multiply in cycle <strong>2n − 1</strong> (cycle 5 for 3 × 3), and the array finishes in <strong>3n − 2</strong> cycles (7). One ALU needs at least n³ steps of arithmetic (27) even with perfect memory; the array does up to n² MACs at once.</p>
+      <p>x₁₁ visits all 3 PEs of the top row: one read, three uses. The array reads 18 values for the 27 MACs of Fig. 6, which read 54: each value once instead of n times.</p>
+      <p>The staircase: PE(i, j) has to receive <span class="tb-code">x_ik</span> and <span class="tb-code">w_kj</span> with the same k at the same moment. Value x_ik reaches column j at tick i + k + j, and w_kj reaches row i at tick j + k + i: the same tick. If all the rows entered at once, x_ik would meet w_k′j with k′ ≠ k, and the products would be wrong. Students who can say this have understood the design.</p>
+    </TeacherNote>
+  </section>
+
+  <!-- 12 · Counting the traffic -->
+  <section id="traffic" class="tb-card">
+    <span class="tb-pill">{pill('traffic')}</span>
+    <h2 class="tb-h2">Counting the traffic</h2>
+    <div class="tb-prose mt-5">
+      <p>
+        Now measure it. For two n × n matrices both designs do the same arithmetic, n³ MACs. One ALU reads 2n³ values and writes n². The systolic array reads each value once, 2n², and writes n². So its reads per MAC fall as <span class="tb-code">2/n</span>: the bigger the array, the more each fetch is reused.
+      </p>
+      <p>
+        Fig. 8 turns those counts into energy per MAC, with Horowitz’s figures and about 1 pJ for each hand-off between neighbouring PEs, roughly the cost of a register access. Both axes are logarithmic: each gridline is ten times the one below, and each step along the bottom doubles n.
+      </p>
+    </div>
+    <div class="mt-8"><TrafficLab /></div>
+    <Inquiry {...experiments.traffic} />
+    <TeacherNote>
+      <p>The model behind the lines, in picojoules per MAC, with E the energy of one memory trip: one ALU, <span class="tb-code">(2 + 1/n)E + 4.6</span>; the systolic array, <span class="tb-code">3E/n + 2(n − 1)/n + 4.6</span>. At n = 256 with DRAM that is about 1,287 pJ against 14 pJ, roughly 90 times less. With SRAM it is about 14.6 against 6.7, a little over twice.</p>
+      <p>The gap is larger for DRAM because each trip costs 128 times more, so every trip the array saves is worth 128 times more. The array’s line levels off at the arithmetic plus the two hand-offs per MAC; the only way below that floor is cheaper arithmetic, which is why accelerators use 8-bit or 16-bit numbers (an 8-bit multiply is about 0.2 pJ).</p>
+      <p>This is a model, not a measurement. It leaves out caches, control logic, the wires to memory and matrices bigger than the array, which real chips split into tiles. Asking students to list its assumptions, and which way each would move the result, is a good Group 4 evaluation exercise.</p>
+    </TeacherNote>
+  </section>
+
+  <!-- 13 · Build it in Python -->
+  <section id="build" class="tb-card">
+    <span class="tb-pill">{pill('build')}</span>
+    <h2 class="tb-h2">Build it in Python</h2>
+    <div class="tb-prose mt-5">
+      <p>
+        Both designs fit in one file of plain Python. The systolic version keeps a grid of values for each direction of flow, shifts them one PE on every tick, feeds the edges in a staircase, and counts every read from memory. It checks its answer against the one-ALU version.
+      </p>
+    </div>
+
+    <div class="mt-8 grid grid-cols-[minmax(0,1fr)] gap-y-4">
+      <div class="min-w-0 max-w-[65ch]">
+        <span class="tb-step">Step 4</span>
+        <h3 class="tb-h3 mt-2">A systolic array, one tick at a time</h3>
+        <p class="mt-2 text-[1.05rem] leading-relaxed">The same matrices as Figs. 6 and 7. Run it and check every count against the figures.</p>
+        <p class="meta mt-4">Expected output</p>
+        <pre class="tb-term">Z = [[7, 2, 2], [3, 7, 3], [5, 3, 5]] same as one ALU: True
+one ALU:  27 MACs, 54 reads, 9 writes
+systolic: 27 MACs, 18 reads, 9 writes, 7 ticks</pre>
+      </div>
+      <CodeBlock code={systolicPy} file="systolic.py" />
+    </div>
+
+    <div class="tb-mini mt-10 max-w-[65ch]">
+      <p class="tb-callout-title">Extensions</p>
+      <ul class="tb-list mt-2 text-[1.05rem] leading-relaxed">
+        <li>Make X and W 4 × 4. Predict both read counts first, then check them against <span class="tb-code">2n³</span> and <span class="tb-code">2n²</span>.</li>
+        <li>Count the hand-offs between neighbours and check your total against <span class="tb-code">2n²(n − 1)</span>.</li>
+        <li>Add an energy total to each function using the table in §10, for SRAM and for DRAM.</li>
+        <li>Keep the weights standing still: load W into the PEs first, stream X through and pass the partial sums down. Does the read count change? What is reused when the next batch arrives?</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 14 · Teaching it -->
+  <section id="teach" class="tb-card">
+    <span class="tb-pill">{pill('teach')}</span>
+    <h2 class="tb-h2">Teaching it: one lesson, five moves</h2>
+    <div class="tb-prose mt-5">
+      <p>
+        This part follows part 1 and takes one 40-minute lesson. The class meets the bottleneck as a cost they can count, then becomes the array before they watch it.
+      </p>
+    </div>
+    <div class="tb-table-wrap">
+      <table class="tb-table min-w-[42rem]">
+        <caption class="sr-only">Lesson sequence</caption>
+        <thead><tr><th>Move</th><th>Figure</th><th>Min</th><th>The class</th><th>Listen for</th></tr></thead>
+        <tbody>
+          {
+            lesson.map(([n, name, fig, min, does, listen]) => (
+              <tr>
+                <td class="is-key"><span class="tb-num">{n}</span> {name}</td>
+                <td class="is-ref">{fig}</td>
+                <td class="tb-num !text-[0.85rem] !text-[#1a0f2e]">{min}</td>
+                <td>{does}</td>
+                <td>{listen}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="tb-callout mt-8 max-w-[65ch]">
+      <p class="tb-callout-title">Unplugged · a human systolic array</p>
+      <p>
+        Nine students sit in a 3 × 3 grid, each with a mini whiteboard for a running total. Cards with the values of X wait at the left side of the grid and cards with the values of W at the front, set out in the staircase of Fig. 7. On each clap, every student holding an X card and a W card multiplies them, adds the product to their board, then passes the X card to the right and the W card back. Only the students on the edges ever touch the “memory” piles.
+      </p>
+      <p>
+        After seven claps the boards hold Z. Then run it again with every row starting at once, and let the class find out why the answers come out wrong.
+      </p>
+    </aside>
+
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <div class="tb-mini">
+        <p class="tb-callout-title">Exit question</p>
+        <p class="mt-2 text-[1.05rem] italic leading-relaxed">A chip designer doubles the side of a systolic array, from n to 2n. What happens to the memory reads per MAC, and why?</p>
+      </div>
+      <div class="tb-mini">
+        <p class="tb-callout-title">Homework</p>
+        <p class="mt-2 text-[1.05rem] leading-relaxed">Run <span class="tb-code">systolic.py</span> and attempt one extension. Bring a count, and the formula it fits.</p>
+      </div>
+    </div>
+
+    <h3 class="tb-h3 mt-10">Where it sits in the course</h3>
+    <div class="tb-table-wrap">
+      <table class="tb-table min-w-[38rem]">
+        <caption class="sr-only">Course topics and where this part covers them</caption>
+        <thead><tr><th>Topic</th><th>What this part covers</th><th>Where</th></tr></thead>
+        <tbody>
+          {
+            course.map(([a, b, c]) => (
+              <tr>
+                <td class="is-key !whitespace-normal">{a}</td>
+                <td>{b}</td>
+                <td class="is-ref">{c}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-10 border-t border-hairline pt-5">
+      <p class="meta">References</p>
+      <ol class="tb-refs">
+        <li>Backus, J. (1978). Can programming be liberated from the von Neumann style? A functional style and its algebra of programs. <em>Communications of the ACM</em>, 21(8), 613–641.</li>
+        <li>Kung, H. T. &amp; Leiserson, C. E. (1979). Systolic arrays (for VLSI). In <em>Sparse Matrix Proceedings 1978</em>, 256–282. SIAM.</li>
+        <li>Kung, H. T. (1982). Why systolic architectures? <em>Computer</em>, 15(1), 37–46.</li>
+        <li>Horowitz, M. (2014). Computing’s energy problem (and what we can do about it). <em>IEEE International Solid-State Circuits Conference</em>, 10–14.</li>
+        <li>Jouppi, N. P. et al. (2017). In-datacenter performance analysis of a tensor processing unit. <em>Proceedings of the 44th International Symposium on Computer Architecture</em>, 1–12.</li>
+      </ol>
+      <p class="mt-4 text-[0.95rem] italic text-mute">
+        The figures are written from scratch for this page in TypeScript. Energies are per 32-bit value on a 45 nm process, from Horowitz (2014); newer chips use less, but memory still costs far more than arithmetic.
+      </p>
+    </div>
+  </section>
+</LabLayout>
