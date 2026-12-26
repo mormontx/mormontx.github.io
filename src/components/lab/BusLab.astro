@@ -4,7 +4,7 @@
  * product across a single bus. Each memory cell counts its trips, and the
  * readouts split the energy between arithmetic and moving data.
  */
-import { aluState, aluSvg } from '../../lib/hardware';
+import { ALU_VIEW, aluState, aluSvg } from '../../lib/hardware';
 
 const n = 3;
 const s = aluState(n, 0);
@@ -14,7 +14,7 @@ const ops = n * n * (3 * n + 1);
 <figure class="plate" data-alu-lab>
   <div class="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <div class="min-w-0">
-      <svg viewBox="0 0 360 420" class="mx-auto block h-auto w-full max-w-[26rem]" role="img" aria-label="Memory holding the matrices X, W and Z, a single bus, and a CPU with two operand registers, an ALU and a running-sum register." data-alu-svg set:html={aluSvg(s, 'sram')}></svg>
+      <svg viewBox={`0 0 ${ALU_VIEW.w} ${ALU_VIEW.h}`} class="mx-auto block h-auto w-full max-w-[26rem]" role="img" aria-label="Memory holding the matrices X, W and Z, a single bus, and a CPU with two operand registers, an ALU and a running-sum register." data-alu-svg set:html={aluSvg(s, 'sram')}></svg>
     </div>
 
     <div class="min-w-0">

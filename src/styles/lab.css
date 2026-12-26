@@ -720,8 +720,9 @@
 }
 .hw-wire {
   fill: none;
-  stroke: #6b5f9d;
+  stroke: #8b7fb8;
   stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 .hw-reg {
   fill: #0f0820;
@@ -754,11 +755,14 @@
   font-size: 16px;
   fill: #e0d0ff;
 }
-.hw-lamp {
-  fill: #4c3a6e;
+.hw-reg-tag {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
+  fill: #c8a2c8;
 }
-.hw-lamp.is-on {
-  fill: #39ff14;
+.hw-arrow {
+  fill: #8b7fb8;
 }
 .hw-status {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
