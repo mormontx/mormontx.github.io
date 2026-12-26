@@ -71,15 +71,14 @@ const think: Record<string, ThinkGroup> = Object.fromEntries(
     const e = experiments[s.id];
     const title = `§${num(s.id)} · ${s.label}`;
     if (!e) return [s.id, { title, items: discuss[s.id] ?? [] }];
-    const stem = e.n.replace(/\.0$/, '');
     return [
       s.id,
       {
         title: `${title} · Experiment ${e.n}`,
         items: [
-          { label: `${stem}.1 · Predict`, text: e.predict },
-          { label: `${stem}.2 · Try`, text: e.try },
-          { label: `${stem}.3 · Explain`, text: e.explain },
+          { label: 'Predict', text: e.predict },
+          { label: 'Try', text: e.try },
+          { label: 'Explain', text: e.explain },
         ],
       },
     ];

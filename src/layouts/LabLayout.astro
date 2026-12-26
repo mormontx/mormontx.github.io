@@ -51,6 +51,7 @@ const tabs = [
   { key: 'lab', href: '/lab/a4-neural-networks/', long: 'Lab 01 · Neural Networks', short: 'Neural Networks' },
   { key: 'index', href: '/lab/', long: 'All Labs', short: 'All Labs' },
 ];
+import { richText } from '../lib/richtext';
 ---
 
 <!doctype html>
@@ -172,14 +173,13 @@ const tabs = [
             {Object.entries(think).map(([id, g]) => (
               <div data-think-for={id} hidden>
                 <p class="tb-rail-sub">{g.title}</p>
-                <ol class="tb-rail-list">
+                <ul class="tb-rail-list">
                   {g.items.map((q) => (
                     <li class="tb-q">
-                      <p class="tb-q-num">{q.label}</p>
-                      <p class="tb-q-text">{q.text}</p>
+                      <strong class="tb-q-label">{q.label}.</strong> <span set:html={richText(q.text)} />
                     </li>
                   ))}
-                </ol>
+                </ul>
               </div>
             ))}
             <p class="tb-rail-foot">The questions follow the section you are reading.</p>

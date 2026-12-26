@@ -4,6 +4,8 @@
  * prediction, test it on the figure, then explain what happened. Drawn as
  * the Digital Textbook's "Think About It" panel.
  */
+import { richText } from '../../lib/richtext';
+
 interface Props {
   n: string;
   predict: string;
@@ -17,19 +19,17 @@ const items = [
   ['Try', tryIt],
   ['Explain', explain],
 ];
-const stem = n.replace(/\.0$/, '');
 ---
 
 <div class="tb-think" role="group" aria-label={`Experiment ${n}: predict, try, explain`}>
   <p class="tb-think-head">Think About It <span class="tb-think-sub">Experiment {n}</span></p>
-  <ol class="tb-think-list">
+  <ul class="tb-think-list">
     {
-      items.map(([label, text], i) => (
+      items.map(([label, text]) => (
         <li class="tb-q">
-          <p class="tb-q-num">{stem}.{i + 1} · {label}</p>
-          <p class="tb-q-text">{text}</p>
+          <strong class="tb-q-label">{label}.</strong> <span set:html={richText(text)} />
         </li>
       ))
     }
-  </ol>
+  </ul>
 </div>
