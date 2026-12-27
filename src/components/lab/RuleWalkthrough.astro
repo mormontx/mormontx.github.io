@@ -1,0 +1,279 @@
+---
+/**
+ * The perceptron rule, built up from the node in five steps, then worked
+ * through once with real numbers. Every variant of the worked example is
+ * computed and typeset at build time; the script only shows and hides.
+ */
+import Tex from './Tex.astro';
+
+const tex = String.raw;
+const round = (v: number) => Math.round(v * 100) / 100;
+const num = (v: number) => String(round(v));
+const paren = (v: number) => (v < 0 ? `(${num(v)})` : num(v));
+const signed = (v: number) => (v > 0 ? `+${num(v)}` : num(v));
+/** For running text: a true minus sign rather than a hyphen. */
+const say = (v: number) => num(v).replace('-', '−');
+
+const cases = [
+  { key: 'quiet', label: 'Should fire, didn’t', x: [1, 1], t: 1, w: [0.8, 0.6], b: -1.9 },
+  { key: 'eager', label: 'Fired, shouldn’t have', x: [1, 0], t: 0, w: [0.6, 0.8], b: -0.2 },
+  { key: 'right', label: 'Already right', x: [0, 1], t: 1, w: [0.2, 0.5], b: -0.2 },
+];
+const rates = [0.1, 0.25, 0.5];
+const START_RATE = 0.5;
+
+/* ---- the little picture: inputs, the line, and where the node fires ---- */
+const SIZE = 240;
+const LO = -0.5;
+const HI = 1.7;
+const px = (x: number) => ((x - LO) / (HI - LO)) * SIZE;
+const py = (y: number) => SIZE - ((y - LO) / (HI - LO)) * SIZE;
+const corners: [number, number][] = [
+  [LO, LO],
+  [HI, LO],
+  [HI, HI],
+  [LO, HI],
+];
+
+/** The part of the square where w₁x + w₂y + b ≥ 0, and the edge of it. */
+function split(w: number[], b: number) {
+  const f = ([x, y]: [number, number]) => w[0] * x + w[1] * y + b;
+  const region: [number, number][] = [];
+  const cut: [number, number][] = [];
+  corners.forEach((p, i) => {
+    const q = corners[(i + 1) % 4];
+    const [fp, fq] = [f(p), f(q)];
+    if (fp >= 0) region.push(p);
+    if (fp >= 0 !== fq >= 0) {
+      const s = fp / (fp - fq);
+      const m: [number, number] = [p[0] + s * (q[0] - p[0]), p[1] + s * (q[1] - p[1])];
+      region.push(m);
+      cut.push(m);
+    }
+  });
+  const points = region.map(([x, y]) => `${px(x).toFixed(1)},${py(y).toFixed(1)}`).join(' ');
+  const line = cut.length >= 2 ? { x1: px(cut[0][0]), y1: py(cut[0][1]), x2: px(cut[1][0]), y2: py(cut[1][1]) } : null;
+  return { points, line };
+}
+
+const variants = cases.flatMap((c) =>
+  rates.map((eta) => {
+    const z = round(c.w[0] * c.x[0] + c.w[1] * c.x[1] + c.b);
+    const y = z >= 0 ? 1 : 0;
+    const e = c.t - y;
+    const w = [round(c.w[0] + eta * e * c.x[0]), round(c.w[1] + eta * e * c.x[1])];
+    const b = round(c.b + eta * e);
+    const z2 = round(w[0] * c.x[0] + w[1] * c.x[1] + b);
+    const y2 = z2 >= 0 ? 1 : 0;
+    const verdict =
+      e === 0
+        ? 'Still right, and nothing moved. A correct answer teaches the node nothing under this rule.'
+        : y2 === c.t
+          ? `Fixed. z moved from ${say(z)} to ${say(z2)}, across zero, so the node now gives the target.`
+          : `Still wrong, but closer: z moved from ${say(z)} to ${say(z2)}. Show the node this example again and it moves further.`;
+    return { ...c, eta, z, y, e, w2: w, b2: b, z2, y2, verdict, before: split(c.w, c.b), after: split(w, b) };
+  }),
+);
+
+const update = (name: string, old: number, eta: number, e: number, input: number | null, next: number) =>
+  tex`${name} &\leftarrow ${num(old)} + (${num(eta)})(${signed(e)})${input === null ? '' : `(${num(input)})`} = ${num(next)}`;
+
+const errors = [
+  ['0', 'It was right', 'Leave everything alone'],
+  ['+1', 'It said 0, the target is 1', 'Raise z'],
+  ['−1', 'It said 1, the target is 0', 'Lower z'],
+];
+---
+
+<div data-walk>
+  <h3 class="tb-h3 mt-10">The rule, built up one piece at a time</h3>
+
+  <ol class="tb-walk">
+    <li>
+      <h4>The node makes a guess</h4>
+      <p>This is the step node of §01. It multiplies each input by its weight, adds the bias, and fires if the total reaches zero.</p>
+      <Tex block tex={tex`z = w_1x_1 + w_2x_2 + b \qquad y = \begin{cases} 1 & \text{if } z \ge 0 \\ 0 & \text{if } z < 0 \end{cases}`} />
+    </li>
+    <li>
+      <h4>The evidence says what the answer should have been</h4>
+      <p>Each example comes with its correct answer, the <em>target</em> <Tex tex="t" />. Subtract the node’s answer from it. Because both are 0 or 1, the <em>error</em> <Tex tex="t - y" /> can only be one of three numbers:</p>
+      <div class="tb-table-wrap">
+        <table class="tb-table">
+          <caption class="sr-only">The three possible errors</caption>
+          <thead><tr><th><Tex tex="t - y" /></th><th>What happened</th><th>What we want</th></tr></thead>
+          <tbody>
+            {errors.map(([a, b, c]) => (
+              <tr><td class="is-ref">{a}</td><td>{b}</td><td>{c}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </li>
+    <li>
+      <h4>Which weights can raise or lower z?</h4>
+      <p>A weight reaches <Tex tex="z" /> only by being multiplied by its input.</p>
+      <ul class="tb-list">
+        <li>If <Tex tex="x_1 = 1" />, adding 0.1 to <Tex tex="w_1" /> adds 0.1 to <Tex tex="z" />.</li>
+        <li>If <Tex tex="x_1 = 0" />, changing <Tex tex="w_1" /> changes nothing. It took no part in the mistake, so leave it.</li>
+        <li>The bias <Tex tex="b" /> always takes part. Think of it as a weight whose input is always 1.</li>
+      </ul>
+      <p>So the change to each weight should follow both the <strong>error</strong> (which way) and the <strong>input</strong> (whether this weight was involved).</p>
+    </li>
+    <li>
+      <h4>How far to move</h4>
+      <p>
+        Multiply by a small positive number <Tex tex={tex`\eta`} /> (the Greek letter <em>eta</em>), the <em>learning rate</em>. A small <Tex tex={tex`\eta`} /> makes cautious corrections and needs more of them. A large one can fix this example by breaking another.
+      </p>
+    </li>
+    <li>
+      <h4>Put it together</h4>
+      <p>New value = old value + learning rate × error × input:</p>
+      <div class="tb-rule">
+        <Tex block tex={tex`\begin{aligned} w_1 &\leftarrow w_1 + \eta\,(t - y)\,x_1 \\ w_2 &\leftarrow w_2 + \eta\,(t - y)\,x_2 \\ b &\leftarrow b + \eta\,(t - y) \end{aligned}`} />
+      </div>
+      <p>
+        The arrow <Tex tex={tex`\leftarrow`} /> means “becomes”: work out the right-hand side with the old numbers, then store the result on the left. The first two lines are usually squeezed into one, where <Tex tex={tex`\mathbf{w}`} /> and <Tex tex={tex`\mathbf{x}`} /> stand for the whole lists of weights and inputs:
+      </p>
+      <Tex block tex={tex`\mathbf{w} \leftarrow \mathbf{w} + \eta\,(t - y)\,\mathbf{x} \qquad b \leftarrow b + \eta\,(t - y)`} />
+    </li>
+  </ol>
+
+  <figure class="plate mt-8">
+    <div class="flex flex-wrap items-end gap-x-6 gap-y-3">
+      <div class="lab-field">
+        <span class="lab-field-head">The example</span>
+        <div class="lab-seg wk-cases" role="radiogroup" aria-label="Which example">
+          {cases.map((c, i) => (
+            <label><input type="radio" name="walk-case" value={c.key} checked={i === 0} data-walk-case /><span>{c.label}</span></label>
+          ))}
+        </div>
+      </div>
+      <div class="lab-field">
+        <span class="lab-field-head"><span>Learning rate <span class="normal-case">η</span></span></span>
+        <div class="lab-seg" role="radiogroup" aria-label="Learning rate">
+          {rates.map((r) => (
+            <label><input type="radio" name="walk-rate" value={r} checked={r === START_RATE} data-walk-rate /><span>{r}</span></label>
+          ))}
+        </div>
+      </div>
+    </div>
+    <div class="lab-buttons mt-4" hidden data-walk-buttons>
+      <button type="button" class="lab-btn is-primary" data-walk-next>Next step</button>
+      <button type="button" class="lab-btn" data-walk-all>Show all</button>
+      <button type="button" class="lab-btn" data-walk-restart>Start over</button>
+    </div>
+
+    {variants.map((v) => (
+      <div class="tb-work is-updated" data-walk-variant={`${v.key}-${v.eta}`} hidden={!(v.key === cases[0].key && v.eta === START_RATE)}>
+        <div class="tb-work-given">
+          <p class="meta">We start with</p>
+          <Tex block tex={tex`\begin{gathered} w_1 = ${num(v.w[0])} \quad w_2 = ${num(v.w[1])} \\ b = ${num(v.b)} \quad \eta = ${num(v.eta)} \\ x_1 = ${num(v.x[0])} \quad x_2 = ${num(v.x[1])} \quad t = ${v.t} \end{gathered}`} />
+          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} class="tb-work-plot" role="img" aria-label={`The input point (${v.x[0]}, ${v.x[1]}), target ${v.t}, and the node's line before and after the update. The shaded side is where the node fires.`}>
+            <polygon points={v.before.points} class="wk-fire wk-old" />
+            <polygon points={v.after.points} class="wk-fire wk-new" />
+            <line x1={px(LO)} x2={px(HI)} y1={py(0)} y2={py(0)} class="wk-axis" />
+            <line x1={px(0)} x2={px(0)} y1={py(LO)} y2={py(HI)} class="wk-axis" />
+            {v.before.line && <line {...v.before.line} class="wk-line wk-before" />}
+            {v.after.line && <line {...v.after.line} class="wk-line wk-new" />}
+            {[[0, 0], [1, 0], [0, 1], [1, 1]].map(([a, b]) =>
+              a === v.x[0] && b === v.x[1] ? (
+                <g>
+                  <circle cx={px(a)} cy={py(b)} r="11" class="wk-ring" />
+                  <circle cx={px(a)} cy={py(b)} r="6" class={v.t ? 'wk-one' : 'wk-zero'} />
+                  <text x={px(a) + 14} y={py(b) - 9} class="wk-text">target {v.t}</text>
+                </g>
+              ) : (
+                <circle cx={px(a)} cy={py(b)} r="4" class="wk-other" />
+              ),
+            )}
+            <text x={SIZE - 8} y={py(0) + 14} text-anchor="end" class="wk-text">x<tspan dy="3" font-size="9">1</tspan></text>
+            <text x={px(0) + 7} y="14" class="wk-text">x<tspan dy="3" font-size="9">2</tspan></text>
+          </svg>
+          <p class="tb-work-key">Shaded: where the node fires.<span class="wk-was"> Dashed: the line before the update.</span></p>
+        </div>
+
+        <ol class="tb-work-steps" aria-live="polite">
+          <li data-s="1">
+            <p class="meta">1 · Weighted sum</p>
+            <Tex block tex={tex`\begin{aligned} z &= (${num(v.w[0])})(${v.x[0]}) + (${num(v.w[1])})(${v.x[1]}) + ${paren(v.b)} \\ &= ${num(v.z)} \end{aligned}`} />
+          </li>
+          <li data-s="2">
+            <p class="meta">2 · The guess</p>
+            <Tex block tex={v.z >= 0 ? tex`z \ge 0 \;\Rightarrow\; y = 1` : tex`z < 0 \;\Rightarrow\; y = 0`} />
+          </li>
+          <li data-s="3">
+            <p class="meta">3 · The error</p>
+            <Tex block tex={tex`t - y = ${v.t} - ${v.y} = ${signed(v.e)}`} />
+          </li>
+          <li data-s="4">
+            <p class="meta">4 · The update</p>
+            <Tex block tex={tex`\begin{aligned} ${update('w_1', v.w[0], v.eta, v.e, v.x[0], v.w2[0])} \\ ${update('w_2', v.w[1], v.eta, v.e, v.x[1], v.w2[1])} \\ ${update('b', v.b, v.eta, v.e, null, v.b2)} \end{aligned}`} />
+          </li>
+          <li data-s="5">
+            <p class="meta">5 · Ask again</p>
+            <Tex block tex={tex`\begin{aligned} z &= (${num(v.w2[0])})(${v.x[0]}) + (${num(v.w2[1])})(${v.x[1]}) + ${paren(v.b2)} \\ &= ${num(v.z2)} \;\Rightarrow\; y = ${v.y2} \end{aligned}`} />
+            <p class="lab-note"><strong>{v.verdict}</strong></p>
+          </li>
+        </ol>
+      </div>
+    ))}
+    <p class="lab-note mt-3" hidden data-walk-prompt>Work out z yourself first, then press Next step.</p>
+
+    <figcaption>
+      <span>WORKED EXAMPLE — ONE UPDATE, BY HAND</span>
+    </figcaption>
+  </figure>
+
+  <aside class="tb-callout mt-6 max-w-[65ch]">
+    <p class="tb-callout-title">Why the rule always pushes the right way</p>
+    <p>Write <Tex tex="e = t - y" />. Put the new weights and bias back into the sum and collect terms:</p>
+    <Tex block tex={tex`z_{\text{new}} = z + \eta\, e\,\left(x_1^2 + x_2^2 + 1\right)`} />
+    <p>
+      The bracket is at least 1, and <Tex tex={tex`\eta`} /> is positive. So <Tex tex="z" /> goes up when the error is +1, down when it is −1, and stays put when it is 0. One correction may not be enough, which is why the node sees the examples again and again.
+    </p>
+  </aside>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-walk]')) {
+    const variants = [...root.querySelectorAll<HTMLElement>('[data-walk-variant]')];
+    const next = root.querySelector<HTMLButtonElement>('[data-walk-next]')!;
+    const all = root.querySelector<HTMLButtonElement>('[data-walk-all]')!;
+    const restart = root.querySelector<HTMLButtonElement>('[data-walk-restart]')!;
+    const prompt = root.querySelector<HTMLElement>('[data-walk-prompt]')!;
+    const checked = (sel: string) => root.querySelector<HTMLInputElement>(`${sel}:checked`)!.value;
+    let shown = 0;
+
+    const render = () => {
+      const id = `${checked('[data-walk-case]')}-${checked('[data-walk-rate]')}`;
+      for (const v of variants) {
+        v.hidden = v.dataset.walkVariant !== id;
+        v.classList.toggle('is-updated', shown >= 4);
+        for (const li of v.querySelectorAll<HTMLElement>('[data-s]')) li.hidden = Number(li.dataset.s) > shown;
+      }
+      next.disabled = all.disabled = shown >= 5;
+      prompt.hidden = shown > 0;
+    };
+
+    next.addEventListener('click', () => {
+      shown = Math.min(5, shown + 1);
+      render();
+    });
+    all.addEventListener('click', () => {
+      shown = 5;
+      render();
+    });
+    restart.addEventListener('click', () => {
+      shown = 0;
+      render();
+    });
+    for (const el of root.querySelectorAll('[data-walk-case], [data-walk-rate]'))
+      el.addEventListener('change', () => {
+        shown = 0;
+        render();
+      });
+
+    root.querySelector<HTMLElement>('[data-walk-buttons]')!.hidden = false;
+    render();
+  }
+</script>

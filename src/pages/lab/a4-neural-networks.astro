@@ -10,6 +10,7 @@ import LabLayout, { type NavItem, type ThinkGroup } from '../../layouts/LabLayou
 import NodeLab from '../../components/lab/NodeLab.astro';
 import GateLab from '../../components/lab/GateLab.astro';
 import PerceptronLab from '../../components/lab/PerceptronLab.astro';
+import RuleWalkthrough from '../../components/lab/RuleWalkthrough.astro';
 import NetworkLab from '../../components/lab/NetworkLab.astro';
 import InvestigationLab from '../../components/lab/InvestigationLab.astro';
 import Inquiry from '../../components/lab/Inquiry.astro';
@@ -300,13 +301,13 @@ const course = [
     <h2 class="tb-h2">Learning from evidence</h2>
     <div class="tb-prose mt-5">
       <p>
-        Setting weights by hand is design. Machine learning lets the evidence set them. Frank Rosenblatt’s perceptron rule (1958) does it with one line of arithmetic. Show the node an example. If its answer <span class="tb-code">y</span> differs from the target <span class="tb-code">t</span>, move each weight a little in the direction that would have helped:
+        Setting weights by hand is design. Machine learning lets the evidence set them. Frank Rosenblatt’s perceptron rule (1958) does it with simple arithmetic: show the node an example, and if its answer is wrong, move each weight a little in the direction that would have helped. The five steps below build that sentence into the rule.
       </p>
+    </div>
+    <RuleWalkthrough />
+    <div class="tb-prose mt-8">
       <p>
-        <span class="tb-formula">w ← w + η (t − y) x<span class="max-sm:hidden">&nbsp;&nbsp; and &nbsp;&nbsp;</span><br class="sm:hidden" />b ← b + η (t − y)</span>
-      </p>
-      <p>
-        <span class="tb-code">η</span> is the <em>learning rate</em>: how big each correction is. A right answer changes nothing. A wrong one pulls the line towards the example it got wrong. One pass through all the examples is an <em>epoch</em>; training stops after an epoch with no mistakes.
+        Fig. 3 does exactly this over and over, one example at a time. A right answer changes nothing. A wrong one pulls the line towards the example it got wrong. One pass through all the examples is an <em>epoch</em>; training stops after an epoch with no mistakes.
       </p>
     </div>
     <div class="mt-8"><PerceptronLab /></div>

@@ -452,6 +452,8 @@ li:has(> .tb-side-link.is-next) {
   max-width: 100%;
   overflow-x: auto;
   white-space: nowrap;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .tb-link {
