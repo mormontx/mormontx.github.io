@@ -1,0 +1,698 @@
+---
+/**
+ * Lab 01, further reading for part 2: both designs side by side, cycle by
+ * cycle, with editable matrices, both systolic dataflows and a scaling
+ * explorer. It keeps its own wide layout and styles, apart from LabLayout.
+ */
+import '@fontsource-variable/crimson-pro/wght.css';
+import '@fontsource-variable/crimson-pro/wght-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource/ibm-plex-mono/700.css';
+import '../../../styles/deep-dive.css';
+import { site } from '../../../data/site';
+
+const title = `Deeper Dive: Matrix Operations · ${site.siteTitle}`;
+const description = 'Further reading for Lab 01, part 2: a conventional processor and a systolic array side by side, cycle by cycle, with your own matrices and the scaling up to 256 × 256.';
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="theme-color" content="#1A0F2E" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta name="robots" content="index,follow" />
+  </head>
+  <body>
+  <!-- SIGNATURE TOP SPLIT NAVIGATION BAR -->
+  <nav class="textbook-topbar" aria-label="Lab Navigation">
+    <a href="#sim-stage" class="topbar-tab active" data-tab="sim">Lab · Systolic Arrays</a>
+    <a href="#deep-dive" class="topbar-tab" data-tab="concepts">Concepts &amp; Scaling</a>
+  </nav>
+
+  <!-- COSMIC PURPLE NEBULA BANNER (exact galaxy.jpg from mormontx.github.io) -->
+  <section class="cosmic-banner" aria-label="Textbook Chapter Banner">
+    <div class="cosmic-banner-inner">
+      <div class="cosmic-title">A4 Machine Learning</div>
+      <div class="cosmic-subtitle">Hardware Build · Von Neumann Bottleneck vs. Systolic Array</div>
+      <a class="back-link" href="/lab/hardware-build/">← Back to Hardware build</a>
+    </div>
+  </section>
+
+  <div class="app-shell">
+    <!-- TEXTBOOK EDITORIAL HEADER -->
+    <header class="hero-header">
+      <div class="hero-title-group">
+        <div class="hero-eyebrow">HARDWARE BUILD • INTERACTIVE SIMULATION • LIVE IN BROWSER</div>
+        <h1>Von Neumann Bottleneck vs. Systolic Array</h1>
+        <p class="hero-subtitle">
+          In the simplest design, a CPU or GPU shuttles values back and forth between memory and arithmetic units on every operation.
+          A systolic array fetches each value once at the edge of the grid and streams it across neighbors,
+          cutting SRAM/DRAM read traffic by N× for matrix multiplication <code>C = A × B</code>.
+          <strong>Every figure below runs live in the browser.</strong>
+        </p>
+      </div>
+
+      <div class="meta-cards-grid">
+        <div class="meta-card">
+          <div class="meta-label">THE BOTTLENECK</div>
+          <div class="meta-value">Conventional CPU / GPU · 2N³ memory reads</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">SYSTOLIC REUSE</div>
+          <div class="meta-value">Edge-fetch once, stream across grid · 2N² reads</div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">ACTIVE CONFIG</div>
+          <div class="meta-value"><span id="headerModeChip">3×3 · Output-Stationary</span></div>
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">CONTROLS</div>
+          <div class="meta-value meta-kbd"><kbd>Space</kbd> Play · <kbd>←</kbd><kbd>→</kbd> Step · <kbd>R</kbd> Reset</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- UNIFIED CONTROL BAR -->
+    <section id="sim-stage" class="control-bar" aria-label="Simulation Controls">
+      <div class="control-row playback-row">
+        <div class="btn-group" role="group" aria-label="Playback controls">
+          <button id="btnReset" type="button" class="ctrl-btn" title="Reset (R)">↺ Reset</button>
+          <button id="btnPrev" type="button" class="ctrl-btn" title="Step Back (←)">← Back</button>
+          <button id="btnPlay" type="button" class="ctrl-btn primary" title="Play / Pause (Space)">▶ Play</button>
+          <button id="btnNext" type="button" class="ctrl-btn" title="Step Forward (→)">Step →</button>
+        </div>
+
+        <div class="speed-control">
+          <label for="speedSlider">Speed</label>
+          <input id="speedSlider" type="range" min="0.5" max="3" step="0.25" value="1" aria-label="Simulation speed" aria-valuetext="1.0×" />
+          <span id="speedLabel" class="mono-num">1.0×</span>
+        </div>
+
+        <div class="scrubber-control">
+          <div class="scrubber-header">
+            <span>Cycle Scrubber</span>
+            <span id="cycleLabel" class="mono-num">t = ready / 26</span>
+          </div>
+          <input id="cycleScrubber" type="range" min="-1" max="26" step="1" value="-1" aria-label="Simulation cycle" aria-valuetext="Ready" />
+        </div>
+      </div>
+
+      <div class="control-row config-row">
+        <div class="seg-group">
+          <span class="seg-label">Matrix Size</span>
+          <div class="segmented" id="sizeSeg" role="group" aria-label="Matrix size">
+            <button type="button" data-size="2" aria-pressed="false">2×2</button>
+            <button type="button" data-size="3" class="active" aria-pressed="true">3×3</button>
+            <button type="button" data-size="4" aria-pressed="false">4×4</button>
+          </div>
+        </div>
+
+        <div class="seg-group">
+          <span class="seg-label">Systolic Dataflow</span>
+          <div class="segmented" id="sysModeSeg" role="group" aria-label="Systolic dataflow">
+            <button type="button" data-sys="output-stationary" class="active" aria-pressed="true">Output-Stationary</button>
+            <button type="button" data-sys="weight-stationary" aria-pressed="false">Weight-Stationary (TPU)</button>
+          </div>
+        </div>
+
+        <div class="seg-group">
+          <span class="seg-label">Conventional ALUs</span>
+          <div class="segmented" id="convModeSeg" role="group" aria-label="Conventional ALU mode">
+            <button type="button" data-conv="scalar" class="active" aria-pressed="true">1 MAC (Scalar)</button>
+            <button type="button" data-conv="simd" aria-pressed="false">N MACs (SIMD)</button>
+          </div>
+        </div>
+
+        <div class="seg-group">
+          <span class="seg-label">Memory Energy Tier</span>
+          <div class="segmented" id="tierSeg" role="group" aria-label="Memory energy tier">
+            <button type="button" data-tier="sram" class="active" aria-pressed="true">SRAM (5 pJ)</button>
+            <button type="button" data-tier="dram" aria-pressed="false">DRAM (640 pJ)</button>
+          </div>
+        </div>
+
+        <button id="btnToggleEditor" type="button" class="ctrl-btn ghost">✎ Edit Matrices</button>
+      </div>
+
+      <!-- COLLAPSIBLE MATRIX EDITOR -->
+      <div id="matrixEditorPanel" class="matrix-editor hidden">
+        <div class="editor-grid">
+          <div class="editor-box">
+            <h3 class="tint-a">Matrix A (Rows × K)</h3>
+            <div id="editorGridA" class="editor-inputs" role="group" aria-label="Matrix A editor"></div>
+          </div>
+          <div class="editor-times">×</div>
+          <div class="editor-box">
+            <h3 class="tint-b">Matrix B (K × Cols)</h3>
+            <div id="editorGridB" class="editor-inputs" role="group" aria-label="Matrix B editor"></div>
+          </div>
+          <div class="editor-actions">
+            <button id="btnApplyMatrices" type="button" class="ctrl-btn primary">Apply Matrices</button>
+            <button id="btnRandomMatrices" type="button" class="ctrl-btn">🎲 Randomize</button>
+            <button id="btnDefaultMatrices" type="button" class="ctrl-btn ghost">Reset Default</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE NARRATOR + VALUE TRACE BANNER -->
+    <section class="narrator-strip">
+      <div class="narrator-main">
+        <span class="narrator-dot"></span>
+        <p id="cycleNarrative"></p>
+      </div>
+      <div id="traceBanner" class="trace-banner hidden">
+        <span id="traceBannerText"></span>
+        <button id="btnClearTrace" type="button" class="trace-clear" title="Clear trace">✕ Clear</button>
+      </div>
+    </section>
+
+    <!-- COLOR LEGEND -->
+    <div class="color-legend">
+      <span class="legend-item"><i class="swatch swatch-a"></i>Matrix A values</span>
+      <span class="legend-item"><i class="swatch swatch-b"></i>Matrix B / weights</span>
+      <span class="legend-item"><i class="swatch swatch-c"></i>Output C / partial sums</span>
+      <span class="legend-item"><i class="swatch swatch-bus"></i>Memory bus read/write (expensive)</span>
+      <span class="legend-item"><i class="swatch swatch-hop"></i>Neighbor-to-neighbor hop (cheap)</span>
+      <span class="legend-tip">Click any A or B cell to trace its memory reads across both architectures!</span>
+    </div>
+
+    <!-- SIDE-BY-SIDE SIMULATION STAGE -->
+    <main class="stage-grid">
+      <!-- LEFT PANEL: CONVENTIONAL VON NEUMANN -->
+      <section class="arch-card conv-card" aria-label="Conventional Von Neumann Architecture">
+        <div class="card-header">
+          <div>
+            <h2>Conventional CPU / GPU</h2>
+            <span class="card-subtitle">Von Neumann · Repeated Memory ↔ ALU Shuttling</span>
+          </div>
+          <div class="header-pills">
+            <span id="convStatusPill" class="pill pill-idle">Ready</span>
+            <span id="convReadsPill" class="pill pill-bus mono-num">0 reads</span>
+          </div>
+        </div>
+
+        <!-- MEMORY BANK -->
+        <div class="vn-section vn-memory">
+          <div class="section-label">
+            <span id="convMemLabel">SRAM / DRAM Memory Bank</span>
+            <span class="mini-note">Every MAC re-fetches operands from here</span>
+          </div>
+          <div class="memory-matrices">
+            <div class="mini-matrix-wrap">
+              <div class="mini-matrix-title tint-a">Matrix A</div>
+              <div id="convMatrixA" class="matrix-grid"></div>
+            </div>
+            <div class="mini-matrix-wrap">
+              <div class="mini-matrix-title tint-b">Matrix B</div>
+              <div id="convMatrixB" class="matrix-grid"></div>
+            </div>
+            <div class="mini-matrix-wrap">
+              <div class="mini-matrix-title tint-c">Output C</div>
+              <div id="convMatrixC" class="matrix-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MEMORY BUS (THE BOTTLENECK) -->
+        <div class="vn-section vn-bus">
+          <div class="bus-header">
+            <span class="bus-title">⚠ Memory Bus — “The Von Neumann Bottleneck”</span>
+            <span id="busLoadText" class="mono-num bus-load-label">0 packets/cycle</span>
+          </div>
+          <div class="bus-meter-track">
+            <div id="busMeterFill" class="bus-meter-fill"></div>
+          </div>
+          <div id="busPacketsLane" class="bus-packets-lane">
+            <span class="bus-idle-msg">Waiting for clock tick…</span>
+          </div>
+        </div>
+
+        <!-- ALU / MAC UNIT(S) -->
+        <div class="vn-section vn-alu">
+          <div class="section-label">
+            <span id="convAluLabel">ALU / MAC Unit (1 Core)</span>
+            <span class="mini-note" id="convAluNote">No neighbor forwarding</span>
+          </div>
+          <div id="convAluGrid" class="alu-grid"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: SYSTOLIC ARRAY -->
+      <section class="arch-card sys-card" aria-label="Systolic Array Architecture">
+        <div class="card-header">
+          <div>
+            <h2>Systolic Array</h2>
+            <span class="card-subtitle" id="sysSubtitle">Output-Stationary · Edge-Fetch &amp; Neighbor Streaming</span>
+          </div>
+          <div class="header-pills">
+            <span id="sysStatusPill" class="pill pill-idle">Ready</span>
+            <span id="sysReadsPill" class="pill pill-good mono-num">0 reads</span>
+          </div>
+        </div>
+
+        <!-- SYSTOLIC SPATIAL GRID -->
+        <div class="sys-canvas">
+          <div id="systolicGridHost" class="sys-grid-host"></div>
+        </div>
+
+        <!-- BOTTOM DRAIN / OUTPUT MATRIX C -->
+        <div class="sys-bottom-strip">
+          <div class="sys-output-box">
+            <div class="mini-matrix-title tint-c">Assembled Result C</div>
+            <div id="sysMatrixC" class="matrix-grid"></div>
+          </div>
+          <div class="pe-inspector" id="peInspector">
+            <div class="inspector-title">PE Inspector</div>
+            <p class="inspector-empty">Click any Processing Element (PE) in the grid to inspect its multiply-accumulate history and edge vs. neighbor sources.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- LIVE TELEMETRY DASHBOARD -->
+    <section class="dashboard-section" aria-label="Live Performance and Energy Comparison">
+      <div class="dashboard-header">
+        <h2>Live Overhead &amp; Energy Comparison</h2>
+        <span id="dashboardTag" class="mono-num dashboard-tag">Current step · Cumulative</span>
+      </div>
+      <div class="metrics-grid">
+        <!-- Card 1: Memory Reads -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-title">Memory Reads (SRAM/DRAM)</span>
+            <span id="badgeReadReduction" class="delta-badge">—</span>
+          </div>
+          <div class="compare-bars">
+            <div class="bar-row">
+              <span class="bar-label">Conv</span>
+              <div class="bar-track"><div id="barConvReads" class="bar-fill fill-bus"></div></div>
+              <span id="valConvReads" class="bar-val mono-num">0</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Systolic</span>
+              <div class="bar-track"><div id="barSysReads" class="bar-fill fill-c"></div></div>
+              <span id="valSysReads" class="bar-val mono-num">0</span>
+            </div>
+          </div>
+          <p class="metric-foot" id="footReads">Target: Conv 54 vs Systolic 18 (3.0× fewer)</p>
+        </div>
+
+        <!-- Card 2: Total Energy Breakdown -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-title">Energy Consumed</span>
+            <span id="badgeEnergySavings" class="delta-badge">—</span>
+          </div>
+          <div class="compare-bars">
+            <div class="bar-row">
+              <span class="bar-label">Conv</span>
+              <div class="bar-track stacked">
+                <div id="barConvEnergyMem" class="bar-fill fill-bus"></div>
+                <div id="barConvEnergyCmp" class="bar-fill fill-c"></div>
+              </div>
+              <span id="valConvEnergy" class="bar-val mono-num">0 pJ</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Systolic</span>
+              <div class="bar-track stacked">
+                <div id="barSysEnergyMem" class="bar-fill fill-bus"></div>
+                <div id="barSysEnergyHop" class="bar-fill fill-hop"></div>
+                <div id="barSysEnergyCmp" class="bar-fill fill-c"></div>
+              </div>
+              <span id="valSysEnergy" class="bar-val mono-num">0 pJ</span>
+            </div>
+          </div>
+          <p class="metric-foot" id="footEnergy">
+            <span class="dot-inline swatch-bus"></span>Mem &nbsp;
+            <span class="dot-inline swatch-hop"></span>Local hop &nbsp;
+            <span class="dot-inline swatch-c"></span>MAC
+          </p>
+        </div>
+
+        <!-- Card 3: Data Reuse & Local Hops -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-title">MACs per Memory Read</span>
+            <span id="badgeReuseRatio" class="delta-badge">—</span>
+          </div>
+          <div class="reuse-split">
+            <div class="reuse-stat">
+              <span class="reuse-k">Conventional</span>
+              <span id="valConvIntensity" class="reuse-v mono-num">0.00</span>
+            </div>
+            <div class="reuse-stat">
+              <span class="reuse-k">Systolic</span>
+              <span id="valSysIntensity" class="reuse-v mono-num tint-c">0.00</span>
+            </div>
+            <div class="reuse-stat">
+              <span class="reuse-k">Neighbor Hops</span>
+              <span id="valSysHops" class="reuse-v mono-num tint-hop">0</span>
+            </div>
+          </div>
+          <p class="metric-foot" id="footReuse">Exact full-run: 0.50 vs 1.50 MAC/read</p>
+        </div>
+
+        <!-- Card 4: Latency (Cycles) -->
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-title">Compute Latency (Cycles)</span>
+            <span id="badgeSpeedup" class="delta-badge">—</span>
+          </div>
+          <div class="compare-bars">
+            <div class="bar-row">
+              <span class="bar-label">Conv</span>
+              <div class="bar-track"><div id="barConvCycles" class="bar-fill fill-a"></div></div>
+              <span id="valConvCycles" class="bar-val mono-num">0 / 27</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Systolic</span>
+              <div class="bar-track"><div id="barSysCycles" class="bar-fill fill-c"></div></div>
+              <span id="valSysCycles" class="bar-val mono-num">0 / 7</span>
+            </div>
+          </div>
+          <p class="metric-foot" id="footCycles">Systolic runs in 3N − 2 cycles</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEEP DIVE & SCALING EXPLORER -->
+    <section id="deep-dive" class="explain-section">
+      <!-- LEARNING PATH / CONTENTS -->
+      <nav class="toc-card" aria-label="Learning Path">
+        <div class="toc-label">Learning Path · How the Concepts Build</div>
+        <div class="toc-grid">
+          <a href="#sec-bottleneck" class="toc-link">
+            <span class="toc-num">§01</span>
+            <span>Why moving data costs more than math</span>
+          </a>
+          <a href="#sec-reuse" class="toc-link">
+            <span class="toc-num">§02</span>
+            <span>How a systolic array reuses every fetch</span>
+          </a>
+          <a href="#sec-skew" class="toc-link">
+            <span class="toc-num">§03</span>
+            <span>Why inputs enter in a staircase</span>
+            <span class="toc-live-pill">Live</span>
+          </a>
+          <a href="#sec-tradeoffs" class="toc-link">
+            <span class="toc-num">§04</span>
+            <span>When systolic arrays win — and when CPUs/GPUs do</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- §01 THE BOTTLENECK -->
+      <article id="sec-bottleneck" class="lesson-section">
+        <div class="concept-tag tag-bus">§01 • The Bottleneck</div>
+        <h3 class="lesson-title">Why Moving Data Costs More Than Doing Math</h3>
+        <div class="lesson-grid">
+          <div class="lesson-prose">
+            <p class="guiding-q">If modern chips perform billions of multiplies per second, why does matrix multiplication still stall?</p>
+            <p>
+              In a classic von Neumann fetch-execute loop, multiplying two <code>N×N</code> matrices performs
+              <code>N³</code> multiply-accumulates — yet repeatedly pulls operands across wires from memory.
+              A 32-bit multiply-accumulate takes about <strong>4.6 pJ</strong>, while a single off-chip DRAM read burns ~<strong>640 pJ</strong>:
+              the chip spends most of its time and battery waiting on data movement.
+            </p>
+            <div class="tb-callout">
+              <strong>Key takeaway:</strong> Next to an off-chip read, the math is nearly free. Doing <code>2N³</code> trips across the memory bus is the bottleneck.
+            </div>
+          </div>
+
+          <div class="lesson-visual">
+            <div class="tb-table-wrap">
+              <table class="tb-table">
+                <thead>
+                  <tr>
+                    <th>Operation</th>
+                    <th class="num-col">Energy</th>
+                    <th class="num-col">vs. 1 MAC</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="op-name">Multiply-Accumulate (MAC)</div>
+                      <div class="mini-bar-track"><div class="mini-bar" style="width:2%; background:var(--color-c)"></div></div>
+                    </td>
+                    <td class="num-col mono-num">4.6 pJ</td>
+                    <td class="num-col mono-num">1×</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="op-name">Neighbor PE Register Hop</div>
+                      <div class="mini-bar-track"><div class="mini-bar" style="width:1%; background:var(--tb-neon)"></div></div>
+                    </td>
+                    <td class="num-col mono-num">about 1 pJ</td>
+                    <td class="num-col mono-num">0.2×</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="op-name">On-Chip SRAM Read</div>
+                      <div class="mini-bar-track"><div class="mini-bar" style="width:2%; background:var(--color-b)"></div></div>
+                    </td>
+                    <td class="num-col mono-num">5 pJ</td>
+                    <td class="num-col mono-num">1.1×</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td>
+                      <div class="op-name">Off-Chip DRAM Read</div>
+                      <div class="mini-bar-track"><div class="mini-bar" style="width:100%; background:var(--color-bus-bar)"></div></div>
+                    </td>
+                    <td class="num-col mono-num"><strong>640 pJ</strong></td>
+                    <td class="num-col mono-num"><strong>139×</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ladder-caption">45 nm figures for 32-bit values (Horowitz, ISSCC 2014). The hop is an assumed register access.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- §02 THE MECHANISM -->
+      <article id="sec-reuse" class="lesson-section">
+        <div class="concept-tag tag-c">§02 • The Mechanism</div>
+        <h3 class="lesson-title">Fetch Once at the Edge, Reuse Across the Grid</h3>
+        <div class="lesson-grid">
+          <div class="lesson-prose">
+            <p class="guiding-q">How do we still perform all N³ multiplies without making 2N³ memory trips?</p>
+            <p>
+              Think of a human heart pumping blood in synchronized beats — <em>systole</em>. A value is fetched from
+              memory <strong>once</strong> at the left or top edge, used by the first Processing Element (PE), and
+              then passed directly to its neighbor register on the next clock tick.
+            </p>
+            <div class="formula-compare">
+              <div class="fc-box fc-bus">
+                <span class="fc-label">Conventional</span>
+                <span class="fc-val mono-num">2N³ reads</span>
+                <span class="fc-sub">0.5 MACs per read</span>
+              </div>
+              <div class="fc-box fc-sys">
+                <span class="fc-label">Systolic Array</span>
+                <span class="fc-val mono-num">2N² reads</span>
+                <span class="fc-sub">N× fewer trips</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lesson-visual">
+            <div class="tb-table-wrap">
+              <table class="tb-table">
+                <thead>
+                  <tr>
+                    <th>Property</th>
+                    <th>Output-Stationary</th>
+                    <th>Weight-Stationary (TPU)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="prop-cell">Stays in PE(r,c)</td>
+                    <td>Running sum <code>C[r,c]</code></td>
+                    <td>Weight <code>B[r,c]</code></td>
+                  </tr>
+                  <tr>
+                    <td class="prop-cell">Streams right</td>
+                    <td>Matrix <code>A</code></td>
+                    <td>Activations <code>A</code></td>
+                  </tr>
+                  <tr>
+                    <td class="prop-cell">Streams down</td>
+                    <td>Matrix <code>B</code></td>
+                    <td>Partial sums → <code>C</code></td>
+                  </tr>
+                  <tr class="row-green">
+                    <td class="prop-cell">Total reads</td>
+                    <td class="mono-num"><strong>2N²</strong> (edge A + B)</td>
+                    <td class="mono-num"><strong>2N²</strong> (preload B + edge A)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="jump-row">
+              <button type="button" class="ctrl-btn ghost" data-jump-sys="output-stationary">Try Output-Stationary ↑</button>
+              <button type="button" class="ctrl-btn ghost" data-jump-sys="weight-stationary">Try Weight-Stationary ↑</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- §03 THE TIMING TRICK -->
+      <article id="sec-skew" class="lesson-section">
+        <div class="concept-tag tag-hop">§03 • The Timing Trick • Live</div>
+        <h3 class="lesson-title">Why Inputs Enter in a Diagonal Staircase</h3>
+        <div class="lesson-grid">
+          <div class="lesson-prose">
+            <p class="guiding-q">Why not push every row of A and every column of B into the grid at cycle 0?</p>
+            <p>
+              Each value takes one clock tick to hop to the next PE. If everything started at once, values moving
+              down from row 0 would arrive late and collide with the wrong row of <code>A</code>. Staggering
+              row <code>r</code> by <code>r</code> ticks and column <code>c</code> by <code>c</code> ticks keeps
+              every matching pair synchronized.
+            </p>
+            <div class="tb-formula">Arrival cycle at PE(r, c) &nbsp;=&nbsp; r + c + k</div>
+            <div class="ladder-caption">Example: inside <code>PE(1,0)</code>, term <code>k=0</code> (<code>A[1,0]</code> and <code>B[0,0]</code>) meets on cycle <code>t = 1 + 0 + 0 = 1</code>.</div>
+          </div>
+
+          <div class="lesson-visual">
+            <div class="skew-demo">
+              <div class="skew-demo-head">
+                <span class="skew-demo-title">Timing Collision Check · PE(1,0) at t = 1</span>
+                <div class="segmented" id="skewDemoSeg" role="group" aria-label="Skew timing mode">
+                  <button type="button" data-skew="staggered" class="active" aria-pressed="true">✓ Staggered (Skewed)</button>
+                  <button type="button" data-skew="unstaggered" aria-pressed="false">✕ Unstaggered (All at t=0)</button>
+                </div>
+              </div>
+
+              <div class="skew-diagram" id="skewDiagram">
+                <div class="skew-top-row">
+                  <span class="skew-chip tok-b" id="skewTopVal">B[0,0] ↓</span>
+                  <span class="skew-note">hopped down from PE(0,0) (1 tick delay)</span>
+                </div>
+                <div class="skew-mid-row">
+                  <div class="skew-left-wrap">
+                    <span class="skew-chip tok-a" id="skewLeftVal">A[1,0] →</span>
+                    <span class="skew-note" id="skewLeftNote">delayed 1 tick</span>
+                  </div>
+                  <div class="skew-pe" id="skewPeBox">
+                    <div class="skew-pe-lbl">PE(1,0)</div>
+                    <div class="skew-pe-eq" id="skewPeEq">A[1,0] × B[0,0]</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="skew-verdict ok" id="skewVerdict" role="status">
+                ✓ Match: inner index k=0 lines up with k=0 — correct partial product for C[1,0].
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- §04 ENGINEERING TRADE-OFFS -->
+      <article id="sec-tradeoffs" class="lesson-section">
+        <div class="concept-tag tag-c">§04 • Engineering Trade-Offs</div>
+        <h3 class="lesson-title">When Systolic Arrays Win — and When CPUs &amp; GPUs Still Win</h3>
+        <p class="guiding-q">If systolic arrays cut memory reads by N×, why isn’t every processor a systolic array?</p>
+
+        <div class="tradeoff-grid">
+          <div class="tradeoff-box wins">
+            <div class="tradeoff-head">Systolic Arrays Dominate</div>
+            <div class="tradeoff-rows">
+              <div class="to-row">
+                <strong>Dense Linear Algebra</strong>
+                <span>Matrix multiplies, convolutions, and AI transformer layers with massive operand reuse.</span>
+              </div>
+              <div class="to-row">
+                <strong>Fixed Dataflow</strong>
+                <span>Predictable arithmetic loops where the same multiply-add pattern runs millions of times.</span>
+              </div>
+              <div class="to-row">
+                <strong>Real Hardware</strong>
+                <span>Google TPU and AWS Trainium use systolic arrays. NVIDIA Tensor Cores and Apple AMX are also dedicated matrix units, though not usually described as systolic.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tradeoff-box limits">
+            <div class="tradeoff-head">CPUs &amp; GPUs Remain Essential</div>
+            <div class="tradeoff-rows">
+              <div class="to-row">
+                <strong>Branchy Control Flow</strong>
+                <span>If/else logic, parsers, compilers, and OS code that break a rigid lockstep beat.</span>
+              </div>
+              <div class="to-row">
+                <strong>Sparse / Random Access</strong>
+                <span>Pointer chasing, hash tables, and irregular graphs where neighbors don’t share data.</span>
+              </div>
+              <div class="to-row">
+                <strong>Tiny Matrices</strong>
+                <span>Preload and pipeline fill/drain (<code>2N − 2</code> cycles) can outweigh grid reuse on small jobs.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tb-callout" style="margin-top:16px">
+          <strong>Predict before you scroll:</strong> For Google’s TPU v1 (<code>N = 256</code>), how many times fewer memory reads does the systolic array perform compared to a conventional von Neumann loop? Test your answer in the Scaling Explorer below.
+        </div>
+      </article>
+
+      <!-- SCALING EXPLORER -->
+      <div class="scaling-card">
+        <div class="scaling-header">
+          <div>
+            <h2>Why It Matters at Real Chip Scale (N = 2 → 256)</h2>
+            <p class="card-subtitle">Drag the slider to compare memory reads and total energy as matrix dimension <code>N</code> grows. Google’s TPU v1 used a <code>256×256</code> systolic array.</p>
+          </div>
+          <div class="scaling-presets" role="group" aria-label="Scaling presets">
+            <button type="button" class="scale-btn" data-n="3" aria-pressed="false">3×3</button>
+            <button type="button" class="scale-btn" data-n="16" aria-pressed="false">16×16</button>
+            <button type="button" class="scale-btn" data-n="64" aria-pressed="false">64×64</button>
+            <button type="button" class="scale-btn" data-n="128" aria-pressed="false">128×128</button>
+            <button type="button" class="scale-btn active" data-n="256" aria-pressed="true">256×256 TPU</button>
+          </div>
+        </div>
+
+        <div class="scaling-slider-row">
+          <span class="mono-num">N = <strong id="scaleNLabel">256</strong></span>
+          <input id="scaleSlider" type="range" min="2" max="256" step="1" value="256" aria-label="Matrix dimension N" aria-valuetext="N equals 256" />
+          <span id="scaleTierNote" class="mini-note">Using SRAM (5 pJ) tier</span>
+        </div>
+
+        <div class="scaling-body">
+          <div class="scaling-chart-wrap">
+            <svg id="scalingSvg" viewBox="0 0 640 260" role="img" aria-label="Memory reads scaling chart"></svg>
+          </div>
+          <div class="scaling-stats" id="scalingStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <a class="back-link" href="/lab/hardware-build/">← Back to Hardware build</a>
+      Built as an interactive educational simulator · Energy constants reference Horowitz (ISSCC 2014, 45nm) · All 4 simulation modes are automatically verified against exact matrix multiplication on startup. This is a model without caches: real CPUs and GPUs reuse some values, so their gap is smaller.
+    </footer>
+  </div>
+
+    <script>
+      import '../../../scripts/deep-dive/simulation.js';
+      import '../../../scripts/deep-dive/app.js';
+    </script>
+  </body>
+</html>
