@@ -1,0 +1,18 @@
+---
+/**
+ * LaTeX, typeset by KaTeX at build time: the page ships finished HTML and
+ * no maths script. `block` sets it on its own line, scrolling sideways if
+ * a narrow screen cannot hold it.
+ */
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+
+interface Props {
+  tex: string;
+  block?: boolean;
+}
+const { tex, block = false } = Astro.props;
+const html = katex.renderToString(tex, { displayMode: block, throwOnError: true });
+---
+
+{block ? <div class="tb-math" set:html={html} /> : <span set:html={html} />}

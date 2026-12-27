@@ -1100,3 +1100,28 @@ li:has(> .tb-side-link.is-next) {
     animation: none;
   }
 }
+
+/* ---------- maths (KaTeX) ---------- */
+
+.tb .katex {
+  font-size: 1.08em;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .tb .tb-math .katex {
+    font-size: 1em;
+  }
+}
+
+.tb .tb-math {
+  max-width: 65ch;
+  margin-block: 1rem;
+  padding-block: 0.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.tb .tb-math .katex-display {
+  margin: 0;
+}

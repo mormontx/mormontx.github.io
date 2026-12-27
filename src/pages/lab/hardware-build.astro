@@ -13,6 +13,7 @@ import TrafficLab from '../../components/lab/TrafficLab.astro';
 import Inquiry from '../../components/lab/Inquiry.astro';
 import TeacherNote from '../../components/lab/TeacherNote.astro';
 import CodeBlock from '../../components/lab/CodeBlock.astro';
+import Tex from '../../components/lab/Tex.astro';
 import systolicPy from '../../data/lab/systolic.py?raw';
 
 const FIRST = 9;
@@ -180,10 +181,14 @@ const course = [
     <h2 class="tb-h2">A network is arithmetic</h2>
     <div class="tb-prose mt-5">
       <p>
-        Each node in part 1 computes <span class="tb-code">z = w₁x₁ + w₂x₂ + b</span>: multiply, add, multiply, add. A multiply followed by an add into a running total is called a <em>multiply-accumulate</em>, or MAC. It is nearly all the arithmetic a network does.
+        Each node in part 1 computes <Tex tex={String.raw`z = w_1x_1 + w_2x_2 + b`} />: multiply, add, multiply, add. A multiply followed by an add into a running total is called a <em>multiply-accumulate</em>, or MAC. It is nearly all the arithmetic a network does.
       </p>
       <p>
-        Put the examples in the rows of a matrix <span class="tb-code">X</span> and the weights of a layer in the columns of a matrix <span class="tb-code">W</span>. Then every node’s weighted sum, for every example, is one matrix product: <span class="tb-code">Z = XW</span>, with <span class="tb-code">z_ij = Σ x_ik · w_kj</span>. For a batch of B examples, n inputs and m nodes, that is B × n × m MACs.
+        Put the examples in the rows of a matrix <Tex tex={String.raw`X`} /> and the weights of a layer in the columns of a matrix <Tex tex={String.raw`W`} />. Then every node’s weighted sum, for every example, is one matrix product, <Tex tex={String.raw`Z = XW`} />:
+      </p>
+      <Tex block tex={String.raw`z_{ij} = \sum_{k} x_{ik}\, w_{kj}`} />
+      <p>
+        For a batch of <Tex tex={String.raw`B`} /> examples, <Tex tex={String.raw`n`} /> inputs and <Tex tex={String.raw`m`} /> nodes, that is <Tex tex={String.raw`B \times n \times m`} /> MACs.
       </p>
     </div>
 
@@ -245,7 +250,7 @@ const course = [
 
     <div class="tb-prose mt-6">
       <p>
-        Fig. 6 runs the plainest version. One ALU computes <span class="tb-code">Z = XW</span> and fetches both numbers of every product from memory. It keeps the running total in a register, so each result is written back only once.
+        Fig. 6 runs the plainest version. One ALU computes <Tex tex={String.raw`Z = XW`} /> and fetches both numbers of every product from memory. It keeps the running total in a register, so each result is written back only once.
       </p>
     </div>
     <div class="mt-8"><BusLab /></div>
@@ -266,10 +271,10 @@ const course = [
         A systolic array turns the problem around. Instead of one ALU and a long trip for every number, it lays out a grid of small <em>processing elements</em> (PEs). Each can do one MAC per clock tick and hand its numbers on to its neighbour. H. T. Kung and Charles Leiserson named it in 1978 after the heart: on every beat, the data pulse one step through the grid.
       </p>
       <p>
-        Each value is fetched once, at the edge. A row of <span class="tb-code">X</span> enters from the left and moves one PE to the right on each tick; a column of <span class="tb-code">W</span> enters from the top and moves one PE down. Every PE that holds two numbers multiplies them and adds the product to its own running total, which stays put until the end. Each input is used by every PE in its row and each weight by every PE in its column: <strong>n uses for one fetch</strong>, and the hand-offs travel along short wires between neighbours instead of the shared bus.
+        Each value is fetched once, at the edge. A row of <Tex tex={String.raw`X`} /> enters from the left and moves one PE to the right on each tick; a column of <Tex tex={String.raw`W`} /> enters from the top and moves one PE down. Every PE that holds two numbers multiplies them and adds the product to its own running total, which stays put until the end. Each input is used by every PE in its row and each weight by every PE in its column: <strong>n uses for one fetch</strong>, and the hand-offs travel along short wires between neighbours instead of the shared bus.
       </p>
       <p>
-        The rows enter in a staircase, each one tick behind the one above, and so do the columns. That timing is what makes the right pairs meet: <span class="tb-code">x_ik</span> always reaches a PE at the same moment as <span class="tb-code">w_kj</span>.
+        The rows enter in a staircase, each one tick behind the one above, and so do the columns. That timing is what makes the right pairs meet: <Tex tex={String.raw`x_{ik}`} /> always reaches a PE at the same moment as <Tex tex={String.raw`w_{kj}`} />.
       </p>
     </div>
     <div class="mt-8"><SystolicLab /></div>
@@ -283,7 +288,7 @@ const course = [
     <TeacherNote>
       <p>The bottom-right PE does its first multiply in cycle <strong>2n − 1</strong> (cycle 5 for 3 × 3), and the array finishes in <strong>3n − 2</strong> cycles (7). One ALU needs at least n³ steps of arithmetic (27) even with perfect memory; the array does up to n² MACs at once.</p>
       <p>x₁₁ visits all 3 PEs of the top row: one read, three uses. The array reads 18 values for the 27 MACs of Fig. 6, which read 54: each value once instead of n times.</p>
-      <p>The staircase: PE(i, j) has to receive <span class="tb-code">x_ik</span> and <span class="tb-code">w_kj</span> with the same k at the same moment. Value x_ik reaches column j at tick i + k + j, and w_kj reaches row i at tick j + k + i: the same tick. If all the rows entered at once, x_ik would meet w_k′j with k′ ≠ k, and the products would be wrong. Students who can say this have understood the design.</p>
+      <p>The staircase: <Tex tex={String.raw`\text{PE}(i, j)`} /> has to receive <Tex tex={String.raw`x_{ik}`} /> and <Tex tex={String.raw`w_{kj}`} /> with the same <Tex tex={String.raw`k`} /> at the same moment. Value <Tex tex={String.raw`x_{ik}`} /> reaches column <Tex tex={String.raw`j`} /> at tick <Tex tex={String.raw`i + k + j`} />, and <Tex tex={String.raw`w_{kj}`} /> reaches row <Tex tex={String.raw`i`} /> at tick <Tex tex={String.raw`j + k + i`} />: the same tick. If all the rows entered at once, <Tex tex={String.raw`x_{ik}`} /> would meet <Tex tex={String.raw`w_{k'j}`} /> with <Tex tex={String.raw`k' \neq k`} />, and the products would be wrong. Students who can say this have understood the design.</p>
     </TeacherNote>
   </section>
 
@@ -293,7 +298,7 @@ const course = [
     <h2 class="tb-h2">Counting the traffic</h2>
     <div class="tb-prose mt-5">
       <p>
-        Now measure it. For two n × n matrices both designs do the same arithmetic, n³ MACs. One ALU reads 2n³ values and writes n². The systolic array reads each value once, 2n², and writes n². So its reads per MAC fall as <span class="tb-code">2/n</span>: the bigger the array, the more each fetch is reused.
+        Now measure it. For two n × n matrices both designs do the same arithmetic, n³ MACs. One ALU reads 2n³ values and writes n². The systolic array reads each value once, 2n², and writes n². So its reads per MAC fall as <Tex tex={String.raw`\tfrac{2}{n}`} />: the bigger the array, the more each fetch is reused.
       </p>
       <p>
         Fig. 8 turns those counts into energy per MAC, with Horowitz’s figures and about 1 pJ for each hand-off between neighbouring PEs, roughly the cost of a register access. Both axes are logarithmic: each gridline is ten times the one below, and each step along the bottom doubles n.
@@ -302,7 +307,9 @@ const course = [
     <div class="mt-8"><TrafficLab /></div>
     <Inquiry {...experiments.traffic} />
     <TeacherNote>
-      <p>The model behind the lines, in picojoules per MAC, with E the energy of one memory trip: one ALU, <span class="tb-code">(2 + 1/n)E + 4.6</span>; the systolic array, <span class="tb-code">3E/n + 2(n − 1)/n + 4.6</span>. At n = 256 with DRAM that is about 1,287 pJ against 14 pJ, roughly 90 times less. With SRAM it is about 14.6 against 6.7, a little over twice.</p>
+      <p>The model behind the lines gives the energy in picojoules per MAC, where <Tex tex={String.raw`E`} /> is the energy of one memory trip:</p>
+      <Tex block tex={String.raw`\begin{aligned} \text{one ALU:}\quad & \left(2 + \frac{1}{n}\right)E + 4.6 \\[6pt] \text{systolic:}\quad & \frac{3E}{n} + \frac{2(n-1)}{n} + 4.6 \end{aligned}`} />
+      <p>At <Tex tex={String.raw`n = 256`} /> with DRAM that is about 1,287 pJ against 14 pJ, roughly 90 times less. With SRAM it is about 14.6 against 6.7, a little over twice.</p>
       <p>The gap is larger for DRAM because each trip costs 128 times more, so every trip the array saves is worth 128 times more. The array’s line levels off at the arithmetic plus the two hand-offs per MAC; the only way below that floor is cheaper arithmetic, which is why accelerators use 8-bit or 16-bit numbers (an 8-bit multiply is about 0.2 pJ).</p>
       <p>This is a model, not a measurement. It leaves out caches, control logic, the wires to memory and matrices bigger than the array, which real chips split into tiles. Asking students to list its assumptions, and which way each would move the result, is a good Group 4 evaluation exercise.</p>
     </TeacherNote>
@@ -334,8 +341,8 @@ systolic: 27 MACs, 18 reads, 9 writes, 7 ticks</pre>
     <div class="tb-mini mt-10 max-w-[65ch]">
       <p class="tb-callout-title">Extensions</p>
       <ul class="tb-list mt-2 text-[1.05rem] leading-relaxed">
-        <li>Make X and W 4 × 4. Predict both read counts first, then check them against <span class="tb-code">2n³</span> and <span class="tb-code">2n²</span>.</li>
-        <li>Count the hand-offs between neighbours and check your total against <span class="tb-code">2n²(n − 1)</span>.</li>
+        <li>Make X and W 4 × 4. Predict both read counts first, then check them against <Tex tex={String.raw`2n^3`} /> and <Tex tex={String.raw`2n^2`} />.</li>
+        <li>Count the hand-offs between neighbours and check your total against <Tex tex={String.raw`2n^2(n-1)`} />.</li>
         <li>Add an energy total to each function using the table in §10, for SRAM and for DRAM.</li>
         <li>Keep the weights standing still: load W into the PEs first, stream X through and pass the partial sums down. Does the read count change? What is reused when the next batch arrives?</li>
       </ul>
