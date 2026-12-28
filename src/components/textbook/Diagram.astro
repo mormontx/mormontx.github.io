@@ -1,7 +1,7 @@
 ---
 /**
  * A box-and-arrow figure drawn from a short description.
- * box: [id, x, y, w, h, 'line one\nline two', kind?]   kinds: night, green, plain, ghost, round
+ * box: [id, x, y, w, h, 'line one\nline two', kind?]   kinds: night, green, plain, ghost, round, list (left-aligned lines)
  * edge: [from, to, label?, kind?]                      kinds: line, both, dash
  */
 type Box = [string, number, number, number, number, string, string?];
@@ -75,7 +75,7 @@ const mid = `a${Math.abs([...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) 
             <g class={`dg-${kind}`}>
               <rect x={x} y={y} width={bw} height={bh} rx={kind === 'round' ? bh / 2 : 9} />
               {rows.map((r, i) => (
-                <text x={x + bw / 2} y={y0 + i * LH} text-anchor="middle" class:list={[{ 'is-first': i === 0 && rows.length > 1 }]}>{r}</text>
+                <text x={kind === 'list' ? x + 14 : x + bw / 2} y={y0 + i * LH} text-anchor={kind === 'list' ? 'start' : 'middle'} class:list={[{ 'is-first': i === 0 && rows.length > 1 }]}>{r}</text>
               ))}
             </g>
           );

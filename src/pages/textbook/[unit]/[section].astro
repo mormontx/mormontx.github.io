@@ -42,6 +42,11 @@ const think = Object.fromEntries(
     <h1 class="tb-h1">{s.title}</h1>
     <p class="tb-lede" set:html={inline(entry.data.intro)} />
   </header>
+  {s.hl && (
+    <aside class="tb-callout bk-sl-note" data-hl-page>
+      <p>This is studied at higher level only. You have <strong>Standard level only</strong> ticked, so it is not in your panel.</p>
+    </aside>
+  )}
 
   <Content components={{ Topic, Code, Note, Widget, Diagram, Tex, table: MdTable }} />
 

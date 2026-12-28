@@ -25,7 +25,7 @@ export default function (host: HTMLElement) {
     o += text(W - 18, Y(20) - 7, 'set point 20°', 'small', 'end') + line(X(60), 14, X(60), 206, C.line, 1.5, '3 4') + text(X(60) + 6, 24, 'colder outside from here', 'small', 'start');
     o += `<polyline points="${pts.map((v, t) => `${X(t).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${C.purple}" stroke-width="3"/>`;
     o += heat.map((x, t) => (x && t < 120 ? `<rect x="${X(t).toFixed(1)}" y="216" width="${(X(1) - X(0) + 0.4).toFixed(1)}" height="16" fill="${C.neon}"/>` : '')).join('');
-    o += text(36, 229, 'heater', 'small', 'end') + [0, 30, 60, 90, 120].map((t) => text(X(t), 254, `${t} min`, 'small')).join('');
+    o += text(36, 229, 'heater', 'small', 'end') + [0, 30, 60, 90, 120].map((t) => text(X(t), 254, `${t} min`, 'small', t === 120 ? 'end' : 'middle')).join('');
     pic.draw(o);
     const late = pts.slice(90);
     const [lo, hi] = [Math.min(...late), Math.max(...late)];

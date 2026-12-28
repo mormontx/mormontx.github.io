@@ -2,8 +2,8 @@ import { btn, buttons, C, note, row, seg, svg, text } from '../kit';
 
 const IMG = ['0011100', '0011100', '0011100', '1111111', '0011100', '0011100', '0011100'].map((r) => [...r].map(Number));
 const K: Record<string, { m: number[][]; say: string }> = {
-  vertical: { m: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], say: 'responds to vertical edges: strongly positive where dark becomes light from left to right, negative for light to dark' },
-  horizontal: { m: [[-1, -1, -1], [0, 0, 0], [1, 1, 1]], say: 'responds to horizontal edges' },
+  vertical: { m: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], say: 'responds to vertical edges: positive where 0s turn into 1s from left to right, negative where 1s turn into 0s' },
+  horizontal: { m: [[-1, -1, -1], [0, 0, 0], [1, 1, 1]], say: 'responds to horizontal edges: positive where 0s turn into 1s from top to bottom' },
   blur: { m: [[1, 1, 1], [1, 1, 1], [1, 1, 1]], say: 'adds up a neighbourhood, so detail is smoothed away' },
 };
 

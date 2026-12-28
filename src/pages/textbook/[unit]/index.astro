@@ -24,6 +24,11 @@ const spec = [
       <p class="tb-lede">{u.blurb}</p>
     </div>
   </header>
+  {u.hlOnly && (
+    <aside class="tb-callout bk-sl-note" data-hl-page>
+      <p>This is studied at higher level only. You have <strong>Standard level only</strong> ticked, so it is not in your panel.</p>
+    </aside>
+  )}
   <aside class="tb-callout is-purple bk-guiding">
     <p class="tb-callout-title">The question this unit answers</p>
     <p>{u.question}</p>

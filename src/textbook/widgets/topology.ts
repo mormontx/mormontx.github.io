@@ -20,7 +20,7 @@ export default function (host: HTMLElement) {
   let kind = 'star';
   let deadN = new Set<number>();
   let deadE = new Set<number>();
-  const pic = svg(600, 300, 'A network of devices and cables. Click one to break it.');
+  const pic = svg(600, 300, 'A network of devices and cables. Click one to break it.', 460);
   const n = note();
   const draw = () => {
     const net = NETS[kind];

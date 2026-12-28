@@ -18,7 +18,10 @@ const load = () => (engine ??= initSqlJs({ locateFile: () => (import.meta.env.DE
 export default function (host: HTMLElement) {
   let db: Db | null = null;
   const area = h('textarea', { class: 'wg-input', spellcheck: 'false', 'aria-label': 'SQL to run' });
+  const fit = () => { area.rows = Math.max(4, area.value.split('\n').length + 1); };
   area.value = EXAMPLES[0][1];
+  area.addEventListener('input', fit);
+  fit();
   const out = slot();
   const n = note('Tables: <strong>Student</strong>(student_id, name, year_group, joined), <strong>Enrolment</strong>(student_id, course_id, grade), <strong>Course</strong>(course_id, title, teacher_id), <strong>Teacher</strong>(teacher_id, name, department).');
   const fresh = async () => {
@@ -28,7 +31,7 @@ export default function (host: HTMLElement) {
     db.run(school);
     return db;
   };
-  const run = async () => {
+  const query = async () => {
     try {
       db ??= await fresh();
       const res = db.exec(area.value);
@@ -37,11 +40,15 @@ export default function (host: HTMLElement) {
       out.put(h('div', { class: 'wg-out is-error' }, `The database says: ${(e as Error).message}`));
     }
   };
+  // One thing at a time, or a reset could close the database under a query.
+  let queue: Promise<unknown> = Promise.resolve();
+  const run = () => (queue = queue.then(query));
+  const reset = () => (queue = queue.then(fresh).then(query));
   area.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void run(); } });
   host.append(
-    buttons(...EXAMPLES.map(([t, q]) => btn(t, () => { area.value = q; void run(); }))),
+    buttons(...EXAMPLES.map(([t, q]) => btn(t, () => { area.value = q; fit(); void run(); }))),
     area,
-    buttons(btn('Run', () => void run(), true), btn('Reset the database', () => void fresh().then(run))),
+    buttons(btn('Run', () => void run(), true), btn('Reset the database', () => void reset())),
     out.el, n.el);
   void run();
 }

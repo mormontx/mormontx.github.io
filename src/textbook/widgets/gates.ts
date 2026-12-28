@@ -33,7 +33,7 @@ export default function (host: HTMLElement) {
     const q = G[g].f(a, b);
     const wire = (v: number) => (v ? C.green : C.line);
     let o = one ? line(52, 85, 128, 85, wire(a), 4) : line(52, 55, 130, 55, wire(a), 4) + line(52, 115, 130, 115, wire(b), 4);
-    o += line(200, 85, 262, 85, wire(q), 4) + `<g transform="translate(110 25) scale(1 1.5)">${gatePath(g)}</g>`;
+    o += line(186, 85, 262, 85, wire(q), 4) + `<g transform="translate(110 25) scale(1 1.5)">${gatePath(g)}</g>`;
     o += lamp(36, one ? 85 : 55, a, 'A') + (one ? '' : lamp(36, 128, b, 'B')) + lamp(280, 85, q, 'Q');
     pic.draw(o);
     const rows = one ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];

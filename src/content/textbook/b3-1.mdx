@@ -60,7 +60,7 @@ Design before code. For each class ask: what must it **know** (attributes), and 
 A **UML class diagram** records the answer in a box with three parts.
 
 <Diagram title="UML: A STUDENT AND THEIR COURSE" alt="Class Student with private attributes name and marks and public methods; linked to class Course" w={700} h={210}
-  boxes={[['s1',20,10,270,40,'Student','night'],['s2',20,50,270,58,'- name: String\n- marks: List of integers'],['s3',20,108,270,90,'+ Student(name)\n+ addMark(mark)\n+ average(): decimal\n+ getName(): String'],['c1',470,30,210,40,'Course','night'],['c2',470,70,210,58,'- title: String\n- students: List of Student'],['c3',470,128,210,54,'+ enrol(student)\n+ size(): integer']]}
+  boxes={[['s1',20,10,270,40,'Student','night'],['s2',20,50,270,58,'- name: String\n- marks: List of integers','list'],['s3',20,108,270,90,'+ Student(name)\n+ addMark(mark)\n+ average(): decimal\n+ getName(): String','list'],['c1',470,30,210,40,'Course','night'],['c2',470,70,210,58,'- title: String\n- students: List of Student','list'],['c3',470,128,210,54,'+ enrol(student)\n+ size(): integer','list']]}
   edges={[['c2','s2','has many','line']]} />
 
 | Notation | Means |

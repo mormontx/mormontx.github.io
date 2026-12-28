@@ -3,7 +3,7 @@ import { btn, buttons, C, note, range, svg, text } from '../kit';
 export default function (host: HTMLElement) {
   let n0 = 4;
   let k = 0;
-  const pic = svg(620, 270, 'The call stack while factorial runs');
+  const pic = svg(620, 270, 'The call stack while factorial runs', 460);
   const n = note();
   const fact = (x: number): number => (x <= 1 ? 1 : x * fact(x - 1));
   const draw = () => {

@@ -11,7 +11,7 @@ export default function (host: HTMLElement) {
   let round = 0;
   let seed = 8;
   let done = false;
-  const pic = svg(620, 310, 'Customers plotted by visits and spending, grouped into clusters');
+  const pic = svg(620, 310, 'Customers plotted by visits and spending, grouped into clusters', 460);
   const n = note();
   const init = () => { const S = rng(seed); cen = Array.from({ length: k }, () => ({ x: 60 + S() * 500, y: 40 + S() * 230 })); pts.forEach((p) => (p.c = -1)); phase = 0; round = 0; done = false; n.set(`${k} centres are dropped at random. Press Step to give each customer to the nearest centre.`); draw(); };
   const step = () => {

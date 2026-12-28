@@ -5,7 +5,7 @@ export default function (host: HTMLElement) {
   let items = ['A', 'B', 'C'];
   let nextCh = 3;
   let look = -1;
-  const pic = svg(620, 210, 'The items now in the structure');
+  const pic = svg(620, 210, 'The items now in the structure', 460);
   const n = note();
   const ops = document.createElement('div');
   const say = (m: string) => { n.set(m); draw(); };

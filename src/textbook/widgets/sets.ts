@@ -5,7 +5,7 @@ export default function (host: HTMLElement) {
   const inA = new Set([0, 1, 2, 3]);
   const inB = new Set([2, 3, 4]);
   let op = 'union';
-  const pic = svg(620, 250, 'Two sets drawn as overlapping circles');
+  const pic = svg(620, 250, 'Two sets drawn as overlapping circles', 460);
   const n = note();
   const grid = h('div', {});
   const R: Record<string, { f: (a: boolean, b: boolean) => boolean; py: string; java: string; say: string }> = {

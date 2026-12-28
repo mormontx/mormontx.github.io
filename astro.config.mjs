@@ -27,6 +27,9 @@ export default defineConfig({
             ) {
               return 'vendor-react';
             }
+            // The textbook's figures are small: one file for all of them, except
+            // the SQL one, which brings SQLite with it.
+            if (id.includes('/src/textbook/') && !id.includes('/widgets/sql.')) return 'textbook-figures';
             return undefined;
           },
         },

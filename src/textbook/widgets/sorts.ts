@@ -47,7 +47,7 @@ export default function (host: HTMLElement) {
   let k = 0;
   let f: F[] = [];
   let timer = 0;
-  const pic = svg(620, 230, 'The list as bars, with the two being compared highlighted');
+  const pic = svg(620, 230, 'The list as bars, with the two being compared highlighted', 460);
   const r = readouts('Comparisons', 'Swaps');
   const n = note();
   const stop = () => { clearInterval(timer); timer = 0; play.textContent = 'Play'; };

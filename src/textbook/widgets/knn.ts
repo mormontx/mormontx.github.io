@@ -6,7 +6,7 @@ export default function (host: HTMLElement) {
   const pts = Array.from({ length: 28 }, (_, i) => ({ x: (i % 2 ? 390 : 200) + g() * 380, y: (i % 2 ? 110 : 200) + g() * 300, c: i % 2 })).map((p) => ({ ...p, x: Math.max(15, Math.min(585, p.x)), y: Math.max(15, Math.min(295, p.y)) }));
   let k = 3;
   let q = { x: 300, y: 160 };
-  const pic = svg(600, 310, 'Labelled points in two classes and one new point to classify. Click to move it.');
+  const pic = svg(600, 310, 'Labelled points in two classes and one new point to classify. Click to move it.', 460);
   const n = note();
   const COL = [C.purple, C.green];
   const draw = () => {
