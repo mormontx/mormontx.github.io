@@ -1,0 +1,160 @@
+---
+section: A1.3
+intro: "The operating system stands between your programs and the hardware, and decides who gets what and when. Control systems use the same ideas to run things in the physical world, from a thermostat to a lift."
+terms:
+  - ["Operating system (OS)", "Software that manages the hardware and gives programs a simple, shared way to use it."]
+  - ["Process", "A program that is running, with its own memory and state."]
+  - ["Virtual memory", "Using space on a drive as if it were extra RAM."]
+  - ["Scheduling", "Deciding which process has the CPU next, and for how long."]
+  - ["Context switch", "Saving the state of one process and loading that of another."]
+  - ["Starvation", "When a process waits indefinitely because others keep being chosen first."]
+  - ["Polling", "Repeatedly checking a device to see whether it needs attention."]
+  - ["Interrupt", "A signal that makes the CPU pause what it is doing and deal with an event."]
+  - ["Deadlock", "Two or more processes each wait for something the other holds, so none can continue."]
+  - ["Sensor", "A device that measures something physical."]
+  - ["Actuator", "A device that makes something physical happen."]
+  - ["Transducer", "A device that converts one form of energy or signal into another."]
+  - ["Closed-loop control", "Control that measures its own result and corrects it."]
+  - ["Open-loop control", "Control that follows its instructions without checking the result."]
+think:
+  A1.3.1: "What would every app developer have to do if operating systems did not exist?"
+  A1.3.2: "Which job of the operating system would you miss first if it stopped?"
+  A1.3.3: "Is the fairest way to share a CPU also the fastest?"
+  A1.3.4: "Do you check your phone for messages, or wait for it to buzz? What does each cost you?"
+  A1.3.5: "Two people meet in a narrow corridor and each politely waits for the other. How would you program them to get out of it?"
+  A1.3.6: "Is a toaster an open or a closed loop? What would you add to change it?"
+  A1.3.7: "Which control system would you be happy to trust with no human watching?"
+practice:
+  - { code: "A1.3.3", marks: 4, q: "Compare first-come first-served and round robin scheduling for a computer used by many people at once.", a: ["First-come first-served runs each process to completion; round robin gives each a short time slice in turn.", "With first-come first-served, one long process makes everyone behind it wait.", "Round robin gives everyone a quick first response, so it suits interactive use.", "Round robin has more context switches, which take CPU time."] }
+  - { code: "A1.3.4", marks: 6, q: "A battery-powered weather station records rainfall, which may not happen for days. Evaluate the use of polling and of interrupts for detecting rain.", a: ["Polling: the CPU must wake again and again to check the sensor.", "Nearly every check finds nothing, so power and CPU time are wasted.", "A slow polling rate would save power but could miss the start of the rain.", "Interrupts: the CPU can sleep until the sensor sends a signal, which suits rare, unpredictable events.", "Interrupts need suitable hardware and handling code, and a faulty sensor could flood the CPU with signals.", "Judgement: interrupts are the better choice here, mainly because of the battery."] }
+  - { code: "A1.3.5", marks: 3, q: "Process P holds the printer and needs the scanner. Process Q holds the scanner and needs the printer. Explain the problem and suggest one way to prevent it.", a: ["This is deadlock: each waits for a resource the other holds.", "Neither will release what it has, so both wait for ever.", "Make every process request resources in the same fixed order (or request all it needs at once)."] }
+  - { code: "A1.3.6", marks: 4, q: "Describe how feedback is used by an automatic irrigation system to keep soil at the right moisture.", a: ["A sensor measures the soil's moisture.", "The controller compares the reading with the target value.", "If the soil is too dry, it opens a valve (the actuator).", "The new moisture level is measured again and fed back, so the valve closes when the target is reached."] }
+---
+
+<Topic code="A1.3.1">
+
+Hardware is complicated and varied. A program that wants to save a file should not need to know whether the drive is an SSD or a spinning disk, or which company made it. The **operating system** (OS) hides those details behind simple requests such as "open this file". Hiding detail behind something simpler is called **abstraction**.
+
+<Diagram title="LAYERS OF ABSTRACTION" alt="People use applications, applications ask the operating system, and the operating system controls the hardware" w={600} h={230}
+  boxes={[['u',150,8,300,40,'People','round'],['a',60,66,480,44,'Applications: browser, editor, game','plain'],['o',60,122,480,44,'Operating system: one simple way to ask','night'],['h',60,178,480,44,'Hardware: CPU, memory, drives, devices','green']]} />
+
+The OS is also a **resource manager**. CPU time, memory, storage and devices are limited, and every running program wants them. The OS shares them out, and stops programs from interfering with each other.
+
+</Topic>
+
+<Topic code="A1.3.2">
+
+While you work, the OS is running dozens of jobs in the background and keeping the system stable.
+
+| Function | What the OS does |
+|---|---|
+| Memory management | Gives each process its own area of RAM, protects it from the others, and moves pages to **virtual memory** on the drive when RAM is short |
+| File system | Organizes files and folders, and records where each one is stored |
+| Device management | Talks to printers, keyboards and screens through **drivers** |
+| Scheduling | Decides which process uses the CPU next |
+| Security | Checks who you are and what you are allowed to open |
+| Accounting | Records which users and processes use how much of what |
+| Graphical user interface | Provides windows, icons and menus |
+| Virtualization | Lets one physical machine act as several separate ones |
+| Networking | Handles connections, so that programs can send and receive data |
+
+These protect the **integrity** of the system. A crash in one program should not damage another program's data or bring the machine down.
+
+</Topic>
+
+<Topic code="A1.3.3">
+
+A computer usually has many more processes than cores. The **scheduler** decides who runs, aiming to keep the CPU busy, keep waiting times short, and be fair. Four processes arrive below. Predict which method gives the shortest average wait, then try them.
+
+<Widget name="scheduler" title="WHO GETS THE CPU?" />
+
+| Method | How it chooses | Good for | Drawback |
+|---|---|---|---|
+| First-come first-served | In order of arrival, each to the end | Simple batch jobs | One long job delays everyone |
+| Round robin | A short time slice each, in turn | Interactive systems with many users | Many context switches; long jobs finish late |
+| Priority | The most important first | Systems where some tasks really matter more | Low-priority tasks may starve |
+| Multilevel queue | Separate queues for kinds of process, each with its own rule | General-purpose systems | More complex; lower queues can starve |
+
+**Starvation** can be prevented by **ageing**: raising the priority of a process the longer it waits.
+
+</Topic>
+
+<Topic code="A1.3.4">
+
+A device needs the CPU's attention: a key is pressed, a packet arrives, a disk has finished reading. There are two ways for the CPU to find out.
+
+- **Polling:** the CPU asks each device, again and again, whether anything has happened.
+- **Interrupts:** the device sends a signal. The CPU finishes its current instruction, saves its place, runs an **interrupt handler**, then carries on where it was.
+
+| Consider | Polling | Interrupts |
+|---|---|---|
+| Event frequency | Efficient when events are constant, since most checks find something | Efficient when events are rare; a flood of them can swamp the CPU |
+| CPU overhead | Wasted on every empty check | Only when something happens, but each one costs a context switch |
+| Power source | Keeps the CPU awake: poor for batteries | Lets the CPU sleep until needed |
+| Predictability | Suits regular, expected events | Suits events that could come at any time |
+| Controlled latency | The delay is known: at most one polling interval | Usually very fast, but varies if several arrive together |
+| Security | The CPU decides when to look, so it is harder to flood | A faulty or hostile device can overload the system with signals |
+
+**In practice.** Keyboards and mice use interrupts, because key presses are rare by a computer's standards. Disk drives interrupt when a read is complete. A very busy network card may switch to polling, because an interrupt for every one of a million packets a second would leave no time for anything else. Real-time systems, such as an engine controller, sometimes poll on a fixed timer so that the delay is always the same.
+
+To **evaluate**, weigh these against the scenario you are given and finish with a judgement. Neither is better in general.
+
+</Topic>
+
+<Topic code="A1.3.5">
+
+**Multitasking** gives the impression that everything runs at once. On each core the OS switches between processes many times a second. Each switch means saving one process's registers and loading another's, so switching too often wastes time.
+
+Sharing brings three problems:
+
+- **Task scheduling.** An urgent task must not wait behind an unimportant one, but the unimportant one must run eventually.
+- **Resource contention.** Two processes want the same thing at the same moment: a file, a printer, a piece of memory. If both change it together, the result can be wrong, so the OS lets a process **lock** a resource while it is using it.
+- **Deadlock.** Locks can trap everyone.
+
+<Diagram title="DEADLOCK" alt="Process P holds file 1 and waits for file 2; process Q holds file 2 and waits for file 1" w={600} h={210}
+  boxes={[['p',30,20,150,54,'Process P','night'],['q',420,140,150,54,'Process Q','night'],['f1',420,20,150,54,'File 1','green'],['f2',30,140,150,54,'File 2','green']]}
+  edges={[['f1','p','held by P'],['p','f2','waits for','dash'],['f2','q','held by Q'],['q','f1','waits for','dash']]} />
+
+P will not let go of file 1 until it has file 2. Q will not let go of file 2 until it has file 1. An OS can **prevent** deadlock by making every process ask for resources in the same order, **detect** it and end one of the processes, or refuse a request that could lead to it.
+
+</Topic>
+
+<Topic code="A1.3.6">
+
+A **control system** measures something, decides, and acts, usually for ever.
+
+<Diagram title="A CLOSED LOOP" alt="Input goes to a controller, then an actuator, then the process; a sensor measures the output and feeds it back to the controller" w={700} h={190}
+  boxes={[['in',10,30,100,50,'Set point\n20 °C','round'],['c',160,30,140,50,'Controller\ncontrol algorithm','night'],['a',350,30,120,50,'Actuator\nheater'],['p',520,30,160,50,'Process\nthe room','green'],['s',350,130,120,50,'Sensor\nthermometer']]}
+  edges={[['in','c'],['c','a','signal'],['a','p'],['p','s','output'],['s','c','feedback']]} />
+
+- **Sensors** measure: temperature, light, distance, pressure.
+- **Transducers** convert one form of energy or signal into another. A microphone turns sound into voltage. Many sensors contain one.
+- The **controller** runs a **control algorithm**, which compares the measurement with the target.
+- **Actuators** act: motors, valves, heaters, brakes.
+
+In an **open loop** the controller follows its instructions and never checks the result. In a **closed loop** the output is measured and fed back, so errors are corrected.
+
+<Widget name="control" title="HEATING A ROOM FOR TWO HOURS" />
+
+The thermostat here switches on below 19.5° and off above 20.5°. Without that small gap, it would click on and off constantly.
+
+</Topic>
+
+<Topic code="A1.3.7">
+
+Take any control system apart with the same four questions: what goes in, what is decided, what comes out, and how is the result fed back?
+
+| System | Senses | Decides | Acts | Loop |
+|---|---|---|---|---|
+| Home thermostat | Air temperature | Too cold? | Heater on or off | Closed |
+| Autonomous vehicle | Cameras, radar, lidar, GPS | Where is it safe to go, and how fast? | Steering, brakes, motor | Closed, many times a second |
+| Automatic lift | Buttons, floor position, load, doors | Which floor next? | Motor, brake, doors | Closed |
+| Washing machine | Water level, temperature, drum speed | Is this stage finished? | Valves, heater, motor | Closed within a fixed sequence |
+| Traffic signals | Vehicle detectors, buttons, time | Who goes next, and for how long? | Lights | Closed with detectors; open on a fixed timer |
+| Irrigation | Soil moisture, rain | Dry enough to water? | Valves, pumps | Closed; open if only a timer |
+| Home security | Door contacts, motion, glass break | Is this an intruder? | Siren, message, locks | Mostly event-driven |
+| Automatic doors | Motion, obstruction | Is someone there? | Door motor | Closed: reopens if blocked |
+
+**Benefits** are speed, consistency, and working day and night where people should not or cannot. **Risks** are failed sensors, situations nobody planned for, and unclear responsibility when something goes wrong. That is why lifts have mechanical brakes that work without the software, and why critical systems fail to a safe state.
+
+</Topic>

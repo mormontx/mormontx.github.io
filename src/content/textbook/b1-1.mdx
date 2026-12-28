@@ -1,0 +1,103 @@
+---
+section: B1.1
+intro: "Computational thinking is a way of working on a problem so that a person, a team or a computer could carry out the solution. You can do all of it with a pencil."
+terms:
+  - ["Problem specification", "A precise statement of what a solution must do, from what inputs, within what limits."]
+  - ["Constraint", "A limit that a solution has to respect, such as time, money or law."]
+  - ["Evaluation criteria", "Measurable tests that show whether a solution succeeds."]
+  - ["Abstraction", "Keeping the details that matter to the problem and leaving out the rest."]
+  - ["Decomposition", "Breaking a problem into smaller parts that can be solved separately."]
+  - ["Pattern recognition", "Noticing what is similar, so that one solution can be used again."]
+  - ["Algorithmic design", "Working out a clear series of steps that solves the problem."]
+  - ["Flowchart", "A diagram of an algorithm that uses standard symbols."]
+  - ["Trace table", "A table recording the value of each variable as an algorithm runs."]
+think:
+  B1.1.1: "Has anyone ever done exactly what you asked, and it was not what you wanted?"
+  B1.1.2: "A metro map gets nearly every distance wrong. Why is it better than an accurate one?"
+  B1.1.3: "Which of the four did you use the last time you planned a trip?"
+  B1.1.4: "What would you see in a trace table if a loop never ended?"
+practice:
+  - { code: "B1.1.1", marks: 5, q: "A school wants an app that lets students book music practice rooms. Construct a problem specification with five parts.", a: ["Problem statement: students cannot tell which rooms are free, and rooms are double-booked.", "Input: student ID, room, date and time.", "Output: a confirmation, or a message with other free times.", "Constraints: bookings of at most one hour; only during school opening hours; must work on phones.", "Evaluation criteria: for example, no double bookings in a month, and a booking takes under 30 seconds."] }
+  - { code: "B1.1.2", marks: 4, q: "Describe how decomposition and abstraction could be used to plan a school sports day.", a: ["Decomposition: split it into smaller jobs, such as timetable, equipment, volunteers and scoring.", "Each can be given to a different person and solved separately.", "Abstraction: plan with a simple grid of events, times and places,", "leaving out details that do not affect the timetable, such as the colour of the team shirts."] }
+  - { code: "B1.1.4", marks: 4, q: "An algorithm sets `x = 10` and `count = 0`. While `x > 1` it divides `x` by 2, discarding any remainder, and adds 1 to `count`. It then outputs `count`. Trace it.", a: ["`x = 10, count = 0`", "`x = 5, count = 1`, then `x = 2, count = 2`", "`x = 1, count = 3`, and the loop ends", "Output: 3"] }
+---
+
+<Topic code="B1.1.1">
+
+Many projects fail because people built a good answer to the wrong question. A **problem specification** says exactly what is needed, before anyone decides how to do it.
+
+| Part | Asks | Example: a homework reminder |
+|---|---|---|
+| Problem statement | What is wrong, and for whom? | Year 12 students hand in work late because deadlines are scattered over six websites |
+| Objectives and goals | What will be better? | Every deadline in one place, with a reminder the day before |
+| Input specification | What goes in, in what form? | Subject, title, and a due date in the future |
+| Output specification | What comes out? | A list sorted by date; a message at 17:00 the day before |
+| Constraints and limitations | What must it respect? | No budget; works on old phones; stores no grades |
+| Evaluation criteria | How will we know that it worked? | Late work halves in one term; at least 60% of students still use it after a month |
+
+Good evaluation criteria can be **measured**. "Easy to use" cannot be tested. "A new user can add a deadline in under 20 seconds" can.
+
+</Topic>
+
+<Topic code="B1.1.2">
+
+| Concept | The idea | Planning a class trip |
+|---|---|---|
+| **Decomposition** | Break the problem into smaller ones | Transport, food, tickets, permission forms |
+| **Pattern recognition** | Spot what repeats, or what you have solved before | It is much like last year's trip: reuse the letter and the checklist |
+| **Abstraction** | Keep what matters and ignore the rest | For the bus, only the *number* of students matters, not their names |
+| **Algorithmic design** | Set out clear steps in order | Collect forms, count, book the bus, buy tickets, remind everyone |
+
+They are not stages to be done once in order. You break a problem up, see a pattern in one part, simplify it, and find that it needs breaking up again.
+
+A **map of a metro** is a famous abstraction. It leaves out real distances, streets and bends, because a passenger needs only the lines, the stations and where to change.
+
+</Topic>
+
+<Topic code="B1.1.3">
+
+Computational thinking is a **toolkit for solving problems**. It does not have to involve programming, or even a computer. A chef writing a recipe that others can follow is designing an algorithm. A doctor working through possible causes is decomposing.
+
+The same tools run through the whole course:
+
+| Field | Decomposition | Abstraction | Patterns and algorithms |
+|---|---|---|---|
+| Software development | Split a program into functions and classes | A function hides how it works behind a name | Reuse a known sort or search |
+| Data analysis | Collect, clean, summarize, present | Choose the few variables that matter | Look for trends and groups |
+| Machine learning | Prepare data, train, test, deploy | Represent a person or image by its features | The model itself finds the patterns |
+| Database design | One table for each kind of thing | An ERD shows structure and leaves out the data | The same normalization steps every time |
+| Network security | Protect each layer separately | Treat traffic as addresses and ports | Recognize the signature of an attack |
+
+**A worked example.** *Why is the canteen queue so long?*
+
+1. **Decompose:** arriving, choosing, paying, collecting cutlery.
+2. **Abstract:** ignore what people eat. For each step, record only how long it takes.
+3. **Recognize a pattern:** paying takes 40 seconds and everything else under 10. The queue forms behind the slowest step, as it does in a processor pipeline or a network.
+4. **Design:** open a second till for the busiest fifteen minutes, then measure again.
+
+No code was written, and the problem is solved.
+
+</Topic>
+
+<Topic code="B1.1.4">
+
+A **flowchart** draws an algorithm. The shape of each symbol tells you what kind of step it is.
+
+| Symbol | Shape | Meaning |
+|---|---|---|
+| Start/End | Rounded box or oval | Where the algorithm begins and stops |
+| Process/Operation | Rectangle | Something is done: a calculation or an assignment |
+| Input/Output | Parallelogram | Data comes in or goes out |
+| Decision | Diamond | A question with two exits, Yes and No |
+| Flowline | Arrow | The order of the steps |
+| Connector | Small circle | Joins parts of a chart that cannot be linked by a line |
+
+To **trace** a flowchart, follow the arrows and write down each variable every time it changes. A loop appears as an arrow that goes back up.
+
+This one adds the even numbers from 1 to *n*. Predict its output for *n* = 5 before you start.
+
+<Widget name="flowchart" title="TRACE THE FLOWCHART" />
+
+Try *n* = 0 and *n* = 1 as well. Extreme values like these are where algorithms most often go wrong.
+
+</Topic>

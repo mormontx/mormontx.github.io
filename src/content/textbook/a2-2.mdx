@@ -1,0 +1,108 @@
+---
+section: A2.2
+intro: "Two networks can use the same cables and devices and still behave very differently. What matters is how they are arranged: who is joined to whom, who provides services to whom, and where the walls inside the network are."
+terms:
+  - ["Topology", "The layout of a network: how its devices are connected."]
+  - ["Star topology", "Every device connects to one central switch."]
+  - ["Mesh topology", "Devices are connected to many or all of the others, giving several routes."]
+  - ["Hybrid topology", "A mixture of topologies in one network."]
+  - ["Single point of failure", "One part whose failure stops the whole system."]
+  - ["Server", "A computer or program that provides a service to others."]
+  - ["DNS", "Domain name system: turns names such as example.org into IP addresses."]
+  - ["Proxy server", "A server that makes requests on behalf of clients, and can filter or cache the replies."]
+  - ["Client–server model", "Clients ask; central servers provide."]
+  - ["Peer-to-peer (P2P)", "Every device can both ask and provide, with no central server."]
+  - ["Subnet", "A smaller network made by dividing a range of IP addresses."]
+  - ["VLAN", "Virtual local area network: devices grouped by configuration, not by which switch they are plugged into."]
+think:
+  A2.2.1: "How would you wire a hospital, where losing the network could cost a life?"
+  A2.2.2: "Which server at your school would cause the most trouble if it stopped?"
+  A2.2.3: "Why is it so hard to shut down a peer-to-peer network?"
+  A2.2.4: "Should visitors' phones be able to see the school printers?"
+practice:
+  - { code: "A2.2.1", marks: 4, q: "A small office has ten computers and a limited budget. Recommend, with reasons, a topology.", a: ["A star.", "It needs only ten cables and one switch, against 45 cables for a full mesh.", "If one cable fails, only that computer is affected, and the fault is easy to find.", "The switch is a single point of failure, but a spare is cheap."] }
+  - { code: "A2.2.3", marks: 6, q: "Compare and contrast client–server and peer-to-peer models for an online bank.", a: ["Both let devices exchange data over a network.", "Client–server keeps data in one controlled place; P2P spreads it over users' machines.", "Security, updates and backups can be managed centrally with client–server.", "A central server is a single point of failure and a target; P2P has no centre to attack.", "P2P gets more capacity as users join; servers cost money to scale.", "The bank needs client–server, because accounts must be controlled, consistent and audited."] }
+  - { code: "A2.2.4", marks: 4, q: "Explain two ways in which VLANs would improve a school network.", a: ["Security: staff, student and guest traffic is kept apart,", "so a guest cannot reach the server holding student records.", "Performance: broadcasts stay inside their own VLAN,", "so there is less congestion for everyone else."] }
+  - { code: "A2.2.2", marks: 4, q: "Describe the role of a DNS server when a user types a web address.", a: ["Computers need an IP address to connect, but people use names.", "The device sends the name to a DNS server.", "The server looks it up, asking other DNS servers if it does not know.", "It returns the IP address, which is remembered (cached) for next time."] }
+---
+
+<Topic code="A2.2.1">
+
+A **topology** is the shape of a network. Break things in the figure and see who loses contact.
+
+<Widget name="topology" title="BREAK THE NETWORK" />
+
+| Factor | Star | Full mesh | Hybrid |
+|---|---|---|---|
+| Reliability | One cable fails: one device lost. Switch fails: all lost | Survives many failures | Depends on the design; key links can be doubled |
+| Transmission speed | Good: each device has its own link to the switch | Excellent: direct links | Good, with fast links between switches |
+| Scalability | Easy until the switch is full | Poor: every new device needs a cable to all the others | Very good: add another star |
+| Data collisions | Almost none with a modern switch | None: every pair has its own link | Almost none |
+| Cost | Low | Very high | Medium to high |
+
+**Where they are used.** A home or small office is a star around one router, because it is cheap and simple. If staying online is vital, a second switch or a second internet connection removes the single point of failure. Corporations, government departments and campuses use hybrids: a star on every floor, with the main switches joined in a mesh. A full mesh is kept for a few critical devices, such as the core routers of an internet provider.
+
+</Topic>
+
+<Topic code="A2.2.2">
+
+A **server** is a computer, or a program, that waits for requests and answers them.
+
+| Server | Function | What matters most |
+|---|---|---|
+| Domain name server (DNS) | Turns `example.org` into an IP address | **Reliability**: without it nothing can be found. Copies exist all over the world |
+| DHCP server | Gives joining devices an IP address and settings | **Reliability**: new devices cannot join without it |
+| File server | Stores shared files and controls who may open them | **Security** of permissions, plus backups |
+| Mail server | Sends, receives and stores email | **Security** against spam and phishing; storage that can grow |
+| Proxy server | Makes requests on behalf of clients; filters, logs and caches | **Security** and speed; must handle everyone's traffic |
+| Web server | Sends web pages to browsers | **Scalability**: demand can jump a hundredfold in a minute |
+
+To **scale** a service you can give one server more power, or share requests between several identical servers with a **load balancer**. The second also improves reliability, because the others carry on when one fails.
+
+</Topic>
+
+<Topic code="A2.2.3">
+
+<Diagram title="TWO WAYS TO ORGANIZE A NETWORK" alt="On the left four clients connect to one server; on the right four peers connect to each other" w={700} h={230}
+  boxes={[['s',130,88,100,50,'Server','night'],['c1',10,16,84,36,'Client','round'],['c2',266,16,84,36,'Client','round'],['c3',10,174,84,36,'Client','round'],['c4',266,174,84,36,'Client','round'],['p1',420,30,84,40,'Peer','green'],['p2',600,30,84,40,'Peer','green'],['p3',420,156,84,40,'Peer','green'],['p4',600,156,84,40,'Peer','green']]}
+  edges={[['c1','s','','both'],['c2','s','','both'],['c3','s','','both'],['c4','s','','both'],['p1','p2','','both'],['p1','p3','','both'],['p2','p4','','both'],['p3','p4','','both'],['p1','p4','','both'],['p2','p3','','both']]} />
+
+| | Client–server | Peer-to-peer |
+|---|---|---|
+| Roles | Servers provide; clients ask | Every peer does both |
+| Control | Central: one place to update, secure and back up | Spread out: nobody is in charge |
+| Reliability | Server down, service down (unless there are several) | No single point of failure, but any peer may leave at any time |
+| Cost | Servers and people to run them | Little: users supply the machines |
+| More users | Load rises; more servers needed | Capacity rises with every peer |
+| Security | Easier to manage; one attractive target | Hard to check files or peers |
+
+**Client–server** suits web browsing, email and online banking, where data must be controlled and consistent. **Peer-to-peer** suits sharing large files, some voice (VoIP) calls that go directly between two devices, and blockchains, where the point is that nobody is in charge.
+
+Many systems are both. A calling app may use a server to find your friend, then connect the two phones directly.
+
+</Topic>
+
+<Topic code="A2.2.4">
+
+**Segmentation** divides one network into smaller parts, with controlled crossings between them.
+
+- **Performance.** Devices often send messages to everyone on their network. In a smaller segment these **broadcasts** reach fewer devices, so there is less **congestion**.
+- **Security.** An attacker or a piece of malware in one segment cannot simply reach the rest.
+- **Management.** Each segment can have its own rules and its own share of bandwidth.
+
+There are two common ways to do it.
+
+**Subnetting** divides a block of IP addresses. The address `192.168.1.0/24` means that the first 24 bits name the network, leaving 8 bits for devices. Borrow two of those bits and you have four subnets, `/26`, each with 64 addresses. Two of the 64 are reserved, for the network itself and for broadcasts, so 62 devices fit in each.
+
+| Subnet | Addresses | For |
+|---|---|---|
+| 192.168.1.0/26 | .0 to .63 | Staff |
+| 192.168.1.64/26 | .64 to .127 | Students |
+| 192.168.1.128/26 | .128 to .191 | Printers and servers |
+| 192.168.1.192/26 | .192 to .255 | Guests |
+
+**Virtual LANs** (VLANs) group devices by configuration. The switch labels each frame with its VLAN, and keeps the groups apart even when they share the same switches and cables. A teacher's laptop is on the staff VLAN whichever classroom it is plugged into, and nobody has to move a cable.
+
+The two are often used together: one subnet for each VLAN, with a router or firewall deciding what may cross.
+
+</Topic>

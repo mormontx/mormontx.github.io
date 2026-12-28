@@ -1,0 +1,108 @@
+---
+section: A2.3
+intro: "A message leaves your device as thousands of small packets. This section follows them: how they are addressed, what they travel through, how they find their way, and how they are put back together."
+terms:
+  - ["IP address", "A number that identifies a device's connection on a network."]
+  - ["IPv4", "The older kind of IP address: 32 bits, about 4.3 billion addresses."]
+  - ["IPv6", "The newer kind of IP address: 128 bits, enough for every device imaginable."]
+  - ["Private IP address", "An address used only inside a local network and not valid on the public internet."]
+  - ["NAT", "Network address translation: letting many devices share one public IP address."]
+  - ["Bandwidth", "The most data a link can carry each second."]
+  - ["Attenuation", "The weakening of a signal as it travels."]
+  - ["Packet", "A small block of data with a header saying where it is from and where it is going."]
+  - ["Packet switching", "Sending data as packets that are routed independently and reassembled on arrival."]
+  - ["Static routing", "Routes typed in by an administrator, which change only when someone edits them."]
+  - ["Dynamic routing", "Routes worked out by the routers themselves, which adapt when the network changes."]
+  - ["Convergence", "The point at which all routers agree on the routes after a change."]
+think:
+  A2.3.1: "Millions of homes have a device at 192.168.1.2. Why does that cause no confusion?"
+  A2.3.2: "Why would a company bury fibre under a street when everyone has Wi-Fi?"
+  A2.3.3: "The phone network used to keep one line open for each call. What do we gain and lose by using packets?"
+  A2.3.4: "When would you rather have a network that cannot change its mind?"
+practice:
+  - { code: "A2.3.1", marks: 4, q: "Explain how network address translation (NAT) lets thirty devices in a home share one public IP address.", a: ["Each device has its own private address inside the home.", "When a packet leaves, the router replaces the private source address with its public one and a port number.", "It records the swap in a table.", "When the reply arrives, the router uses the port number to look up which device it belongs to."] }
+  - { code: "A2.3.3", marks: 5, q: "Explain how a photo is sent across the internet using packet switching.", a: ["The file is divided into packets.", "Each packet gets a header with source and destination addresses and a sequence number.", "Routers read the destination and forward each packet independently,", "so packets may take different routes and arrive out of order.", "The destination uses the sequence numbers to reassemble them and requests any that are missing."] }
+  - { code: "A2.3.2", marks: 4, q: "A company must link two buildings 3 km apart. Compare fibre optic and twisted pair cable for this link.", a: ["Copper Ethernet weakens after about 100 m, so 3 km would need many repeaters; fibre covers it in one run.", "Fibre has much higher bandwidth.", "Fibre is not affected by electrical interference and is harder to tap.", "Fibre costs more to install and join, but here it is the practical choice."] }
+  - { code: "A2.3.4", marks: 4, q: "Explain one advantage and one disadvantage of dynamic routing in a large network.", a: ["Advantage: when a link fails, the routers share the news and find new routes", "without anyone having to step in.", "Disadvantage: routers must exchange messages and calculate routes,", "which uses bandwidth, memory and processing, and is more complex to set up and debug."] }
+---
+
+<Topic code="A2.3.1">
+
+Every packet needs a destination address, just like a letter.
+
+| | IPv4 | IPv6 |
+|---|---|---|
+| Length | 32 bits | 128 bits |
+| Written as | Four decimal numbers: `203.0.113.7` | Eight groups of hexadecimal: `2001:db8::7` |
+| How many | About 4.3 billion | About 3.4 × 10³⁸ |
+| Why it exists | The original design, from 1981 | Because IPv4 addresses ran out |
+
+Addresses also differ in who can see them and how long they last.
+
+- A **public** address is unique in the whole world and can be reached from the internet. A **private** address, such as one starting `192.168.` or `10.`, works only inside a local network, and can be reused in millions of others.
+- A **static** address never changes, which suits a server that others must find. A **dynamic** address is lent by DHCP and may be different next week, which suits phones and laptops and avoids wasting addresses.
+
+**Network address translation** (NAT) joins the two worlds. The router has one public address. When a packet leaves, the router swaps the private source address for its own and notes which device it came from. When the reply arrives, it swaps back.
+
+| Inside | Outside, as seen by the internet |
+|---|---|
+| 192.168.1.10, port 51000 | 203.0.113.7, port 40001 |
+| 192.168.1.11, port 51000 | 203.0.113.7, port 40002 |
+| 192.168.1.12, port 49822 | 203.0.113.7, port 40003 |
+
+So a whole school can share one public address. That kept IPv4 going for decades after it should have run out.
+
+</Topic>
+
+<Topic code="A2.3.2">
+
+| Factor | Fibre optic | Twisted pair copper | Wireless |
+|---|---|---|---|
+| How it works | Pulses of light in glass | Electrical signals in pairs of wires | Radio waves |
+| Bandwidth | Highest: 100 Gbit/s and far more | High: 1 to 10 Gbit/s | Varies: shared by everyone in range |
+| Installation | Needs skill and special tools | Easy | Easiest: no cables to the devices |
+| Cost | High to install | Low | Low for each device |
+| Range | Tens of kilometres | About 100 m for each run | Tens of metres for Wi-Fi; kilometres for mobile |
+| Interference | None from electrical sources | Some; twisting and shielding reduce it | High: walls, other networks, microwave ovens |
+| Attenuation | Very low | Noticeable with distance | High, especially through walls |
+| Reliability | Very high, unless the cable is cut | High | Changes with place and time |
+| Security | Hard to tap without being noticed | Can be tapped with physical access | Anyone in range can receive it, so it must be encrypted |
+
+They work together. A typical video reaches your phone over fibre between continents and cities, copper inside a building, and radio for the last few metres.
+
+</Topic>
+
+<Topic code="A2.3.3">
+
+**Packet switching** cuts data into small packets. Each has a **header** holding the source address, the destination address and a sequence number. Packets are sent **independently**: they share the links with everyone else's, and may take different routes.
+
+<Widget name="packets" title="FOLLOW THE PACKETS" />
+
+- A **router** reads each packet's destination IP address and forwards it to the next router on a good route. It makes that choice again for every packet, so traffic flows around congestion and broken links.
+- A **switch** does the last step inside a LAN. It reads the MAC address on the frame and sends it out of the one port that leads to that device.
+
+The benefits are efficiency, because no link is reserved for one conversation, and resilience, because there is no single route to break. The price is some extra data for headers, and delays that vary.
+
+</Topic>
+
+<Topic code="A2.3.4">
+
+A router chooses the next hop from its **routing table**. The difference is where that table comes from.
+
+With **static routing**, an administrator types in each route. It stays the same until someone changes it. With **dynamic routing**, routers tell each other which networks they can reach. Each works out the best routes, and does so again whenever something changes.
+
+| Factor | Static | Dynamic |
+|---|---|---|
+| Configuration | By hand on every router | Set up once; routes are then learned |
+| Maintenance | Every change needs a person | Adapts by itself |
+| Complexity | Simple to understand | Harder to set up and debug |
+| Resource usage | Almost none | Uses CPU, memory and bandwidth for updates |
+| Convergence | None: a broken route stays broken until fixed | Routers soon agree on new routes after a change |
+| Scalability | Poor | Good |
+| Network size | A few routers | Medium to very large |
+
+Static routing also has a security benefit: routers do not accept news of routes from others, so false routes cannot be slipped in. Many networks use both, with static routes at the small, stable edges and dynamic routing in the middle.
+
+You do not need to know how any particular routing protocol works.
+
+</Topic>

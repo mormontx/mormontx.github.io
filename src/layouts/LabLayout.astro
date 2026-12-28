@@ -11,6 +11,7 @@ import '@fontsource-variable/crimson-pro/wght-italic.css';
 import '../styles/textbook.css';
 import '../styles/lab.css';
 import { site } from '../data/site';
+import { richText } from '../lib/richtext';
 
 export interface NavItem {
   href: string;
@@ -28,30 +29,40 @@ export interface ThinkGroup {
   items: { label: string; text: string }[];
 }
 
+export interface Tab {
+  key: string;
+  href: string;
+  long: string;
+  short: string;
+}
+
 interface Props {
   title: string;
   description?: string;
-  active: 'lab' | 'index';
+  /** Which tab is lit; any other value lights none. */
+  active: string;
+  tabs?: Tab[];
   sideTitle: string;
   sideSub: string;
-  navTopic: string;
-  nav: NavItem[];
+  navTopic?: string;
+  /** The left panel. A "side" slot replaces it altogether. */
+  nav?: NavItem[];
   related?: NavItem[];
   /** Questions for the rail, keyed by section id. */
   think?: Record<string, ThinkGroup>;
+  footNote?: string;
 }
 
-const { title, description = site.description, active, sideTitle, sideSub, navTopic, nav, related = [], think } = Astro.props;
+const labTabs: Tab[] = [
+  { key: 'lab', href: '/lab/a4-neural-networks/', long: 'Lab 01 · Neural Networks', short: 'Neural Networks' },
+  { key: 'index', href: '/lab/', long: 'All Labs', short: 'All Labs' },
+];
+const { title, description = site.description, active, tabs = labTabs, sideTitle, sideSub, navTopic, nav = [], related = [], think, footNote = 'Every simulation runs in your browser and is seeded: same settings, same result.' } = Astro.props;
 
 const fullTitle = `${title} · ${site.siteTitle}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const ogImageURL = new URL('/og.png', Astro.site);
 
-const tabs = [
-  { key: 'lab', href: '/lab/a4-neural-networks/', long: 'Lab 01 · Neural Networks', short: 'Neural Networks' },
-  { key: 'index', href: '/lab/', long: 'All Labs', short: 'All Labs' },
-];
-import { richText } from '../lib/richtext';
 ---
 
 <!doctype html>
@@ -108,6 +119,7 @@ import { richText } from '../lib/richtext';
           <p class="tb-galaxy-title">{sideTitle}</p>
           <p class="tb-galaxy-sub">{sideSub}</p>
         </div>
+        <slot name="side">
         <nav class="tb-side-nav" aria-label="Sections of this page">
           <p class="tb-side-topic">{navTopic}</p>
           <ol>
@@ -143,6 +155,7 @@ import { richText } from '../lib/richtext';
             )
           }
         </nav>
+        </slot>
       </aside>
 
       <main id="main" class:list={['tb-main', { 'has-rail': !!think }]}>
@@ -153,7 +166,7 @@ import { richText } from '../lib/richtext';
           <p>
             <a href="/">{site.siteTitle}</a> · a teaching portfolio by {site.name}
           </p>
-          <p class="tb-foot-small">Every simulation runs in your browser and is seeded: same settings, same result.</p>
+          <p class="tb-foot-small">{footNote}</p>
         </footer>
       </main>
     </div>

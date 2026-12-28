@@ -57,4 +57,18 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { structures, notes };
+/** One file per syllabus section, e.g. a1-1.mdx for A1.1. */
+const textbook = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/textbook' }),
+  schema: z.object({
+    section: z.string(),
+    intro: z.string(),
+    /** Key terms, collected into the glossary: [term, meaning]. */
+    terms: z.array(z.tuple([z.string(), z.string()])),
+    /** One question per topic for the Think About It rail. */
+    think: z.record(z.string(), z.string()),
+    practice: z.array(z.object({ code: z.string(), marks: z.number().int(), q: z.string(), a: z.array(z.string()) })),
+  }),
+});
+
+export const collections = { structures, notes, textbook };

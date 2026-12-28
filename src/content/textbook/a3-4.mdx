@@ -1,0 +1,115 @@
+---
+section: A3.4
+intro: "Relational tables are not the answer to every question. This section looks at databases built for scale, for maps and for speed, at warehouses built for looking back over years, and at data spread across the world."
+terms:
+  - ["NoSQL", "Databases that do not use the relational model, often with a flexible structure."]
+  - ["Spatial database", "A database that stores locations and shapes, and can answer questions about distance and area."]
+  - ["In-memory database", "A database that keeps its data in RAM for speed."]
+  - ["Data warehouse", "A large store of historical data from many sources, organized for analysis."]
+  - ["OLAP", "Online analytical processing: exploring large amounts of data along several dimensions."]
+  - ["Data mining", "Finding useful patterns in large data sets."]
+  - ["Distributed database", "One logical database stored on several computers, often in different places."]
+  - ["Partitioning", "Dividing a database so that each computer holds part of the data."]
+  - ["Replication", "Keeping copies of the same data on several computers."]
+  - ["Fault tolerance", "Continuing to work when a part fails."]
+  - ["Transparency", "Hiding from users where data is and how it is divided."]
+think:
+  A3.4.1: "What would you give up to answer a request in one thousandth of a second?"
+  A3.4.2: "Why would a company keep records that it is never allowed to change?"
+  A3.4.3: "A shop knows what you will probably buy next. Is that useful, or uncomfortable?"
+  A3.4.4: "Two copies of your bank balance disagree for one second. Does it matter?"
+practice:
+  - { code: "A3.4.1", marks: 4, q: "A company runs a map app that finds the nearest charging point. Suggest a suitable type of database and justify your choice.", a: ["A spatial database.", "It has data types for points, lines and areas.", "It can calculate distances and answer “nearest” and “within 5 km” queries directly.", "Spatial indexes make this fast, where an ordinary table would compare every row."] }
+  - { code: "A3.4.2", marks: 4, q: "Explain what is meant by saying that a data warehouse is *time-variant* and *non-volatile*.", a: ["Time-variant: each record is linked to a point in time and years of history are kept,", "so trends can be studied.", "Non-volatile: data is added but not changed or deleted,", "so the same report gives the same result whenever it is run."] }
+  - { code: "A3.4.4", marks: 4, q: "Explain the difference between partitioning and replication, giving one benefit of each.", a: ["Partitioning splits data so that each computer holds a different part.", "Benefit: work is shared, so the system can grow.", "Replication keeps copies of the same data on several computers.", "Benefit: if one fails, another can answer (and users can be served from nearby)."] }
+---
+
+<Topic code="A3.4.1">
+
+| Type | How it stores data | Strengths | Used for |
+|---|---|---|---|
+| NoSQL | Documents, key–value pairs, wide columns or graphs. No fixed schema | Grows across many cheap machines; structure can vary from record to record | Social media posts, product catalogues, live feeds |
+| Cloud | Any model, run by a provider and rented | No hardware; grows on demand; backups are managed for you | SaaS products, start-ups, managed services |
+| Spatial | Points, lines and shapes, with special indexes | Answers "nearest", "inside" and "how far?" | Geographic information systems (GIS), delivery routes |
+| In-memory | In RAM, with copies saved to disk | Extremely fast | Real-time analytics, shopping carts, game leaderboards |
+
+A NoSQL document might look like this:
+
+```json
+{ "user": "ana", "text": "Sunrise!", "photos": ["a.jpg"], "likes": 214 }
+```
+
+The next document could have a video, or no photos, and nothing would need redesigning. In exchange, the database will not stop you storing nonsense, and joins and ACID guarantees may be weaker.
+
+One system often uses several. An online shop may keep orders in a relational database, its product catalogue in a NoSQL one, and shopping carts in memory.
+
+</Topic>
+
+<Topic code="A3.4.2">
+
+The database that runs a business holds *now*: today's stock, this week's orders. Questions about the past five years would slow it down, and much of the history is gone. A **data warehouse** is a separate store built for those questions.
+
+<Diagram title="FILLING A DATA WAREHOUSE" alt="Sales, web and stock systems are extracted, transformed and loaded into a warehouse used for reports, OLAP and data mining" w={740} h={210}
+  boxes={[['a',10,14,120,44,'Sales system','round'],['b',10,82,120,44,'Website logs','round'],['c',10,150,120,44,'Stock system','round'],['e',210,70,150,68,'Extract\ntransform, load','night'],['w',430,60,130,88,'Data warehouse\nyears of history','green'],['r',620,14,110,44,'Reports'],['o',620,82,110,44,'OLAP'],['m',620,150,110,44,'Data mining']]}
+  edges={[['a','e'],['b','e'],['c','e'],['e','w'],['w','r'],['w','o'],['w','m']]} />
+
+| Property | Meaning | Why it helps |
+|---|---|---|
+| Subject-oriented | Organized around topics such as customers or sales, not around programs | Analysts find what they need |
+| Integrated | Data from different systems is made consistent: one currency, one spelling, one date format | Figures can be compared |
+| Time-variant | Every record belongs to a moment, and years are kept | Trends become visible |
+| Non-volatile | Data is not changed or deleted once loaded | Reports can be repeated and trusted |
+| Append-only | New data is added after the old | Loading is quick, and history is safe |
+| Optimized for queries | Denormalized, indexed and pre-summarized | Questions over billions of rows finish in seconds |
+
+This is the basis of **business intelligence**: decisions made from evidence about the whole organization over time.
+
+</Topic>
+
+<Topic code="A3.4.3">
+
+**Online analytical processing** (OLAP) lets people explore a warehouse along several **dimensions** at once, such as product, place and time. Picture the data as a cube.
+
+- **Slice:** fix one dimension. Only March.
+- **Dice:** choose a smaller block. Coffee and tea, in two cities, in spring.
+- **Drill down:** more detail. From year to month to day.
+- **Roll up:** less detail. From city to country.
+- **Pivot:** turn the table round to compare differently.
+
+With OLAP, a person asks the questions. With **data mining**, algorithms look for patterns that nobody thought to ask about.
+
+| Technique | Finds | Example |
+|---|---|---|
+| Classification | Which known category something belongs to | Is this loan likely to be repaid? |
+| Clustering | Natural groups, with no labels given | Kinds of customer |
+| Regression | A number, predicted from others | Next month's sales |
+| Association rule discovery | Things that occur together | People who buy pasta often buy sauce |
+| Sequential pattern discovery | Things that follow each other in time | A new phone, then a case, then headphones |
+| Anomaly detection | What does not fit the pattern | A card used in two countries within an hour |
+
+These are the methods of [A4.3 Machine learning approaches](/textbook/a4/a4-3/), applied to business data. A pattern is only a starting point. Two things that happen together need not cause each other, and someone still has to decide what is worth acting on, and what is fair.
+
+</Topic>
+
+<Topic code="A3.4.4">
+
+A **distributed database** looks like one database, but is stored on many computers, perhaps on several continents. The challenge is to keep it **consistent**: if someone in Lima changes a record, what does someone in Oslo see a moment later?
+
+| Feature | What it provides |
+|---|---|
+| Partitioning | Each computer holds part of the data, so the work is shared |
+| Replication | Copies on several computers, for speed and safety |
+| Distribution transparency | Users do not need to know that the data is divided |
+| Location transparency | Users do not need to know where it is |
+| Global query processing | One query can gather data from many sites |
+| Concurrency control | Users in different places cannot spoil each other's changes |
+| Data consistency | Copies agree, at once or after a short delay |
+| Fault tolerance | If one site fails, others carry on |
+| Scalability | Add computers to add capacity |
+| Data security | Protection at every site and on every link between them |
+
+**ACID across a network** is harder. A transaction may touch several computers, and all of them must commit or none. A common method has two phases: a coordinator first asks every site, "Are you ready?" Only if all say yes does it tell them to commit. This is safe, but the slowest site or a broken link holds everyone up.
+
+So designers choose. A bank waits for every copy to agree. A social network may show slightly old "likes" for a second or two, in exchange for speed and for staying available when a link fails.
+
+</Topic>

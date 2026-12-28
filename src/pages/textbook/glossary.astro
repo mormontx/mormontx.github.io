@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import TextbookLayout from '../../layouts/TextbookLayout.astro';
+import { inline } from '../../lib/inline';
+import { sectionHref } from '../../data/textbook';
+
+const entries = await getCollection('textbook');
+const terms = entries
+  .flatMap((e) => e.data.terms.map(([term, meaning]) => ({ term, meaning, section: e.data.section })))
+  .sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }) || a.section.localeCompare(b.section));
+---
+
+<TextbookLayout title="Glossary" description="Every key term in the textbook, with the section it comes from." active="glossary">
+  <header>
+    <span class="tb-pill">Glossary</span>
+    <h1 class="tb-h1">Words to know</h1>
+    <p class="tb-lede">All {terms.length} key terms in the book, each with the section that explains it.</p>
+    <label class="bk-find"><span>Find a term</span><input type="search" autocomplete="off" data-find placeholder="cache, normal form, polymorphism…" /></label>
+    <p class="lab-note" aria-live="polite" data-found></p>
+  </header>
+  <dl class="bk-terms bk-glossary">
+    {terms.map((t) => (
+      <div data-term>
+        <dt set:html={inline(t.term)} />
+        <dd><span set:html={inline(t.meaning)} /> <a href={sectionHref(t.section)} class="bk-ref">{t.section}</a></dd>
+      </div>
+    ))}
+  </dl>
+</TextbookLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-find]')!;
+  const found = document.querySelector<HTMLElement>('[data-found]')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-term]')];
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    for (const r of rows) {
+      r.hidden = !!q && !r.textContent!.toLowerCase().includes(q);
+      if (!r.hidden) n += 1;
+    }
+    found.textContent = q ? `${n} term${n === 1 ? '' : 's'} found` : '';
+  });
+</script>

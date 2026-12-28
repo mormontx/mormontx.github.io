@@ -1,0 +1,64 @@
+---
+section: A3.1
+intro: "A spreadsheet works until two people edit it at once, or the same address is typed five different ways. A relational database is built for exactly those moments."
+terms:
+  - ["Relational database", "Data held in tables that are linked by shared key values."]
+  - ["Table (relation)", "Rows and columns describing one kind of thing."]
+  - ["Record", "One row of a table: one thing being described."]
+  - ["Field (attribute)", "One column of a table: one fact about each thing."]
+  - ["Primary key", "A field, or fields, whose value identifies each row uniquely."]
+  - ["Foreign key", "A field that holds the primary key of a row in another table, linking the two."]
+  - ["Composite key", "A primary key made of two or more fields together."]
+  - ["Data integrity", "Data being accurate, complete and consistent."]
+  - ["Redundancy", "The same fact stored more than once."]
+  - ["Concurrency control", "Rules that let many users work at once without spoiling each other's changes."]
+think:
+  A3.1.1: "A phone number is unique. Why is it still a poor primary key for a person?"
+practice:
+  - { code: "A3.1.1", marks: 4, q: "Distinguish between a primary key and a foreign key, using an example.", a: ["A primary key identifies each row of its own table uniquely, and is never empty.", "A foreign key holds the primary key value of a row in another table.", "For example, `student_id` is the primary key of Student", "and a foreign key in Enrolment, linking each enrolment to one student. Foreign key values can repeat."] }
+  - { code: "A3.1.1", marks: 6, q: "A social network stores posts, photos, comments and likes for a billion users. Explain the benefits and limitations of a relational database for this purpose.", a: ["Benefit: relationships between users, posts and comments are clear and enforced by keys.", "Benefit: transactions and integrity rules keep the data correct.", "Benefit: SQL makes complex questions possible.", "Limitation: a relational database is hard to spread over many machines at that scale.", "Limitation: photos and free text do not fit neatly in rows and columns.", "Limitation: a fixed schema is slow to change as features are added."] }
+---
+
+<Topic code="A3.1.1">
+
+A **relational database** stores data in **tables**. Each table describes one kind of thing, each row is one of those things, and each column is one fact about it. What makes it relational is that rows in different tables are linked by matching values.
+
+This unit uses one small school database throughout:
+
+<Diagram title="THE SCHOOL DATABASE" alt="Student links to Enrolment, Enrolment links to Course, and Course links to Teacher" w={760} h={210}
+  boxes={[['s',10,36,150,130,'Student\nstudent_id (PK)\nname\nyear_group\njoined'],['e',215,46,150,110,'Enrolment\nstudent_id (PK, FK)\ncourse_id (PK, FK)\ngrade','green'],['c',420,46,150,110,'Course\ncourse_id (PK)\ntitle\nteacher_id (FK)'],['t',615,46,136,110,'Teacher\nteacher_id (PK)\nname\ndepartment']]}
+  edges={[['s','e','','line'],['e','c','','line'],['c','t','','line']]} notes={[[10,196,'PK: primary key.  FK: foreign key.']]} />
+
+### Features
+
+- A **primary key** identifies each row. No two rows share a value, and it is never empty.
+- A **foreign key** holds the primary key of a row in another table. That is the link.
+- A **composite key** is a primary key made of several fields. In Enrolment, neither `student_id` nor `course_id` is unique alone, but the pair is.
+- **Relationships** can be one-to-one, one-to-many or many-to-many. One teacher teaches many courses. Many students take many courses, which is why Enrolment exists.
+
+### Benefits
+
+| Benefit | What it means |
+|---|---|
+| Less duplication and redundancy | Each fact is stored once, so it cannot disagree with itself |
+| Data consistency | Everyone sees the same, current value |
+| Data integrity | Rules reject bad data: a grade must be 1 to 7, a course must exist |
+| Data retrieval | SQL answers complex questions quickly |
+| Concurrency control | Many people can work at once without overwriting each other |
+| Reliable transactions | A group of changes happens completely or not at all |
+| Security features | Each user sees and changes only what they are allowed to |
+| Scalability | Copes well as data grows, up to the limits of a large server |
+| Community support | Fifty years of tools, books and experienced people |
+
+### Limitations
+
+| Limitation | Why |
+|---|---|
+| "Big data" | Joins and strict consistency are hard to spread across hundreds of machines |
+| Design complexity | A good design takes skill and time before any data goes in |
+| Rigid schema | Changing the structure later can mean changing millions of rows and the programs that use them |
+| Hierarchical data | Family trees or nested folders fit awkwardly into flat tables |
+| Unstructured data | Images, video and free text have no natural columns |
+| Object-relational impedance mismatch | Programs work with objects, databases with tables, so code is needed to convert between them |
+
+</Topic>

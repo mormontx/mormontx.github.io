@@ -1,0 +1,217 @@
+---
+section: A3.2
+intro: "Most database problems are design problems that were noticed too late. This section goes from an idea, to a diagram, to a set of tables in which every fact has exactly one home."
+terms:
+  - ["Schema", "The design of a database: what it holds and how it is organized."]
+  - ["Entity", "A kind of thing that a database stores data about."]
+  - ["ERD", "Entity relationship diagram: a drawing of entities and the relationships between them."]
+  - ["Cardinality", "How many of one entity can be linked to one of another: one or many."]
+  - ["Modality", "Whether a relationship is required (at least one) or optional (possibly none)."]
+  - ["Junction table", "A table that turns a many-to-many relationship into two one-to-many relationships."]
+  - ["Concatenated key", "A key made by joining several values into one, or another name for a composite key."]
+  - ["Atomicity (of a field)", "Holding a single value that is not split up further."]
+  - ["Functional dependency", "When the value of one field determines the value of another."]
+  - ["Partial-key dependency", "When a field depends on only part of a composite key."]
+  - ["Transitive dependency", "When a field depends on the key only through another non-key field."]
+  - ["Normalization", "Organizing tables step by step so that each fact is stored once."]
+  - ["Denormalization", "Deliberately storing some data twice to make reading faster."]
+think:
+  A3.2.1: "Which of the three levels would you show to a head teacher, and which to the person who runs the server?"
+  A3.2.2: "Can a person exist in your database without belonging to anything? Should they?"
+  A3.2.3: "Why should a phone number be stored as text although it is made of digits?"
+  A3.2.4: "What should happen to a student's enrolments when the student is deleted?"
+  A3.2.5: "If two copies of a fact disagree, how would you ever know which is right?"
+  A3.2.6: "Where in your own life do you write the same information in two places?"
+  A3.2.7: "Would you accept a slightly out-of-date number if it arrived a hundred times faster?"
+practice:
+  - { code: "A3.2.2", marks: 4, q: "A vet's clinic stores owners and pets. Each pet has one owner; an owner may have several pets, or none at the moment. Describe the cardinality and modality of this relationship.", a: ["Cardinality: one owner to many pets.", "Each pet belongs to exactly one owner.", "Modality on the owner's side is mandatory: a pet must have an owner.", "Modality on the pet's side is optional: an owner may have no pets."] }
+  - { code: "A3.2.3", marks: 3, q: "A developer stores prices as text. Explain two problems this may cause.", a: ["Sorting goes wrong: as text, `\"100\"` comes before `\"9\"`.", "Calculations such as SUM need conversion first, or fail.", "Invalid values such as `\"ten\"` or `\"9,99\"` are accepted."] }
+  - { code: "A3.2.5", marks: 4, q: "The table Rental(`customer_id`, `film_id`, `customer_name`, `film_title`, `date`) has the composite key (`customer_id`, `film_id`). Explain why it is not in second normal form.", a: ["In 2NF every non-key field must depend on the **whole** primary key.", "`customer_name` depends only on `customer_id`,", "and `film_title` depends only on `film_id`.", "These are partial-key dependencies, so they should move to Customer and Film tables."] }
+  - { code: "A3.2.6", marks: 6, q: "A clinic uses one table: Appointment(`appointment_id`, `date`, `patient_id`, `patient_name`, `patient_phone`, `doctor_id`, `doctor_name`, `room`), where each doctor always uses the same room. Construct a set of tables in 3NF.", a: ["Patient(**`patient_id`**, `patient_name`, `patient_phone`)", "Doctor(**`doctor_id`**, `doctor_name`, `room`)", "Appointment(**`appointment_id`**, `date`, `patient_id`, `doctor_id`)", "`patient_id` and `doctor_id` are foreign keys in Appointment.", "The patient's details depended on the key only through `patient_id`,", "and the doctor's name and room only through `doctor_id`: transitive dependencies, now removed."] }
+  - { code: "A3.2.7", marks: 4, q: "Evaluate the decision to store a running `total_likes` column with each post in a social network.", a: ["Counting millions of likes each time a post is shown would be slow; a stored total is read at once.", "Posts are read far more often than they are liked, so it suits a read-intensive system.", "The total is redundant data and could disagree with the real count,", "so every like must update both. On balance it is worth it, if the total is recalculated from time to time."] }
+---
+
+<Topic code="A3.2.1">
+
+A **schema** is the design of a database, not its data. It is described at three levels, each hiding detail that the level above does not need.
+
+| Level | Answers | Written for | For our school |
+|---|---|---|---|
+| Conceptual | What things matter, and how are they related? | Everyone, including the client | "Students take courses, and teachers teach them." |
+| Logical | What tables, fields, keys and data types? | Designers and programmers | `Student(student_id, name, year_group, joined)` |
+| Physical | How and where is it stored? | Database administrators | Files, indexes, which drive, how much space |
+
+Working from the top down keeps choices apart. You can move to a faster drive or add an index (physical) without touching a single table definition (logical), and the picture that the head teacher agreed to (conceptual) stays true.
+
+</Topic>
+
+<Topic code="A3.2.2">
+
+An **entity relationship diagram** (ERD) shows the entities, their attributes and how they are related. It is cheap to change, so mistakes are found before they cost anything.
+
+Each end of a relationship line carries two facts:
+
+- **Cardinality**: at most how many? **One** or **many**.
+- **Modality**: at least how many? **Zero** (optional) or **one** (mandatory).
+
+In the common "crow's foot" notation, a bar means one, a circle means zero, and the three-toed foot means many.
+
+| Symbol at the end of the line | Read it as |
+|---|---|
+| Two bars | Exactly one |
+| Circle and bar | Zero or one |
+| Bar and crow's foot | One or many |
+| Circle and crow's foot | Zero or many |
+
+### Constructing one
+
+*"A library lends books to members. A member can borrow many books over time, or none. A book can be borrowed many times. Each loan has a date."*
+
+1. **Find the entities**: the nouns you store facts about. Member, Book, Loan.
+2. **Find the relationships**: the verbs. A member *makes* loans; a loan *is for* a book.
+3. **Decide cardinality and modality** by asking in both directions.
+4. **Add attributes and keys.**
+
+<Diagram title="LIBRARY: AN ERD" alt="One member has zero or many loans; each loan is for exactly one book; each book has zero or many loans" w={720} h={170}
+  boxes={[['m',10,30,150,100,'Member\nmember_id (PK)\nname\nemail'],['l',285,20,150,120,'Loan\nloan_id (PK)\nmember_id (FK)\nbook_id (FK)\ndate','green'],['b',560,30,150,100,'Book\nbook_id (PK)\ntitle\nauthor']]}
+  edges={[['m','l','makes','line'],['b','l','is lent in','line']]}
+  notes={[[164,72,'1'],[252,72,'0..*'],[440,72,'0..*'],[545,72,'1']]} />
+
+Read it aloud to check it: "One member makes zero or many loans. Each loan is made by exactly one member." (This drawing uses `1` and `0..*` for "exactly one" and "zero or many".)
+
+Members and books are **many-to-many**, which tables cannot store directly. The answer is a **junction table** in the middle, here Loan, which turns it into two one-to-many relationships.
+
+</Topic>
+
+<Topic code="A3.2.3">
+
+Every field has a **data type** that decides what it can hold and what can be done with it.
+
+| Type | For | Example |
+|---|---|---|
+| `INTEGER` | Whole numbers | `7` |
+| `DECIMAL(8,2)` | Exact decimals, such as money | `19.99` |
+| `REAL` or `FLOAT` | Approximate decimals, such as measurements | `36.6` |
+| `CHAR(n)`, `VARCHAR(n)`, `TEXT` | Text of fixed or varying length | `'Ana'` |
+| `DATE`, `TIME`, `DATETIME` | Points in time | `'2026-03-14'` |
+| `BOOLEAN` | True or false | `TRUE` |
+
+**Consistency matters.** A foreign key must have the same type as the primary key it points to, or the two may not match. The same kind of data should have the same type everywhere.
+
+**The wrong type causes quiet damage:**
+
+- Numbers stored as text sort as `1, 10, 2`.
+- Dates stored as text cannot be compared: is `03/04/26` in March or April?
+- A phone number stored as an integer loses its leading zero.
+- Money stored as `FLOAT` picks up tiny rounding errors.
+- A field that is too small rejects or cuts off data; one far too large wastes space and slows searches.
+
+</Topic>
+
+<Topic code="A3.2.4">
+
+Turn an ERD into tables like this: each entity becomes a table, each attribute a field, and each one-to-many relationship a **foreign key** on the "many" side.
+
+```sql
+CREATE TABLE Member (
+  member_id INTEGER PRIMARY KEY,
+  name      VARCHAR(60) NOT NULL,
+  email     VARCHAR(100) UNIQUE
+);
+CREATE TABLE Book (
+  book_id INTEGER PRIMARY KEY,
+  title   VARCHAR(120) NOT NULL,
+  author  VARCHAR(80)
+);
+CREATE TABLE Loan (
+  loan_id   INTEGER PRIMARY KEY,
+  member_id INTEGER NOT NULL REFERENCES Member(member_id),
+  book_id   INTEGER NOT NULL REFERENCES Book(book_id),
+  loan_date DATE NOT NULL
+);
+```
+
+**Choosing keys**
+
+- A **primary key** should be unique, never empty and never need to change. An invented number is often safer than a name or an email address.
+- A **composite key** uses several fields together, as `(student_id, course_id)` does in Enrolment.
+- A **concatenated key** joins several values into one field, such as `2026-CS-014` for year, course and student number. It is easy to read, but it hides three facts in one field and has to be taken apart to use them. Some books use the word simply to mean a composite key.
+
+**Well-defined tables protect integrity.** `NOT NULL` insists on a value. `UNIQUE` prevents duplicates. `REFERENCES` refuses a loan for a member who does not exist, and refuses to delete a member who still has loans. This last rule is called **referential integrity**.
+
+</Topic>
+
+<Topic code="A3.2.5">
+
+**Normalization** removes repeated data, one kind of problem at a time. Each **normal form** builds on the one before.
+
+| Form | Rule | What it removes |
+|---|---|---|
+| 1NF | Each field holds a single (**atomic**) value, there are no repeating groups, and each row is **uniquely identified** by a primary key | Lists squeezed into cells |
+| 2NF | In 1NF, and every non-key field depends on the **whole** primary key | Partial-key dependencies |
+| 3NF | In 2NF, and no non-key field depends on another non-key field | Transitive dependencies |
+
+The idea underneath is **functional dependency**: if knowing one value tells you another, the second depends on the first. `student_id` tells you the name. `course_id` tells you the title. The name of a course does not tell you a student.
+
+<Widget name="normalise" title="FROM ONE MESSY TABLE TO 3NF" />
+
+**What goes wrong without it?** In the 1NF table above:
+
+- **Update anomaly.** Ms Oduya's name is in four rows. Change three, and the database contradicts itself.
+- **Insertion anomaly.** A new course cannot be added until a student takes it, because the key needs a `StudentID`.
+- **Deletion anomaly.** If the only student of a course leaves, the course disappears too.
+
+The same causes lie behind duplicated and missing data in real systems. A related problem is the **multi-valued dependency**: one table holding two independent lists about the same thing, such as a teacher's languages and their qualifications. Every combination has to be stored. Give each list its own table.
+
+</Topic>
+
+<Topic code="A3.2.6">
+
+The method is the same whatever the scenario. Here is an online shop that keeps everything in one table:
+
+`Order(order_id, date, customer_name, customer_email, items)`, where `items` is a list such as "2 × Mug 7.50, 1 × Pen 1.20".
+
+**1. Reach 1NF.** Split the list so that each row describes one product in one order. The key is (`order_id`, `product_id`).
+
+`OrderLine(order_id, product_id, date, customer_id, customer_name, customer_email, product_name, price, quantity)`
+
+**2. Reach 2NF.** Ask of each field: does it need the *whole* key?
+
+- `product_name` and `price` need only `product_id`: move them to **Product**.
+- `date` and the customer's details need only `order_id`: move them to **Order**.
+- `quantity` needs both: it stays.
+
+**3. Reach 3NF.** Ask: does any field depend on something that is not the key?
+
+- In Order, `customer_name` and `customer_email` depend on `customer_id`: move them to **Customer**.
+
+| Table | Fields | Keys |
+|---|---|---|
+| Customer | customer_id, name, email | PK customer_id |
+| Product | product_id, name, price | PK product_id |
+| CustomerOrder | order_id, date, customer_id | PK order_id; FK customer_id |
+| OrderLine | order_id, product_id, quantity, price_paid | PK (order_id, product_id), both also FK |
+
+Notice `price_paid`. It looks redundant, but it is a different fact: the price *on that day*. If the shop raises its prices, old orders must not change. (The table is called CustomerOrder because `ORDER` is a reserved word in SQL.)
+
+Hospitals, libraries, stock rooms, employee records and police reports all follow the same steps. Try one: list the fields, find the key, then ask the two questions.
+
+</Topic>
+
+<Topic code="A3.2.7">
+
+Normalized data is safe to change but spread over many tables, so reading it needs **joins**. **Denormalizing** puts some of it back together on purpose.
+
+| | Normalized | Denormalized |
+|---|---|---|
+| Redundancy | Little | Some, on purpose |
+| Changing data | Quick, and in one place | Slower: every copy must be changed |
+| Reading data | May need several joins | Quick, with simple queries |
+| Risk | Slow, complex queries | Copies that disagree |
+| Suits | Systems that change data all day, such as bookings and banking | Systems that mostly read, such as reports, product pages and data warehouses |
+
+**When it helps.** A news site shows each article thousands of times for every edit. Storing the author's name with the article saves a join on every view. Few people will mind if a changed name takes a minute to appear everywhere.
+
+**How to decide.** Normalize first. Then, if measurements show that a particular query is too slow, denormalize that part, and plan how the copies will be kept in step. Doing it "just in case" gives you the risk without knowing whether you needed the speed.
+
+</Topic>

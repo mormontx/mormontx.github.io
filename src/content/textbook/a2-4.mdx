@@ -1,0 +1,152 @@
+---
+section: A2.4
+intro: "A network that lets friends in also gives strangers something to push against. This section covers the walls, the ways around them, the defences that work in layers, and the mathematics that lets two people who have never met share a secret."
+terms:
+  - ["Firewall", "Hardware or software that allows or blocks network traffic according to rules."]
+  - ["Whitelist", "A list of what is allowed; everything else is blocked."]
+  - ["Blacklist", "A list of what is blocked; everything else is allowed."]
+  - ["DDoS", "Distributed denial of service: flooding a service from many machines so that real users cannot get in."]
+  - ["Malware", "Software written to do harm, such as viruses, worms, ransomware and spyware."]
+  - ["Phishing", "Tricking people into giving away secrets, often with a fake message."]
+  - ["Man-in-the-middle (MitM)", "Secretly passing on, and perhaps changing, messages between two parties."]
+  - ["SQL injection", "Typing SQL into an input so that a badly written program runs it on its database."]
+  - ["Cross-site scripting (XSS)", "Planting a script in a web page so that it runs in other visitors' browsers."]
+  - ["Zero-day exploit", "An attack on a flaw that the maker does not yet know about or has not fixed."]
+  - ["Multifactor authentication", "Asking for two or more different kinds of proof of identity."]
+  - ["Intrusion detection system (IDS)", "Watches traffic and raises an alarm about suspicious activity."]
+  - ["Intrusion prevention system (IPS)", "Watches traffic and blocks suspicious activity automatically."]
+  - ["Symmetric encryption", "The same key encrypts and decrypts."]
+  - ["Asymmetric encryption", "One key encrypts and a different, matching key decrypts."]
+  - ["Digital certificate", "A file, signed by a trusted authority, that ties a public key to its owner."]
+  - ["Certificate authority (CA)", "An organization trusted to check identities and sign certificates."]
+think:
+  A2.4.1: "A firewall lets web traffic through. What can still come in with it?"
+  A2.4.2: "Which of these attacks relies on people, not on computers?"
+  A2.4.3: "If you could afford only two of these defences for a school, which would you pick?"
+  A2.4.4: "How can you agree on a secret with someone if everybody can hear you?"
+practice:
+  - { code: "A2.4.1", marks: 6, q: "“A school with a good firewall is safe from attack.” Discuss this claim.", a: ["A firewall filters incoming and outgoing traffic by rules, whitelists and blacklists,", "so it blocks unwanted connections and hides services that should not be public.", "With NAT, internal addresses are not visible from outside.", "But it must let normal traffic such as web and email through, and phishing or malware can arrive that way.", "It does not stop threats already inside, such as an infected USB stick, or fix weak passwords and unpatched software.", "Conclusion: necessary but not enough; it should be one layer among several."] }
+  - { code: "A2.4.4", marks: 4, q: "Describe how a browser uses a digital certificate when it connects to a website over HTTPS.", a: ["The server sends its certificate, containing its public key and domain name.", "The browser checks that it is signed by a certificate authority it trusts, is in date, and matches the site's name.", "The public key is then used to agree a shared secret safely.", "The rest of the session is encrypted with that symmetric key."] }
+  - { code: "A2.4.2", marks: 4, q: "Describe how an SQL injection attack works.", a: ["An attacker types part of an SQL statement into an input box, such as a login field.", "The program joins that text directly into its own query.", "The database runs the attacker's SQL as if it were part of the program.", "This can reveal, change or delete data, or log the attacker in."] }
+  - { code: "A2.4.4", marks: 3, q: "Explain why most systems use asymmetric encryption only at the start of a conversation.", a: ["Asymmetric encryption solves key exchange: no secret has to be sent in advance.", "But it is much slower than symmetric encryption.", "So it is used to agree a symmetric key, which then encrypts the bulk of the data."] }
+---
+
+<Topic code="A2.4.1">
+
+A **firewall** sits between a trusted network and an untrusted one. It inspects each packet going in or out, and compares it with a list of **rules** about addresses, ports and protocols.
+
+- A **whitelist** allows only what is listed. It is safer, but someone must add every new thing that people need.
+- A **blacklist** blocks only what is listed. It is convenient, but can never include a threat nobody knows about yet.
+
+The order of the rules matters: the first match wins. Choose a packet, then try moving the rules.
+
+<Widget name="firewall" title="FIRST MATCH WINS" />
+
+**NAT helps too.** Devices behind it have private addresses. A stranger outside has no address to aim at, and a packet that answers no request is dropped. That is useful protection, but it was designed to save addresses, not to replace a firewall.
+
+| Strengths | Limitations |
+|---|---|
+| Blocks unwanted connections before they reach a device | Must let some traffic through, and attacks can hide in it |
+| One place to set and check rules for everybody | Rules are written by people, who make mistakes |
+| Can limit what leaves, not only what enters | Does nothing about threats already inside |
+| Keeps a log of what was tried | Cannot read encrypted traffic without extra measures |
+| | Cannot stop someone from believing a fake email |
+
+A firewall is essential, but it is one layer of defence. In a **discuss** question, give both sides and then say how far the claim holds.
+
+</Topic>
+
+<Topic code="A2.4.2">
+
+| Vulnerability or attack | How it works |
+|---|---|
+| Distributed denial of service (DDoS) | Thousands of hijacked devices flood a server, so real users cannot get through |
+| Insecure network protocols | Old protocols such as HTTP, FTP and Telnet send everything, even passwords, as readable text |
+| Malware | Harmful software: viruses, worms, spyware, and ransomware that encrypts your files and demands money |
+| Man-in-the-middle (MitM) | An attacker sits between two parties, reading or changing messages, perhaps from a fake Wi-Fi hotspot |
+| Phishing | A convincing message tricks someone into giving a password or opening a file |
+| SQL injection | SQL typed into a form is run by a careless program's database |
+| Cross-site scripting (XSS) | A script planted in a web page runs in other visitors' browsers, and can steal their sessions |
+| Unpatched software | A known flaw, already fixed by the maker, is still open on machines nobody updated |
+| Weak authentication | Short, reused or default passwords that can be guessed or have already leaked |
+| Zero-day exploits | A flaw is attacked before its maker knows about it, so there is no fix |
+
+**SQL injection, close up.** A careless program builds its query by joining strings:
+
+```python
+query = "SELECT * FROM User WHERE name = '" + name + "'"
+```
+
+If someone types `' OR '1'='1` as their name, the query becomes:
+
+```sql
+SELECT * FROM User WHERE name = '' OR '1'='1'
+```
+
+The second condition is always true, so every user is returned. The cure is to pass the input separately, as a **parameter**, so that the database never treats it as code.
+
+</Topic>
+
+<Topic code="A2.4.3">
+
+No single defence is enough. Good security comes in layers, so that when one fails the next still holds.
+
+| Countermeasure | Protects against |
+|---|---|
+| Content security policy: tells the browser which scripts a page may run | XSS |
+| Complex password policy: long, unique passwords | Guessing and reused passwords |
+| Multifactor authentication (MFA): something you know, plus something you have or are | Stolen passwords |
+| DDoS mitigation: spreads and filters floods of traffic | DDoS |
+| Email filtering | Phishing, malware |
+| Encrypted protocols such as HTTPS and SSH | MitM, eavesdropping |
+| Input validation: filter input and accept only what is on a whitelist | SQL injection, XSS |
+| Intrusion detection system (IDS): watches and raises the alarm | Attacks already under way |
+| Intrusion prevention system (IPS): watches and blocks | The same, but acts at once, sometimes wrongly |
+| SSL and TLS certificates: prove who a server is, and set up encryption | MitM, fake sites |
+| Updating software | Known flaws |
+| VPN | Eavesdropping on public networks |
+
+SSL is the old name and the old version. Today's connections use its replacement, TLS, though people still say "SSL certificate".
+
+**People matter as much as machines.** Regular security testing, including paying experts to try to break in, finds holes before criminals do. **Training** helps staff recognize phishing, which no filter catches every time.
+
+**Wireless networks** need extra care because the signal leaves the building. Use strong encryption (WPA2 or WPA3) and change default passwords. **MAC address filtering** allows (whitelists) or blocks (blacklists) devices by their hardware address. It keeps out casual users, but a MAC address can be copied, so never rely on it alone.
+
+</Topic>
+
+<Topic code="A2.4.4">
+
+**Encryption** scrambles data with a key, so that only someone with the right key can read it.
+
+| | Symmetric | Asymmetric |
+|---|---|---|
+| Keys | One key, shared by both sides | A pair: public and private |
+| Speed | Fast | Much slower |
+| Problem | How do you share the key safely? | Whose public key is this, really? |
+| Used for | Files, disks, the bulk of a web session | Agreeing on keys, digital signatures |
+| Example | AES | RSA |
+
+In **asymmetric** cryptography, the **public key** can be given to anyone and the **private key** never leaves its owner. What one key locks, only the other can unlock. To send you a secret, I lock it with your public key.
+
+The figure uses real RSA arithmetic with very small numbers. "mod" means the remainder after dividing.
+
+<Widget name="rsa" title="TWO KEYS, ONE SECRET" />
+
+Used the other way round, the pair makes a **digital signature**. Something locked with your private key can be opened by anyone with your public key, which proves that it came from you.
+
+### Digital certificates
+
+How do you know that a public key really belongs to your bank? A **digital certificate** says so. It contains the site's name, its public key and an expiry date, and is signed by a **certificate authority** that your browser already trusts.
+
+1. Your browser connects, and the server sends its certificate.
+2. The browser checks the signature, the dates and the name.
+3. Using asymmetric cryptography, the two agree a fresh symmetric key.
+4. Everything after that is encrypted with the fast symmetric key.
+
+So each kind of encryption covers the other's weakness.
+
+### Looking after keys
+
+Encryption is only as strong as the way its keys are kept. **Key management** means creating keys that cannot be guessed, storing private keys safely, giving access to as few people as possible, changing keys regularly, and cancelling (**revoking**) any that may have leaked. If a private key is stolen, the mathematics no longer protects anyone. If it is lost, the data may be lost too.
+
+</Topic>

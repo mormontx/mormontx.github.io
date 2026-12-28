@@ -1,0 +1,46 @@
+---
+import TextbookLayout from '../../layouts/TextbookLayout.astro';
+import { SECTIONS, THEMES, TOPICS, UNITS, unitHref } from '../../data/textbook';
+const units = (theme: 'A' | 'B') => UNITS.filter((u) => u.theme === theme);
+---
+
+<TextbookLayout title="Digital Textbook" description="A digital textbook for IB DP Computer Science, first assessment 2027: every topic at standard and higher level, with live figures and code in Python and Java." active="cover">
+  <header class="bk-cover">
+    <p class="bk-cover-kicker">IB Diploma Programme · first assessment 2027</p>
+    <h1>Computer Science</h1>
+    <p class="bk-cover-sub">A digital textbook for standard and higher level</p>
+    <p class="bk-cover-facts">{UNITS.length} units · {SECTIONS.length} sections · {TOPICS.size} topics · Python and Java</p>
+  </header>
+
+  {(['A', 'B'] as const).map((theme) => (
+    <section class="bk-theme">
+      <span class="tb-pill">Theme {theme}</span>
+      <h2 class="tb-h2">{THEMES[theme]}</h2>
+      <div class="bk-units">
+        {units(theme).map((u) => (
+          <a href={unitHref(u.code)} class:list={['bk-unit-card', { 'is-hl': u.hlOnly }]}>
+            <span class="bk-unit-code">{u.code}</span>
+            <span class="bk-unit-body">
+              <strong>{u.title}{u.hlOnly && <span class="tb-badge">HL</span>}</strong>
+              <span>{u.blurb}</span>
+              <span class="bk-unit-hours">{u.hlOnly ? `HL ${u.hl} hours` : `SL ${u.sl} hours · HL ${u.hl} hours`}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section class="tb-card">
+    <span class="tb-pill">How to use this book</span>
+    <h2 class="tb-h2">Read, try, check</h2>
+    <ul class="tb-list bk-links">
+      <li><strong>The left panel</strong> holds the whole course. Open a unit to see its sections, and a section to see its topics. On a phone, use <strong>Contents</strong> at the top of each page.</li>
+      <li><strong>HL</strong> marks what is assessed at higher level only. Tick <strong>Standard level only</strong> in the panel to hide it.</li>
+      <li><strong>Live figures</strong> run in the page. Predict what will happen before you press anything.</li>
+      <li><strong>Code</strong> comes in Python and Java. Choose one and the whole book remembers.</li>
+      <li><strong>Command terms</strong> such as <em>Describe</em> and <em>Evaluate</em> sit beside each topic number. They tell you how far an exam answer has to go.</li>
+      <li><strong>Think About It</strong>, at the edge of a wide screen, asks one question about the topic you are reading.</li>
+    </ul>
+  </section>
+</TextbookLayout>

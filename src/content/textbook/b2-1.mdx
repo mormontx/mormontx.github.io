@@ -1,0 +1,344 @@
+---
+section: B2.1
+intro: "A program stores values, changes them and reports what happened. This section covers the values themselves, the text people type, what to do when things go wrong, and how to find out why."
+terms:
+  - ["Variable", "A named place in memory that holds a value."]
+  - ["Data type", "The kind of value something is, which decides what can be done with it."]
+  - ["Local variable", "A variable that exists only inside the function where it was created."]
+  - ["Global variable", "A variable that can be used throughout a program."]
+  - ["Scope", "The part of a program in which a variable can be used."]
+  - ["String", "A sequence of characters."]
+  - ["Substring", "Part of a string."]
+  - ["Concatenation", "Joining strings end to end."]
+  - ["Exception", "An event that interrupts a program because something has gone wrong."]
+  - ["Exception handling", "Code that catches an exception and deals with it, so that the program can go on or stop safely."]
+  - ["Syntax error", "Code that breaks the rules of the language and cannot run."]
+  - ["Logic error", "Code that runs but gives the wrong result."]
+  - ["Breakpoint", "A marked line at which a debugger pauses the program."]
+think:
+  B2.1.1: "Why do experienced programmers avoid global variables?"
+  B2.1.2: "How would you check that something typed in is probably an email address?"
+  B2.1.3: "Is it better for a program to crash or to carry on with a wrong value?"
+  B2.1.4: "Explain your code aloud, line by line. Why does that so often reveal the mistake?"
+practice:
+  - { code: "B2.1.2", marks: 4, q: "A product code such as `\"BK-2026-0147\"` holds a category, a year and a number. Construct code to output the year as an integer increased by 1.", a: ["Extract the substring from index 3 up to 7.", "Python: `year = int(code[3:7])`", "Java: `int year = Integer.parseInt(code.substring(3, 7));`", "Output `year + 1`, which is 2027."] }
+  - { code: "B2.1.3", marks: 4, q: "Explain the purpose of the `finally` block, using the example of a program that reads a file.", a: ["Code in `finally` runs whether or not an exception happened.", "Reading a file may fail, for example if it is damaged.", "Closing the file in `finally` makes sure it is always closed,", "so that the resource is released and other programs can use it."] }
+  - { code: "B2.1.1", marks: 3, q: "Explain one problem that global variables can cause in a large program.", a: ["Any function can change a global variable.", "So one function can alter a value that another depends on,", "which makes errors hard to find, because the cause may be anywhere."] }
+  - { code: "B2.1.4", marks: 3, q: "A loop that should add five marks gives a total that is too small. Describe how a trace table would help to find the error.", a: ["Write a column for each variable: the loop counter, the mark and the total.", "Fill in a row for each pass through the loop.", "Comparing it with the expected values shows where it first goes wrong, such as a loop that runs only four times."] }
+---
+
+<Topic code="B2.1.1">
+
+A **variable** is a name for a value in memory. Its **data type** decides what it can hold and what you can do with it.
+
+| Type | Holds | Python | Java |
+|---|---|---|---|
+| Boolean | `True` or `False` | `bool` | `boolean` |
+| Character | One character | a `str` of length 1 | `char` |
+| Integer | Whole numbers | `int` | `int`, `long` |
+| Decimal | Numbers with a fraction | `float` | `double`, `float` |
+| String | Text | `str` | `String` |
+
+In Java you **declare** the type, and it can never change. In Python the type comes from the value.
+
+<Code>
+
+```python
+passed = True
+grade = "A"          # a one-character string
+score = 87
+average = 74.5
+name = "Farida"
+
+print(name, score, passed)
+```
+
+```java
+boolean passed = true;
+char grade = 'A';
+int score = 87;
+double average = 74.5;
+String name = "Farida";
+
+System.out.println(name + " " + score + " " + passed);
+```
+
+</Code>
+
+### Local and global
+
+A **local** variable is created inside a function and disappears when the function ends. A **global** variable is created outside and can be used throughout the program. Where a variable can be used is its **scope**.
+
+<Code>
+
+```python
+total = 100                 # global
+
+def add_bonus(points):
+    bonus = points * 2      # local
+    return total + bonus    # reading a global is allowed
+
+def reset():
+    global total            # needed before changing a global
+    total = 0
+
+print(add_bonus(5))
+reset()
+print(add_bonus(5))
+```
+
+```java
+public class Main {
+    static int total = 100;             // usable by every method in the class
+
+    static int addBonus(int points) {
+        int bonus = points * 2;         // local
+        return total + bonus;
+    }
+
+    static void reset() {
+        total = 0;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(addBonus(5));
+        reset();
+        System.out.println(addBonus(5));
+    }
+}
+```
+
+</Code>
+
+```text
+110
+10
+```
+
+The same call gave two answers, because something elsewhere changed `total`. That is why it is better to pass values in as parameters and send results back with `return`.
+
+**Trace it.** Write a row each time a variable changes:
+
+| Line | total | points | bonus | Output |
+|---|---|---|---|---|
+| start | 100 | | | |
+| `add_bonus(5)` | 100 | 5 | 10 | 110 |
+| `reset()` | 0 | | | |
+| `add_bonus(5)` | 0 | 5 | 10 | 10 |
+
+</Topic>
+
+<Topic code="B2.1.2">
+
+A **string** is a sequence of characters, each with an **index** that starts at 0. A **substring** is part of it, given by where it starts and where it stops. The character at the stopping index is *not* included.
+
+<Widget name="slicing" title="CUT A STRING" />
+
+<Code>
+
+```python
+code = "CS-2027-HL"
+
+print(len(code))                    # length
+print(code[3:7])                    # substring from 3 up to 7
+print(code[:2])                     # from the start
+print(code.find("2027"))            # where it begins, or -1
+print(code.replace("HL", "SL"))     # a new string
+print(code.lower() + "!")           # concatenation
+print(code.split("-"))              # cut at each dash
+```
+
+```java
+import java.util.Arrays;
+
+String code = "CS-2027-HL";
+
+System.out.println(code.length());                  // length
+System.out.println(code.substring(3, 7));           // from 3 up to 7
+System.out.println(code.substring(0, 2));           // from the start
+System.out.println(code.indexOf("2027"));           // where it begins, or -1
+System.out.println(code.replace("HL", "SL"));       // a new string
+System.out.println(code.toLowerCase() + "!");       // concatenation
+System.out.println(Arrays.toString(code.split("-")));
+```
+
+</Code>
+
+Strings are **immutable** in both languages: they are never changed, only replaced. `code.replace(...)` leaves `code` as it was, so keep the result: `code = code.replace("HL", "SL")`.
+
+Compare strings with `==` in Python, but with `.equals()` in Java. In Java, `==` asks whether two variables point to the same object, not whether the text matches.
+
+**A program.** Make a username from the first three letters of the family name and the last two digits of the year:
+
+<Code>
+
+```python
+def username(family, year):
+    text = str(year)
+    return family[:3].lower() + text[-2:]
+
+print(username("Yilmaz", 2027))
+```
+
+```java
+public class Main {
+    static String username(String family, int year) {
+        String text = String.valueOf(year);
+        return family.substring(0, 3).toLowerCase() + text.substring(text.length() - 2);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(username("Yilmaz", 2027));
+    }
+}
+```
+
+</Code>
+
+```text
+yil27
+```
+
+What happens with the family name "Wu"? Python gives a shorter username. Java throws an exception, which is the next topic.
+
+</Topic>
+
+<Topic code="B2.1.3">
+
+Programs meet trouble that the programmer cannot prevent. The main points of failure are:
+
+- **unexpected inputs**: letters where a number should be, an empty line, a date that does not exist;
+- **unavailable resources**: a missing file, a full disk, a network that is down;
+- **logic errors**: mistakes in the code itself, such as dividing by zero or going past the end of a list.
+
+Without handling, an **exception** stops the program. With handling, the program can explain, try again or save its work.
+
+<Code>
+
+```python
+def average(text):
+    try:
+        numbers = [int(part) for part in text.split()]
+        result = sum(numbers) / len(numbers)
+        print("Average:", result)
+    except ValueError:
+        print("Please use whole numbers only.")
+    except ZeroDivisionError:
+        print("Please type at least one number.")
+    finally:
+        print("Finished.")
+
+average("4 6 8")
+average("4 six 8")
+average("")
+```
+
+```java
+public class Main {
+    static void average(String text) {
+        try {
+            int sum = 0;
+            int count = 0;
+            for (String part : text.split(" ")) {
+                if (part.isEmpty()) continue;
+                sum += Integer.parseInt(part);
+                count++;
+            }
+            if (count == 0) throw new ArithmeticException();
+            System.out.println("Average: " + (double) sum / count);
+        } catch (NumberFormatException e) {
+            System.out.println("Please use whole numbers only.");
+        } catch (ArithmeticException e) {
+            System.out.println("Please type at least one number.");
+        } finally {
+            System.out.println("Finished.");
+        }
+    }
+
+    public static void main(String[] args) {
+        average("4 6 8");
+        average("4 six 8");
+        average("");
+    }
+}
+```
+
+</Code>
+
+```text
+Average: 6.0
+Finished.
+Please use whole numbers only.
+Finished.
+Please type at least one number.
+Finished.
+```
+
+- The `try` block holds the code that might fail.
+- Each `except` (Python) or `catch` (Java) deals with one kind of problem.
+- The `finally` block runs whatever happens. It is the place to close files and connections.
+
+Catch only what you expect and can deal with. An empty handler that catches everything hides real bugs. And exceptions do not catch every logic error: a wrong formula runs happily and gives a wrong answer.
+
+</Topic>
+
+<Topic code="B2.1.4">
+
+**Debugging** is detective work: make the problem happen reliably, narrow down where it starts, form an idea, and test it.
+
+| Technique | How it works | Best for |
+|---|---|---|
+| Trace table | Work through by hand, writing down each variable | Short algorithms, exams, checking your own understanding |
+| Print statements | Output values at key points | A quick look at what is really happening |
+| Breakpoints | Pause at a chosen line and look at every variable | Larger programs |
+| Step-by-step execution | Run one line at a time from there | Finding the exact line that goes wrong |
+
+This function should find the largest number. It has a bug.
+
+<Code>
+
+```python
+def largest(values):
+    best = 0
+    for v in values:
+        if v > best:
+            best = v
+        print("v =", v, " best =", best)    # added while debugging
+    return best
+
+print(largest([-5, -2, -9]))
+```
+
+```java
+public class Main {
+    static int largest(int[] values) {
+        int best = 0;
+        for (int v : values) {
+            if (v > best) {
+                best = v;
+            }
+            System.out.println("v = " + v + "  best = " + best);
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(largest(new int[] {-5, -2, -9}));
+    }
+}
+```
+
+</Code>
+
+```text
+v = -5  best = 0
+v = -2  best = 0
+v = -9  best = 0
+0
+```
+
+The answer is 0, which is not even in the list. The printed trace shows why: `best` never changes, because no negative number is bigger than 0. The fix is to start with the first value: `best = values[0]`.
+
+Testing with ordinary numbers would never have found this. Always test **typical** values, **extreme** values (one item, the largest allowed) and **invalid** ones (an empty list, the wrong type).
+
+</Topic>

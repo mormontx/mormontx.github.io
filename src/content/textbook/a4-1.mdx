@@ -1,0 +1,78 @@
+---
+section: A4.1
+intro: "In ordinary programming, people write the rules. In machine learning, the program works the rules out from examples. This section sorts out the main kinds of learning, and the machines they need."
+terms:
+  - ["Machine learning", "Building programs that improve at a task by learning from data."]
+  - ["Model", "What a learning algorithm produces: a program that makes predictions."]
+  - ["Training", "Adjusting a model so that its predictions fit the examples."]
+  - ["Supervised learning", "Learning from examples that include the right answer (a label)."]
+  - ["Unsupervised learning", "Finding structure in data that has no labels."]
+  - ["Reinforcement learning", "Learning by trying actions and receiving rewards or penalties."]
+  - ["Deep learning", "Machine learning with neural networks that have many layers."]
+  - ["Transfer learning", "Starting from a model trained on one task and adapting it to another."]
+  - ["ASIC", "Application-specific integrated circuit: a chip designed for one job."]
+  - ["FPGA", "Field-programmable gate array: a chip whose circuits can be rearranged after it is made."]
+  - ["TPU", "Tensor processing unit: Google's ASIC for neural networks."]
+  - ["Edge device", "A device that processes data where it is collected, such as a camera or phone."]
+think:
+  A4.1.1: "How did you learn to recognize a dog: from labels, from rewards, or by noticing patterns?"
+  A4.1.2: "Why can your phone recognize your face in an instant, when training the same model took a building full of computers?"
+practice:
+  - { code: "A4.1.1", marks: 4, q: "Distinguish between supervised and unsupervised learning, giving one application of each.", a: ["Supervised learning trains on labelled examples; unsupervised learning has no labels.", "Supervised learning predicts a known category or number; unsupervised learning looks for groups or patterns.", "Supervised: deciding whether an X-ray shows a fracture.", "Unsupervised: finding groups of customers with similar habits."] }
+  - { code: "A4.1.1", marks: 3, q: "A hospital has only 400 labelled skin images. Explain how transfer learning could help.", a: ["400 images are too few to train a deep network from the beginning.", "A model already trained on millions of ordinary images has learned to detect edges, textures and shapes.", "It can be adapted by training only its last layers on the 400 images, which needs less data and time."] }
+  - { code: "A4.1.2", marks: 4, q: "A farm wants cameras in remote fields to recognize pests. Suggest, with reasons, suitable hardware for training the model and for running it.", a: ["Training: GPUs or TPUs in the cloud,", "because it needs a great deal of parallel computation, but only occasionally, so renting is cheaper.", "Running: edge devices in the field,", "because connections are poor, and a small, low-power device can decide on the spot without sending every image."] }
+---
+
+<Topic code="A4.1.1">
+
+| Kind | Learns from | Typical task | Example |
+|---|---|---|---|
+| **Supervised learning** | Examples with the right answers attached | Predict a category or a number | Medical imaging: does this scan show a tumour? |
+| **Unsupervised learning** (UL) | Examples with no answers | Find groups and patterns | Market basket analysis: what is bought together? |
+| **Reinforcement learning** (RL) | Rewards and penalties from its own actions | Choose a series of actions | A robot finding its way across a room |
+| **Deep learning** (DL) | Usually very large data sets, through many layers of artificial neurons | Images, speech and language | Object detection, translation |
+| **Transfer learning** (TL) | A model that has already been trained on something else | A new task with little data | Adapting a general image model to rare birds |
+
+These are not five separate boxes. Supervised, unsupervised and reinforcement learning describe **what the model learns from**. Deep learning describes **how the model is built**, and can be used with any of the three. Transfer learning is a **shortcut**, reusing what one model has learned.
+
+**Which kind fits?**
+
+- You have past examples *with outcomes* and want to predict the next one: supervised. **Sentiment analysis** learns from reviews already marked positive or negative.
+- You have data but no particular answer in mind: unsupervised.
+- The program must act, and finds out only later whether it did well: reinforcement.
+- The input is images, sound or free text: deep learning, probably starting from an existing model. **Natural language processing** is now mostly done this way.
+
+<Note title="Build one yourself">
+
+The lab [From a node to a network](/lab/a4-neural-networks/) builds a small neural network from a single node, with every step live.
+
+</Note>
+
+</Topic>
+
+<Topic code="A4.1.2">
+
+Training and using a model make very different demands. **Training** repeats billions of calculations over a large data set. **Inference**, using the finished model, may need only a fraction of a second on a phone.
+
+Three things decide what is suitable: how much **processing** it needs, how much **storage** the data and model take up, and whether it must **scale** to more data or more users.
+
+| Hardware | What it is | Suits |
+|---|---|---|
+| Standard laptop | A CPU, perhaps with a small GPU | Learning, and small tables of data |
+| Graphics processing unit (GPU) | Thousands of cores for parallel arithmetic | Training most deep learning models |
+| Tensor processing unit (TPU) | An ASIC designed for the matrix arithmetic of neural networks | Training and running large networks at scale |
+| Application-specific integrated circuit (ASIC) | A chip made for one job. Fastest and most efficient, but it can never do another | Huge numbers of identical tasks |
+| Field-programmable gate array (FPGA) | A chip whose circuits can be rewired by its owner | Very low delay, or designs still changing |
+| Edge device | A phone, camera or sensor that runs the model itself | Quick replies, privacy, poor connections |
+| Cloud platform | Rented GPUs, TPUs and storage | Occasional training, or demand that rises and falls |
+| High-performance computing (HPC) centre | Thousands of linked processors | Climate models, and the largest AI models |
+
+**Three scenarios**
+
+- *A student predicting house prices from 1,000 rows:* a laptop. Anything more is wasted.
+- *A doorbell that recognizes visitors:* trained in the cloud, then run on the device. The video never needs to leave the house.
+- *A company training a language model on much of the public web:* thousands of GPUs or TPUs for weeks, with the storage and network to feed them.
+
+The [Hardware build](/lab/hardware-build/) lab explains why a chip like the TPU spends so much less energy on each calculation.
+
+</Topic>

@@ -1,0 +1,442 @@
+---
+section: B2.4
+intro: "Two programs can both be right, and one of them may still take a thousand years. This section is about telling them apart before you run them, using searching, sorting and recursion as the test cases."
+terms:
+  - ["Big O notation", "A way to describe how the work an algorithm does grows as its input grows."]
+  - ["Time complexity", "How the number of steps grows with the size of the input."]
+  - ["Space complexity", "How the extra memory needed grows with the size of the input."]
+  - ["Scalability", "How well something copes as the amount of data grows."]
+  - ["Linear search", "Checking each item in turn until the target is found."]
+  - ["Binary search", "Searching sorted data by repeatedly halving the part that is left."]
+  - ["Bubble sort", "Sorting by repeatedly swapping neighbours that are in the wrong order."]
+  - ["Selection sort", "Sorting by repeatedly choosing the smallest item left."]
+  - ["Recursion", "A function that calls itself on a smaller version of the problem."]
+  - ["Base case", "The case that a recursive function answers without calling itself."]
+  - ["Call stack", "The memory that keeps track of function calls that have not finished."]
+  - ["Quicksort", "A recursive sort that splits the data around a pivot."]
+think:
+  B2.4.1: "Your code takes 1 second for 1,000 items. If it is O(n²), how long will it take for a million?"
+  B2.4.2: "You have to search an unsorted list once. Is it worth sorting it first?"
+  B2.4.3: "How would you sort a hand of cards? Is it either of these two?"
+  B2.4.4: "To understand recursion, must you first understand recursion?"
+  B2.4.5: "What is the smallest input for which you already know the answer?"
+practice:
+  - { code: "B2.4.1", marks: 3, q: "State the time complexity of code that has one loop from 1 to *n* inside another loop from 1 to *n*, and explain your answer.", a: ["O(n²).", "The outer loop runs n times,", "and for each of those the inner loop runs n times, giving n × n steps."] }
+  - { code: "B2.4.2", marks: 4, q: "A phone book of 1,000,000 entries is sorted by name. Compare the work of finding a person by name with finding the owner of a given number.", a: ["Names are sorted, so binary search can be used: at most about 20 comparisons.", "It is O(log n).", "Numbers are not in order, so a linear search is needed: up to 1,000,000 comparisons.", "It is O(n)."] }
+  - { code: "B2.4.2", marks: 3, q: "The sorted list is 4, 9, 13, 22, 31, 40, 57. Trace a binary search for 31.", a: ["low 0, high 6, mid 3: the value is 22, which is too small.", "low 4, high 6, mid 5: the value is 40, which is too large.", "low 4, high 4, mid 4: the value is 31. Found after 3 comparisons."] }
+  - { code: "B2.4.3", marks: 4, q: "Trace the first pass of bubble sort on 5, 2, 8, 1, 4.", a: ["Compare 5 and 2, swap: 2, 5, 8, 1, 4", "Compare 5 and 8, no swap", "Compare 8 and 1, swap: 2, 5, 1, 8, 4", "Compare 8 and 4, swap: 2, 5, 1, 4, 8. The largest value is now in place."] }
+  - { code: "B2.4.4", marks: 4, q: "Explain one advantage and one limitation of recursion.", a: ["Advantage: it gives short, clear code for problems made of smaller copies of themselves,", "such as visiting every node of a tree.", "Limitation: each call uses memory on the call stack until it returns,", "so very deep recursion is slower than a loop and can cause a stack overflow."] }
+  - { code: "B2.4.5", marks: 4, q: "Construct a recursive function `power(b, n)` that returns b to the power n, for n ≥ 0, without using a power operator.", a: ["Base case: if `n == 0`, return 1.", "Recursive case: return `b * power(b, n - 1)`.", "The parameter n becomes smaller on every call,", "so the base case is always reached."] }
+---
+
+<Topic code="B2.4.1">
+
+How long does an algorithm take? Seconds are a poor answer, because they depend on the computer. Counting steps is better, and what matters most is how the count **grows** when there is more data. **Big O notation** describes that growth.
+
+<Widget name="bigo" title="HOW FAST DOES IT GROW?" />
+
+### Working it out
+
+1. Count the steps in terms of *n*, the size of the input. Take the worst case unless told otherwise.
+2. Keep the term that grows fastest and drop the others.
+3. Drop any multiplier in front.
+
+So 3*n*² + 5*n* + 20 steps is O(*n*²). For a million items, the other terms hardly show.
+
+<Code>
+
+```python
+def first(values):              # O(1): one step, however long the list
+    return values[0]
+
+def total(values):              # O(n): one step for each item
+    t = 0
+    for v in values:
+        t += v
+    return t
+
+def has_duplicate(values):      # O(n^2): a loop inside a loop
+    for i in range(len(values)):
+        for j in range(i + 1, len(values)):
+            if values[i] == values[j]:
+                return True
+    return False
+
+print(first([4, 8, 4]), total([4, 8, 4]), has_duplicate([4, 8, 4]))
+```
+
+```java
+public class Main {
+    static int first(int[] values) {            // O(1): one step, however long the array
+        return values[0];
+    }
+
+    static int total(int[] values) {            // O(n): one step for each item
+        int t = 0;
+        for (int v : values) t += v;
+        return t;
+    }
+
+    static boolean hasDuplicate(int[] values) { // O(n^2): a loop inside a loop
+        for (int i = 0; i < values.length; i++)
+            for (int j = i + 1; j < values.length; j++)
+                if (values[i] == values[j]) return true;
+        return false;
+    }
+
+    public static void main(String[] args) {
+        int[] v = {4, 8, 4};
+        System.out.println(first(v) + " " + total(v) + " " + (hasDuplicate(v) ? "True" : "False"));
+    }
+}
+```
+
+</Code>
+
+- One step, no loop: O(1).
+- A loop over the data: O(*n*).
+- A loop inside a loop: O(*n*²).
+- Halving what is left each time: O(log *n*).
+
+**Space complexity** asks the same question about extra memory. `total` uses one variable whatever the length: O(1). A function that makes a copy of its list needs O(*n*).
+
+**Choosing an algorithm.** For 50 items, anything will do, so choose the simplest. For 50 million, the growth rate decides everything. Sometimes you can buy time with space: a set that remembers what it has seen makes `has_duplicate` O(*n*) instead of O(*n*²).
+
+</Topic>
+
+<Topic code="B2.4.2">
+
+**Linear search** looks at each item in turn. It works on any list. **Binary search** looks at the middle item and discards the half that cannot contain the target. It needs the data to be **sorted**.
+
+<Widget name="search" title="THE SAME LIST, SEARCHED TWICE" />
+
+<Code>
+
+```python
+def linear_search(values, target):
+    for i in range(len(values)):
+        if values[i] == target:
+            return i
+    return -1
+
+def binary_search(values, target):
+    low = 0
+    high = len(values) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if values[mid] == target:
+            return mid
+        elif values[mid] < target:
+            low = mid + 1           # discard the lower half
+        else:
+            high = mid - 1          # discard the upper half
+    return -1
+
+data = [4, 9, 13, 22, 31, 40, 57]
+print(linear_search(data, 31), binary_search(data, 31))
+print(linear_search(data, 30), binary_search(data, 30))
+```
+
+```java
+public class Main {
+    static int linearSearch(int[] values, int target) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == target) return i;
+        }
+        return -1;
+    }
+
+    static int binarySearch(int[] values, int target) {
+        int low = 0;
+        int high = values.length - 1;
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            if (values[mid] == target) {
+                return mid;
+            } else if (values[mid] < target) {
+                low = mid + 1;          // discard the lower half
+            } else {
+                high = mid - 1;         // discard the upper half
+            }
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        int[] data = {4, 9, 13, 22, 31, 40, 57};
+        System.out.println(linearSearch(data, 31) + " " + binarySearch(data, 31));
+        System.out.println(linearSearch(data, 30) + " " + binarySearch(data, 30));
+    }
+}
+```
+
+</Code>
+
+```text
+4 4
+-1 -1
+```
+
+| | Linear | Binary |
+|---|---|---|
+| Data must be sorted | No | Yes |
+| Best case | O(1): it is the first item | O(1): it is the middle item |
+| Worst case | O(*n*) | O(log *n*) |
+| 1,000,000 items, worst case | 1,000,000 comparisons | 20 comparisons |
+
+**Which to use?** Think of a phone book sorted by name. To find someone's number, use binary search on the names. To find who owns a number, the order does not help, so only a linear search will do. A database solves this by keeping a second, sorted **index** on the numbers ([A3.3.3](/textbook/a3/a3-3/#a3-3-3)).
+
+Sorting takes time too. For a single search of unsorted data, a linear search is quicker than sorting first. For thousands of searches, sorting soon pays for itself.
+
+</Topic>
+
+<Topic code="B2.4.3">
+
+**Bubble sort** compares neighbours and swaps them if they are in the wrong order. After one pass, the largest value has "bubbled" to the end. **Selection sort** finds the smallest value left and puts it in the next position.
+
+<Widget name="sorts" title="TWO SIMPLE SORTS" />
+
+<Code>
+
+```python
+def bubble_sort(a):
+    n = len(a)
+    for p in range(n - 1):
+        swapped = False
+        for i in range(n - 1 - p):
+            if a[i] > a[i + 1]:
+                a[i], a[i + 1] = a[i + 1], a[i]
+                swapped = True
+        if not swapped:             # already in order: stop early
+            return
+
+def selection_sort(a):
+    n = len(a)
+    for p in range(n - 1):
+        smallest = p
+        for i in range(p + 1, n):
+            if a[i] < a[smallest]:
+                smallest = i
+        a[p], a[smallest] = a[smallest], a[p]
+
+x = [5, 2, 8, 1, 4]
+bubble_sort(x)
+print(x)
+y = [5, 2, 8, 1, 4]
+selection_sort(y)
+print(y)
+```
+
+```java
+import java.util.Arrays;
+
+public class Main {
+    static void bubbleSort(int[] a) {
+        int n = a.length;
+        for (int p = 0; p < n - 1; p++) {
+            boolean swapped = false;
+            for (int i = 0; i < n - 1 - p; i++) {
+                if (a[i] > a[i + 1]) {
+                    int t = a[i];
+                    a[i] = a[i + 1];
+                    a[i + 1] = t;
+                    swapped = true;
+                }
+            }
+            if (!swapped) return;       // already in order: stop early
+        }
+    }
+
+    static void selectionSort(int[] a) {
+        int n = a.length;
+        for (int p = 0; p < n - 1; p++) {
+            int smallest = p;
+            for (int i = p + 1; i < n; i++) {
+                if (a[i] < a[smallest]) smallest = i;
+            }
+            int t = a[p];
+            a[p] = a[smallest];
+            a[smallest] = t;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] x = {5, 2, 8, 1, 4};
+        bubbleSort(x);
+        System.out.println(Arrays.toString(x));
+        int[] y = {5, 2, 8, 1, 4};
+        selectionSort(y);
+        System.out.println(Arrays.toString(y));
+    }
+}
+```
+
+</Code>
+
+```text
+[1, 2, 4, 5, 8]
+[1, 2, 4, 5, 8]
+```
+
+| | Bubble sort | Selection sort |
+|---|---|---|
+| Best case time | O(*n*), if already sorted and it can stop early | O(*n*²) |
+| Average and worst case time | O(*n*²) | O(*n*²) |
+| Extra space | O(1) | O(1) |
+| Swaps | Up to about *n*²/2 | At most *n* − 1 |
+| Good for | Data that is nearly sorted; checking whether it is sorted | Small lists where moving items is expensive |
+
+Both are easy to write and need no extra memory. Both are far too slow for large data sets: 100,000 items need about 5 billion comparisons. Real programs use O(*n* log *n*) methods, such as quicksort or the sort built into the language.
+
+</Topic>
+
+<Topic code="B2.4.4">
+
+A **recursive** function solves a problem by calling itself on a smaller version of the same problem. It needs two things:
+
+- a **base case**, answered directly, where the calls stop;
+- a **recursive case**, which must move closer to the base case each time.
+
+The factorial of 4 is 4 × 3 × 2 × 1. Put another way, it is 4 × the factorial of 3.
+
+<Widget name="recursion" title="THE CALL STACK" />
+
+Each unfinished call waits on the **call stack**, with its own copy of its variables. That is what makes recursion work, and also what it costs.
+
+| Advantages | Limitations |
+|---|---|
+| Short, clear code when the problem contains smaller copies of itself | Each call uses memory, so depth is limited: too deep gives a **stack overflow** |
+| Matches structures such as trees and folders | Calling functions takes time, so a loop is often faster |
+| Makes "divide and conquer" natural | Harder to trace; may repeat the same work many times |
+
+**Where it fits best**
+
+- **Sorting.** **Quicksort** picks a *pivot*, puts smaller values on one side and larger on the other, then sorts each side in the same way. On average it is O(*n* log *n*).
+- **Binary trees.** To visit a tree: visit the left branch, then the node, then the right branch. Each branch is itself a tree ([B4.1.4](/textbook/b4/b4-1/#b4-1-4)).
+- **Fractal images.** A branch splits into two smaller branches, each of which does the same.
+
+<Code>
+
+```python
+def quicksort(values):
+    if len(values) <= 1:            # base case: nothing to sort
+        return values
+    pivot = values[0]
+    smaller = [v for v in values[1:] if v < pivot]
+    larger = [v for v in values[1:] if v >= pivot]
+    return quicksort(smaller) + [pivot] + quicksort(larger)
+
+print(quicksort([5, 2, 8, 1, 4]))
+```
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    static List<Integer> quicksort(List<Integer> values) {
+        if (values.size() <= 1) return values;      // base case: nothing to sort
+        int pivot = values.get(0);
+        List<Integer> smaller = new ArrayList<>();
+        List<Integer> larger = new ArrayList<>();
+        for (int v : values.subList(1, values.size())) {
+            if (v < pivot) smaller.add(v);
+            else larger.add(v);
+        }
+        List<Integer> result = new ArrayList<>(quicksort(smaller));
+        result.add(pivot);
+        result.addAll(quicksort(larger));
+        return result;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(quicksort(List.of(5, 2, 8, 1, 4)));
+    }
+}
+```
+
+</Code>
+
+```text
+[1, 2, 4, 5, 8]
+```
+
+If the pivot is always the smallest value, as it is here with data that is already sorted, one side is always empty and quicksort falls to O(*n*²).
+
+</Topic>
+
+<Topic code="B2.4.5">
+
+You need to be able to write and trace recursion that does **not branch**: each call makes at most one further call. A recipe that works:
+
+1. What is the simplest input, and what is its answer? That is the base case.
+2. If I already had the answer for a slightly smaller input, how would I finish the job? That is the recursive case.
+
+<Code>
+
+```python
+def factorial(n):
+    if n <= 1:                          # base case
+        return 1
+    return n * factorial(n - 1)         # recursive case
+
+def digit_sum(n):
+    if n < 10:
+        return n
+    return n % 10 + digit_sum(n // 10)
+
+def reverse(text):
+    if text == "":
+        return ""
+    return reverse(text[1:]) + text[0]
+
+print(factorial(4))
+print(digit_sum(2027))
+print(reverse("CODE"))
+```
+
+```java
+public class Main {
+    static int factorial(int n) {
+        if (n <= 1) return 1;                   // base case
+        return n * factorial(n - 1);            // recursive case
+    }
+
+    static int digitSum(int n) {
+        if (n < 10) return n;
+        return n % 10 + digitSum(n / 10);
+    }
+
+    static String reverse(String text) {
+        if (text.isEmpty()) return "";
+        return reverse(text.substring(1)) + text.charAt(0);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(factorial(4));
+        System.out.println(digitSum(2027));
+        System.out.println(reverse("CODE"));
+    }
+}
+```
+
+</Code>
+
+```text
+24
+11
+EDOC
+```
+
+**Tracing.** Go down until the base case, then come back up filling in the answers. For `digit_sum(2027)`:
+
+| Call | n % 10 | Waits for | Returns |
+|---|---|---|---|
+| `digit_sum(2027)` | 7 | `digit_sum(202)` | 7 + 4 = **11** |
+| `digit_sum(202)` | 2 | `digit_sum(20)` | 2 + 2 = 4 |
+| `digit_sum(20)` | 0 | `digit_sum(2)` | 0 + 2 = 2 |
+| `digit_sum(2)` | | base case | 2 |
+
+Fill the last column in from the bottom up.
+
+</Topic>

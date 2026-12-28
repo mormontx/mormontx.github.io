@@ -1,0 +1,73 @@
+---
+import { sectionHref, slug, THEMES, topicHref, UNITS, unitHref } from '../../data/textbook';
+
+interface Props {
+  unit?: string;
+  section?: string;
+  /** Only the desktop panel takes part in the scroll-spy. */
+  spy?: boolean;
+}
+const { unit, section, spy = false } = Astro.props;
+---
+
+<nav class="tb-side-nav bk-nav" aria-label="Contents of the textbook">
+  <label class="bk-level">
+    <input type="checkbox" data-sl-only />
+    <span>Standard level only</span>
+  </label>
+  {
+    (['A', 'B'] as const).map((theme) => (
+      <>
+        <p class="tb-side-topic">Theme {theme} · {THEMES[theme]}</p>
+        <ol>
+          {UNITS.filter((u) => u.theme === theme).map((u) => (
+            <li class:list={[{ 'is-hl': u.hlOnly }]}>
+              <a href={unitHref(u.code)} class:list={['tb-side-link', 'bk-unit', { 'is-open': u.code === unit }]} aria-current={u.code === unit && !section ? 'page' : undefined}>
+                <span class="tb-side-num">{u.code}</span>
+                <span class="tb-side-label">
+                  {u.title}
+                  {u.hlOnly && <span class="tb-badge">HL</span>}
+                </span>
+              </a>
+              {u.code === unit && (
+                <ol class="bk-sections">
+                  {u.sections.map((s) => (
+                    <li class:list={[{ 'is-hl': s.hl }]}>
+                      <a href={sectionHref(s.code)} class:list={['tb-side-link', 'bk-section', { 'is-open': s.code === section }]} aria-current={s.code === section ? 'page' : undefined}>
+                        <span class="tb-side-num">{s.code}</span>
+                        <span class="tb-side-label">
+                          {s.title}
+                          {s.hl && !u.hlOnly && <span class="tb-badge">HL</span>}
+                        </span>
+                      </a>
+                      {s.code === section && (
+                        <ol class="bk-topics">
+                          {s.topics.map((tp) => (
+                            <li class:list={[{ 'is-hl': tp.hl }]}>
+                              <a href={topicHref(tp.code)} class="tb-side-link bk-topic" data-spy={spy ? slug(tp.code) : undefined}>
+                                <span class="tb-side-num">{tp.code.split('.')[2]}</span>
+                                <span class="tb-side-label">
+                                  {tp.title}
+                                  {tp.hl && !s.hl && <span class="tb-badge">HL</span>}
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </li>
+          ))}
+        </ol>
+      </>
+    ))
+  }
+  <p class="tb-side-topic">More</p>
+  <ol>
+    <li><a href="/textbook/glossary/" class="tb-side-link"><span class="tb-side-label">Glossary</span></a></li>
+    <li><a href="/lab/" class="tb-side-link"><span class="tb-side-label">Labs: neural networks, hardware</span></a></li>
+  </ol>
+</nav>

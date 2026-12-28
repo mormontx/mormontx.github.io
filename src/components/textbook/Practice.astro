@@ -1,0 +1,30 @@
+---
+import { inline } from '../../lib/inline';
+import { TOPICS, topicHref } from '../../data/textbook';
+interface Props {
+  items: { code: string; marks: number; q: string; a: string[] }[];
+}
+const { items } = Astro.props;
+---
+
+<section id="practice" class="tb-card bk-practice">
+  <span class="tb-pill">Practice</span>
+  <h2 class="tb-h2">Check your understanding</h2>
+  <p class="bk-practice-lead">Written for this book in the style of exam questions. Answer on paper first, then open the points a good answer makes.</p>
+  <ol>
+    {
+      items.map((it) => (
+        <li class:list={[{ 'is-hl': TOPICS.get(it.code)?.hl }]}>
+          <p class="bk-q">
+            <span set:html={inline(it.q)} /> <span class="bk-marks">[{it.marks}]</span>
+            <a href={topicHref(it.code)} class="bk-ref">{it.code}</a>
+          </p>
+          <details>
+            <summary>Show the answer</summary>
+            <ul>{it.a.map((x) => <li set:html={inline(x)} />)}</ul>
+          </details>
+        </li>
+      ))
+    }
+  </ol>
+</section>

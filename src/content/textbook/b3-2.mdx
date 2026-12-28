@@ -1,0 +1,504 @@
+---
+section: B3.2
+intro: "Real programs have many classes. This section covers the ways they can be related: one kind of another, part of another, used by another. It ends with some arrangements that work so well that they have names."
+terms:
+  - ["Inheritance", "A class taking on the attributes and methods of another."]
+  - ["Superclass (parent)", "The class that is inherited from."]
+  - ["Subclass (child)", "The class that inherits."]
+  - ["Polymorphism", "One interface, many forms: the same call behaves differently for different objects."]
+  - ["Method overriding", "A subclass giving its own version of an inherited method."]
+  - ["Method overloading", "Several methods with the same name but different parameters."]
+  - ["Abstract class", "A class that cannot be instantiated and may leave methods for its subclasses to write."]
+  - ["Composition", "An object built from parts that cannot exist without it."]
+  - ["Aggregation", "An object that groups others which can exist on their own."]
+  - ["Design pattern", "A named, reusable solution to a common design problem."]
+  - ["Singleton", "A pattern that allows only one object of a class."]
+  - ["Factory", "A pattern in which a method decides which class of object to create."]
+  - ["Observer", "A pattern in which objects are told automatically when another changes."]
+think:
+  B3.2.1: "Is a square a kind of rectangle? What happens if you set its width?"
+  B3.2.2: "You press Play on a song, a film and a game. How is that polymorphism?"
+  B3.2.3: "Can you draw a shape, without deciding which shape?"
+  B3.2.4: "If a team is dissolved, what happens to the players? And if a house is demolished, to its rooms?"
+  B3.2.5: "Why would a programmer rather hear “it's an observer” than a five-minute explanation?"
+practice:
+  - { code: "B3.2.1", marks: 4, q: "Explain how inheritance reduces duplicated code, using the classes `Car`, `Bus` and `Vehicle`.", a: ["Attributes and methods that both share, such as speed and `accelerate()`, are written once in `Vehicle`.", "`Car` and `Bus` inherit them.", "Each subclass adds only what is different, such as a bus's number of seats.", "A correction in `Vehicle` reaches both."] }
+  - { code: "B3.2.2", marks: 4, q: "Distinguish between method overriding and method overloading.", a: ["Overriding: a subclass replaces an inherited method, with the same name and parameters.", "Overloading: methods in a class share a name but have different parameters.", "Overriding is chosen while running, by the object's class (dynamic).", "Overloading is chosen when compiling, by the arguments (static)."] }
+  - { code: "B3.2.4", marks: 4, q: "A `Library` has `Books`, and a `Book` has `Pages`. Identify the type of each relationship and justify your answers.", a: ["Library and Book: aggregation.", "If the library closes, the books still exist and could go to another library.", "Book and Page: composition.", "The pages are created with the book and mean nothing without it."] }
+  - { code: "B3.2.5", marks: 4, q: "A weather app must update a map, a chart and an alert whenever a new reading arrives. Suggest a suitable design pattern and explain how it works.", a: ["The observer pattern.", "The weather station object keeps a list of observers.", "The map, chart and alert each register with it.", "When a reading arrives, it notifies them all, without needing to know what each one does."] }
+---
+
+<Topic code="B3.2.1">
+
+**Inheritance** expresses "is a kind of". A **subclass** (child) starts with everything its **superclass** (parent) has, then adds or changes what is different.
+
+<Diagram title="A FAMILY OF CLASSES" alt="Student and Teacher both inherit from Person; Prefect inherits from Student" w={600} h={290}
+  boxes={[['p',200,10,200,70,'Person\nname\nintroduce()','night'],['s',60,124,190,62,'Student\nyearGroup, study()'],['t',350,124,190,62,'Teacher\nsubject, teach()'],['pr',60,226,190,54,'Prefect\nduties','green']]}
+  edges={[['s','p'],['t','p'],['pr','s']]} />
+
+In UML the arrow points from child to parent.
+
+<Code>
+
+```python
+class Person:
+    def __init__(self, name):
+        self._name = name               # one underscore: for this class and its children
+
+    def introduce(self):
+        return "I am " + self._name
+
+class Student(Person):                  # Student is a kind of Person
+    def __init__(self, name, year):
+        super().__init__(name)          # let the parent set up its part
+        self._year = year
+
+    def study(self):
+        return self._name + " is studying"
+
+s = Student("Ana", 12)
+print(s.introduce())                    # inherited
+print(s.study())                        # added
+```
+
+```java
+public class Main {
+    static class Person {
+        protected String name;          // for this class and its children
+
+        Person(String name) {
+            this.name = name;
+        }
+
+        String introduce() {
+            return "I am " + name;
+        }
+    }
+
+    static class Student extends Person {   // Student is a kind of Person
+        private int year;
+
+        Student(String name, int year) {
+            super(name);                    // let the parent set up its part
+            this.year = year;
+        }
+
+        String study() {
+            return name + " is studying";
+        }
+    }
+
+    public static void main(String[] args) {
+        Student s = new Student("Ana", 12);
+        System.out.println(s.introduce());  // inherited
+        System.out.println(s.study());      // added
+    }
+}
+```
+
+</Code>
+
+```text
+I am Ana
+Ana is studying
+```
+
+### What can a child reach?
+
+| Modifier in the parent | Same class | Child class | Same package | Anywhere |
+|---|---|---|---|---|
+| `private` | Yes | No | No | No |
+| default (no keyword, Java) | Yes | Only if in the same package | Yes | No |
+| `protected` | Yes | Yes | Yes | No |
+| `public` | Yes | Yes | Yes | Yes |
+
+A private attribute is still *there* in the child object. The child simply has to use the parent's public or protected methods to reach it.
+
+Use inheritance only when "is a kind of" is really true. A car is not a kind of engine: it *has* one (see B3.2.4).
+
+</Topic>
+
+<Topic code="B3.2.2">
+
+**Polymorphism** means "many forms". The same call does the right thing for each object, and the caller does not have to know which kind it has.
+
+**Dynamic polymorphism** uses **overriding**. A subclass replaces an inherited method, and the version that runs is decided *while the program is running*, by the actual class of the object.
+
+<Code>
+
+```python
+class Shape:
+    def area(self):
+        return 0
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+    def area(self):                     # overrides Shape.area
+        return self.side ** 2
+
+class Circle(Shape):
+    def __init__(self, radius):
+        self.radius = radius
+    def area(self):                     # overrides Shape.area
+        return 3.14 * self.radius ** 2
+
+shapes = [Square(3), Circle(1), Square(2)]
+total = 0
+for s in shapes:
+    total += s.area()                   # the right area() runs each time
+print(round(total, 2))
+```
+
+```java
+public class Main {
+    static class Shape {
+        double area() { return 0; }
+    }
+
+    static class Square extends Shape {
+        private double side;
+        Square(double side) { this.side = side; }
+        @Override
+        double area() { return side * side; }               // overrides Shape.area
+    }
+
+    static class Circle extends Shape {
+        private double radius;
+        Circle(double radius) { this.radius = radius; }
+        @Override
+        double area() { return 3.14 * radius * radius; }    // overrides Shape.area
+    }
+
+    public static void main(String[] args) {
+        Shape[] shapes = {new Square(3), new Circle(1), new Square(2)};
+        double total = 0;
+        for (Shape s : shapes) {
+            total += s.area();          // the right area() runs each time
+        }
+        System.out.println(Math.round(total * 100) / 100.0);
+    }
+}
+```
+
+</Code>
+
+```text
+16.14
+```
+
+Add a `Triangle` next year and the loop does not change at all. That is the **flexibility** and **reusability** polymorphism gives.
+
+**Static polymorphism** uses **overloading**: several methods share a name but differ in their parameters. The compiler picks one from the arguments, so nothing has to be decided while the program runs. Java supports this directly. Python does not: a second definition replaces the first, so default values are used instead.
+
+<Code>
+
+```python
+def area(width, height=None):
+    if height is None:          # one argument: a square
+        return width * width
+    return width * height       # two arguments: a rectangle
+
+print(area(3), area(3, 5))
+```
+
+```java
+public class Main {
+    static int area(int side) {                 // one argument: a square
+        return side * side;
+    }
+
+    static int area(int width, int height) {    // two arguments: a rectangle
+        return width * height;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(area(3) + " " + area(3, 5));
+    }
+}
+```
+
+</Code>
+
+```text
+9 15
+```
+
+</Topic>
+
+<Topic code="B3.2.3">
+
+**Abstraction** in OOP means describing *what* something does and leaving out *how*. It lets people build modules separately: as long as each keeps to the agreed interface, they will fit together.
+
+An **abstract class** puts this into code. It cannot be instantiated, because it is not finished. It can hold ordinary methods that all its children share, and **abstract methods**, which have a name but no body. Every child must supply them.
+
+<Code>
+
+```python
+from abc import ABC, abstractmethod
+
+class Notifier(ABC):
+    @abstractmethod
+    def send(self, text):               # every child must write this
+        pass
+
+    def send_all(self, texts):          # shared by every child
+        for t in texts:
+            self.send(t)
+
+class EmailNotifier(Notifier):
+    def send(self, text):
+        print("Email:", text)
+
+class SmsNotifier(Notifier):
+    def send(self, text):
+        print("SMS:", text)
+
+for n in [EmailNotifier(), SmsNotifier()]:
+    n.send_all(["Exam at 9", "Room 4"])
+```
+
+```java
+public class Main {
+    static abstract class Notifier {
+        abstract void send(String text);        // every child must write this
+
+        void sendAll(String[] texts) {          // shared by every child
+            for (String t : texts) send(t);
+        }
+    }
+
+    static class EmailNotifier extends Notifier {
+        void send(String text) { System.out.println("Email: " + text); }
+    }
+
+    static class SmsNotifier extends Notifier {
+        void send(String text) { System.out.println("SMS: " + text); }
+    }
+
+    public static void main(String[] args) {
+        for (Notifier n : new Notifier[] {new EmailNotifier(), new SmsNotifier()}) {
+            n.sendAll(new String[] {"Exam at 9", "Room 4"});
+        }
+    }
+}
+```
+
+</Code>
+
+```text
+Email: Exam at 9
+Email: Room 4
+SMS: Exam at 9
+SMS: Room 4
+```
+
+`sendAll` is written once and works for kinds of notifier that do not exist yet. Trying to create a plain `Notifier`, or a child that forgets `send`, is an error, so the mistake is caught early.
+
+</Topic>
+
+<Topic code="B3.2.4">
+
+Not every relationship is "is a". Often one object **has** others. Two kinds are worth telling apart.
+
+| | Aggregation | Composition |
+|---|---|---|
+| Meaning | "Has", loosely | "Is made of" |
+| Can the parts exist alone? | Yes | No |
+| Who creates the parts? | Usually something else, which passes them in | The whole creates its own parts |
+| When the whole is destroyed | The parts live on | The parts go too |
+| UML symbol | Hollow diamond at the whole | Filled diamond at the whole |
+| Example | A team and its players | A house and its rooms |
+
+<Code>
+
+```python
+class Player:
+    def __init__(self, name):
+        self.name = name
+
+class Team:                             # aggregation: players come from outside
+    def __init__(self, players):
+        self.players = players
+
+class Room:
+    def __init__(self, label):
+        self.label = label
+
+class House:                            # composition: the house makes its rooms
+    def __init__(self):
+        self.rooms = [Room("kitchen"), Room("bedroom")]
+
+ana = Player("Ana")
+team = Team([ana])
+team = None                             # the team is gone
+print(ana.name, "is still here")
+print(len(House().rooms), "rooms, made with the house")
+```
+
+```java
+import java.util.List;
+
+public class Main {
+    static class Player {
+        String name;
+        Player(String name) { this.name = name; }
+    }
+
+    static class Team {                 // aggregation: players come from outside
+        List<Player> players;
+        Team(List<Player> players) { this.players = players; }
+    }
+
+    static class Room {
+        String label;
+        Room(String label) { this.label = label; }
+    }
+
+    static class House {                // composition: the house makes its rooms
+        private List<Room> rooms = List.of(new Room("kitchen"), new Room("bedroom"));
+        int size() { return rooms.size(); }
+    }
+
+    public static void main(String[] args) {
+        Player ana = new Player("Ana");
+        Team team = new Team(List.of(ana));
+        team = null;                    // the team is gone
+        System.out.println(ana.name + " is still here");
+        System.out.println(new House().size() + " rooms, made with the house");
+    }
+}
+```
+
+</Code>
+
+```text
+Ana is still here
+2 rooms, made with the house
+```
+
+Building large objects from small ones keeps each class simple, and parts can be replaced. Many designers prefer it to deep inheritance, because "has a" is easier to change later than "is a".
+
+</Topic>
+
+<Topic code="B3.2.5">
+
+A **design pattern** is a tested solution to a problem that keeps coming up. It is not finished code to copy, but an arrangement of classes to adapt.
+
+| Pattern | Problem | Solution |
+|---|---|---|
+| **Singleton** | There must be exactly one: one settings object, one connection to the printer | The class creates its single object and always hands back the same one |
+| **Factory** | The code should not depend on which exact class it creates | A method takes a description and returns a suitable object |
+| **Observer** | Several objects must react when one changes | The one keeps a list of the others and notifies them |
+
+<Code>
+
+```python
+# Singleton
+class Settings:
+    _instance = None
+
+    @classmethod
+    def get(cls):
+        if cls._instance is None:
+            cls._instance = cls()
+            cls._instance.language = "en"
+        return cls._instance
+
+# Factory
+class Circle:
+    name = "circle"
+
+class Square:
+    name = "square"
+
+def make_shape(kind):
+    if kind == "round":
+        return Circle()
+    return Square()
+
+# Observer
+class Station:
+    def __init__(self):
+        self.observers = []
+
+    def register(self, action):
+        self.observers.append(action)
+
+    def new_reading(self, temperature):
+        for action in self.observers:
+            action(temperature)
+
+print(Settings.get() is Settings.get())
+print(make_shape("round").name)
+
+station = Station()
+station.register(lambda t: print("Map shows", t))
+station.register(lambda t: print("Alert!" if t > 35 else "No alert"))
+station.new_reading(38)
+```
+
+```java
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.IntConsumer;
+
+public class Main {
+    // Singleton
+    static class Settings {
+        private static Settings instance = null;
+        String language = "en";
+
+        private Settings() { }              // nobody else can call this
+
+        static Settings get() {
+            if (instance == null) instance = new Settings();
+            return instance;
+        }
+    }
+
+    // Factory
+    interface Shape { String name(); }
+    static class Circle implements Shape { public String name() { return "circle"; } }
+    static class Square implements Shape { public String name() { return "square"; } }
+
+    static Shape makeShape(String kind) {
+        if (kind.equals("round")) return new Circle();
+        return new Square();
+    }
+
+    // Observer
+    static class Station {
+        private List<IntConsumer> observers = new ArrayList<>();
+
+        void register(IntConsumer action) { observers.add(action); }
+
+        void newReading(int temperature) {
+            for (IntConsumer action : observers) action.accept(temperature);
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(Settings.get() == Settings.get() ? "True" : "False");
+        System.out.println(makeShape("round").name());
+
+        Station station = new Station();
+        station.register(t -> System.out.println("Map shows " + t));
+        station.register(t -> System.out.println(t > 35 ? "Alert!" : "No alert"));
+        station.newReading(38);
+    }
+}
+```
+
+</Code>
+
+```text
+True
+circle
+Map shows 38
+Alert!
+```
+
+**Why they are worth knowing.** They save you from solving the same problem again, they make designs easier to extend (a new observer needs no change to `Station`), and they give programmers a shared vocabulary. Used where there is no problem to solve, they only make simple code complicated. A singleton in particular is a global variable in disguise, so use it with care.
+
+</Topic>

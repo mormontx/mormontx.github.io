@@ -1,0 +1,256 @@
+---
+section: A3.3
+intro: "SQL is the language of relational databases. You describe the result you want, and the database works out how to get it. Every query on this page can be run on the page."
+terms:
+  - ["SQL", "Structured query language, used to define, query and change relational databases."]
+  - ["DDL", "Data definition language: SQL that creates or changes the structure, such as CREATE TABLE."]
+  - ["DML", "Data manipulation language: SQL that works with the data, such as SELECT and INSERT."]
+  - ["Query", "A request for data from a database."]
+  - ["Join", "Combining rows from two tables where their keys match."]
+  - ["Wildcard", "A symbol standing for any characters, such as % with LIKE."]
+  - ["Index", "An extra structure that lets a database find rows without reading the whole table."]
+  - ["Aggregate function", "A function that turns many rows into one value, such as COUNT or SUM."]
+  - ["View", "A saved query that can be used as if it were a table."]
+  - ["Materialized view", "A view whose results are stored, like a snapshot."]
+  - ["Transaction", "A group of operations that must all succeed or all be undone."]
+  - ["ACID", "Atomicity, consistency, isolation and durability: the guarantees of a reliable transaction."]
+  - ["Commit", "Make the changes of a transaction permanent."]
+  - ["Rollback", "Undo all the changes of a transaction."]
+think:
+  A3.3.1: "Which is more dangerous to type by accident: a wrong DDL statement or a wrong DML statement?"
+  A3.3.2: "How would you find out which students take no courses at all?"
+  A3.3.3: "What does UPDATE do if you forget the WHERE?"
+  A3.3.4: "When does an average hide more than it shows?"
+  A3.3.5: "Who should be able to see student names, and who needs only the totals?"
+  A3.3.6: "Your bank transfer stops halfway. Which half would you rather had happened?"
+practice:
+  - { code: "A3.3.1", marks: 2, q: "State whether each statement is DDL or DML: `ALTER TABLE`, `DELETE`.", a: ["`ALTER TABLE` is DDL: it changes the structure.", "`DELETE` is DML: it changes the data."] }
+  - { code: "A3.3.2", marks: 4, q: "Using the school database, construct a query to list the title of every course and the name of its teacher, in alphabetical order of title.", a: ["`SELECT Course.title, Teacher.name`", "`FROM Course`", "`JOIN Teacher ON Course.teacher_id = Teacher.teacher_id`", "`ORDER BY Course.title ASC;`"] }
+  - { code: "A3.3.4", marks: 4, q: "Construct a query to show the number of students in each year group, but only for year groups with more than three students.", a: ["`SELECT year_group, COUNT(*) AS students`", "`FROM Student`", "`GROUP BY year_group`", "`HAVING COUNT(*) > 3;`"] }
+  - { code: "A3.3.6", marks: 4, q: "Explain how atomicity and isolation protect a transfer of money between two accounts.", a: ["The transfer is two updates: take from one account, add to the other.", "Atomicity: both happen or neither does, so money cannot vanish if the system fails halfway.", "Isolation: other transactions cannot see or use the half-finished state,", "so two transfers at the same moment cannot spend the same money."] }
+  - { code: "A3.3.5", marks: 3, q: "Explain one difference between a virtual view and a materialized view, and one consequence of it.", a: ["A virtual view stores only the query and runs it each time; a materialized view stores the results.", "So a materialized view is faster to read,", "but may be out of date until it is refreshed."] }
+---
+
+<Topic code="A3.3.1">
+
+SQL statements fall into groups by what they work on.
+
+| Language | Works on | Statements |
+|---|---|---|
+| Data definition language (DDL) | The **structure**: tables, fields, keys | `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE` |
+| Data manipulation language (DML) | The **data** inside the tables | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
+
+```sql
+-- DDL: define a structure
+CREATE TABLE Club (
+  club_id INTEGER PRIMARY KEY,
+  name    VARCHAR(40) NOT NULL
+);
+ALTER TABLE Club ADD COLUMN room VARCHAR(10);
+
+-- DML: work with the data
+INSERT INTO Club (club_id, name, room) VALUES (1, 'Chess', 'B12');
+SELECT name FROM Club WHERE room = 'B12';
+
+-- DDL again: remove the whole table
+DROP TABLE Club;
+```
+
+`DELETE FROM Club;` removes every row and leaves an empty table. `DROP TABLE Club;` removes the table itself.
+
+</Topic>
+
+<Topic code="A3.3.2">
+
+A query is built from clauses, always written in this order:
+
+| Clause | Purpose |
+|---|---|
+| `SELECT` | Which columns to show. `DISTINCT` removes repeated rows |
+| `FROM` | Which table to start from |
+| `JOIN … ON` | Which second table to add, and which columns must match |
+| `WHERE` | Which rows to keep |
+| `GROUP BY` | Which rows to combine into groups |
+| `HAVING` | Which groups to keep |
+| `ORDER BY` | The order: `ASC` (the default) or `DESC` |
+
+**One table, filtered and ordered:**
+
+```sql
+SELECT name, year_group
+FROM Student
+WHERE year_group = 13
+ORDER BY name ASC;
+```
+
+**Two tables, joined.** The names are in Student and the grades in Enrolment. The join matches each enrolment with its student.
+
+```sql
+SELECT Student.name, Enrolment.grade
+FROM Student
+JOIN Enrolment ON Student.student_id = Enrolment.student_id
+WHERE Enrolment.course_id = 'CS'
+ORDER BY Enrolment.grade DESC, Student.name ASC;
+```
+
+```text
+name    grade
+Ben     7
+Farida  7
+Ana     6
+Dalia   5
+```
+
+**Conditions** use the relational operators `=`, `<>`, `<`, `>`, `<=` and `>=`, combined with `AND`, `OR` and `NOT`.
+
+| Condition | Keeps |
+|---|---|
+| `grade BETWEEN 5 AND 7` | 5, 6 and 7: both ends are included |
+| `name LIKE 'A%'` | Names starting with A. `%` stands for any characters, or none |
+| `name LIKE '%m%'` | Names with an m anywhere |
+| `NOT (year_group = 13)` | Everyone else |
+
+`WHERE` chooses rows before grouping, and `HAVING` chooses groups afterwards. This finds courses with at least three students:
+
+```sql
+SELECT Course.title, COUNT(*) AS students
+FROM Course
+JOIN Enrolment ON Course.course_id = Enrolment.course_id
+GROUP BY Course.title
+HAVING COUNT(*) >= 3
+ORDER BY students DESC;
+```
+
+The database below is real. Start with an example, change it, and run it again. You cannot break anything: Reset puts it back.
+
+<Widget name="sql" title="ASK THE SCHOOL DATABASE" />
+
+SQL varies a little between systems. The figure runs SQLite.
+
+</Topic>
+
+<Topic code="A3.3.3">
+
+```sql
+-- Add a new record
+INSERT INTO Student (student_id, name, year_group, joined)
+VALUES (8, 'Hana', 12, '2026-01-12');
+
+-- Change records that already exist
+UPDATE Student
+SET year_group = 13
+WHERE student_id = 8;
+
+-- Remove records
+DELETE FROM Student
+WHERE student_id = 8;
+```
+
+The `WHERE` matters. Without it, `UPDATE` changes **every** row and `DELETE` removes them all. A careful habit is to run a `SELECT` with the same `WHERE` first, to see which rows it matches.
+
+### What changes cost
+
+An **index** works like the index of a book: a sorted list of values with a pointer to each row. Without one, finding a name means reading the whole table. With one, it takes a few steps.
+
+But each index must be kept in step with the data. When an indexed column changes, the database updates the table *and* every index on that column. So indexes make reading faster and writing slower.
+
+- Index columns that are often searched or joined, such as foreign keys.
+- Do not index columns that change constantly and are seldom searched.
+- After large changes, an index can become fragmented, with entries scattered and gaps left behind. **Rebuilding** or **reorganizing** it restores its speed.
+- When loading millions of rows, it is often faster to drop the indexes, load the data, and build them again once.
+
+</Topic>
+
+<Topic code="A3.3.4">
+
+An **aggregate function** reduces many rows to one value. With `GROUP BY` you get one value for each group.
+
+| Function | Gives |
+|---|---|
+| `COUNT(*)` | How many rows |
+| `SUM(grade)` | The total |
+| `AVG(grade)` | The mean. The syllabus calls this AVERAGE; most database systems spell it `AVG` |
+| `MAX(grade)`, `MIN(grade)` | The largest and smallest |
+
+```sql
+SELECT course_id, COUNT(*) AS students, AVG(grade) AS average,
+       MIN(grade) AS lowest, MAX(grade) AS highest
+FROM Enrolment
+GROUP BY course_id
+ORDER BY average DESC;
+```
+
+```text
+course_id  students  average  lowest  highest
+CS         4         6.25     5       7
+PH         3         5.67     4       7
+EC         3         5.33     5       6
+MA         4         5.25     3       7
+HI         2         5.00     4       6
+```
+
+This is the raw material of reports and decisions. The head of department sees at once that Mathematics has the widest spread, from 3 to 7, which the average alone would hide.
+
+Every column in the `SELECT` must either be inside an aggregate or appear in the `GROUP BY`. To filter by an aggregate, use `HAVING`, not `WHERE`.
+
+</Topic>
+
+<Topic code="A3.3.5">
+
+A **view** is a query saved under a name. You can select from it as though it were a table.
+
+```sql
+CREATE VIEW CourseSummary AS
+SELECT Course.title, COUNT(*) AS students, AVG(Enrolment.grade) AS average
+FROM Course
+JOIN Enrolment ON Course.course_id = Enrolment.course_id
+GROUP BY Course.title;
+
+SELECT * FROM CourseSummary WHERE average > 5.5;
+```
+
+| | Virtual view | Materialized (snapshot) view |
+|---|---|---|
+| Stores | Only the query | The results |
+| Speed | The query runs each time | Fast: already worked out |
+| Up to date? | Always | Only as of the last refresh |
+| Space | None | As much as the results need |
+| Suits | Everyday use | Slow reports read by many people |
+
+Views are used to:
+
+- **hide complexity** and **simplify queries**: users see one tidy table, not three joined ones;
+- improve **security**: give someone the view with averages, not the table with names;
+- give **independence**: the tables can be reorganized, and programs that use the view keep working;
+- keep **consistency**: everybody uses the same definition of "average";
+- improve **performance**, when materialized.
+
+Some views can be **updated**, usually simple ones on a single table. A view that groups or joins is normally **read-only**, because the database cannot tell which original row should change.
+
+</Topic>
+
+<Topic code="A3.3.6">
+
+A **transaction** is a set of operations that belong together. Moving a student from History to Physics takes two steps. If only the first one happens, the student has lost a course.
+
+```sql
+BEGIN TRANSACTION;
+DELETE FROM Enrolment WHERE student_id = 3 AND course_id = 'HI';
+INSERT INTO Enrolment (student_id, course_id, grade) VALUES (3, 'PH', 4);
+COMMIT;
+```
+
+These are **transaction control language** (TCL) commands. `BEGIN TRANSACTION` starts, `COMMIT` makes everything permanent, and `ROLLBACK` undoes everything since the start.
+
+Reliable transactions have four properties, known as **ACID**:
+
+| Property | Promise | In the example |
+|---|---|---|
+| **A**tomicity | All or nothing | Never a deletion without the insertion |
+| **C**onsistency | The rules of the database hold before and after | The new course must exist, and the grade must be 1 to 7 |
+| **I**solation | Transactions running together do not disturb each other | Nobody sees the student with a course missing |
+| **D**urability | Once committed, it survives a crash | A power cut a second later changes nothing |
+
+Try **Undo with ROLLBACK** in the figure in A3.3.2: every enrolment is deleted, and then they all come back.
+
+</Topic>

@@ -1,0 +1,326 @@
+---
+section: B3.1
+intro: "In object-oriented programming, a program is a set of objects, each looking after its own data and offering a few things it can do. Start with one class, and design it well."
+terms:
+  - ["Class", "A blueprint that describes what its objects know and can do."]
+  - ["Object (instance)", "One particular thing made from a class."]
+  - ["Attribute", "A variable that belongs to an object."]
+  - ["Method", "A function that belongs to a class."]
+  - ["Constructor", "The method that sets up a new object."]
+  - ["Instantiate", "To create an object from a class."]
+  - ["UML class diagram", "A standard drawing of a class, its attributes, its methods and its relationships."]
+  - ["Instance variable", "A variable of which every object has its own copy."]
+  - ["Static (class) variable", "One variable shared by all the objects of a class."]
+  - ["Encapsulation", "Keeping data and the methods that use it together in one class."]
+  - ["Information hiding", "Preventing code outside a class from reaching its internal data directly."]
+  - ["Access modifier", "A keyword such as `private` or `public` that says who may use a member."]
+  - ["Accessor and mutator", "Methods that read (get) and change (set) a private attribute."]
+think:
+  B3.1.1: "Is a recipe a class or an object? What about the cake?"
+  B3.1.2: "What does a library book *know*, and what can it *do*?"
+  B3.1.3: "Where would you store the number of accounts a bank has opened?"
+  B3.1.4: "Should it be possible to create a student who has no name?"
+  B3.1.5: "You can drive a car without seeing the engine. What would go wrong if you could reach into it while driving?"
+practice:
+  - { code: "B3.1.2", marks: 4, q: "Construct a UML class diagram for a `Ticket` with a price and a seat, which can be marked as used and can report whether it has been used.", a: ["Class name `Ticket` in the top compartment.", "Attributes: `- price: decimal`, `- seat: String`, `- used: Boolean`, all private.", "Methods: `+ Ticket(price, seat)`, `+ markUsed()`", "and `+ isUsed(): Boolean`, all public."] }
+  - { code: "B3.1.3", marks: 4, q: "Distinguish between a static variable and an instance variable, using a class `Player` as an example.", a: ["An instance variable belongs to each object: every player has their own `score`.", "A static variable belongs to the class and is shared by all: `playerCount`.", "Changing one player's `score` does not affect the others.", "Changing `playerCount` is seen by every player, and it can be used without any object."] }
+  - { code: "B3.1.5", marks: 4, q: "Explain why the `balance` of a bank account should be private.", a: ["Code outside the class cannot change it directly.", "It can be changed only through methods such as `deposit` and `withdraw`,", "which can check that the amount is positive and the funds are there.", "So the balance is always valid, and the way it is stored can change without breaking other code."] }
+  - { code: "B3.1.1", marks: 4, q: "Evaluate the use of OOP for a short program that converts temperatures.", a: ["OOP organizes large programs with many kinds of thing that have data and behaviour.", "It makes code easier to reuse and maintain as it grows.", "This program has one calculation and no lasting data,", "so classes would add extra code with no benefit. A single function is better."] }
+---
+
+<Topic code="B3.1.1">
+
+**Object-oriented programming** (OOP) models a problem as a set of **objects**, usually matching things in the real world. Five ideas hold it together.
+
+| Idea | Meaning | In a school system |
+|---|---|---|
+| **Class** | The blueprint | `Student` |
+| **Object** | One thing made from it | Ana, Ben |
+| **Encapsulation** | Data and the methods that use it live together, and the data is protected | A student's marks change only through `addMark` |
+| **Inheritance** | A class can build on another | `Prefect` is a `Student` with extra duties |
+| **Polymorphism** | The same request can be answered in different ways | `describe()` works on any person and gives a suitable answer |
+
+Inheritance and polymorphism are studied in depth at HL, in [B3.2](/textbook/b3/b3-2/). At SL, know what they mean.
+
+| Advantages | Disadvantages |
+|---|---|
+| Models real things in a natural way | More planning and more code for small tasks |
+| Reuse: one class, many objects and many programs | Takes time to learn |
+| Easier to maintain: a change stays inside its class | Poor designs become tangled and are hard to undo |
+| Several people can work on separate classes | Objects can use more memory and run a little slower |
+
+**When does it fit?** A game with players, enemies and items, a booking system, or an app with windows and buttons: many kinds of thing, each with its own data and behaviour. A short script, or a calculation that turns one list into another, is usually clearer as a few functions.
+
+</Topic>
+
+<Topic code="B3.1.2">
+
+Design before code. For each class ask: what must it **know** (attributes), and what must it **do** (methods)? Leave out anything the program does not need. That is abstraction.
+
+A **UML class diagram** records the answer in a box with three parts.
+
+<Diagram title="UML: A STUDENT AND THEIR COURSE" alt="Class Student with private attributes name and marks and public methods; linked to class Course" w={700} h={210}
+  boxes={[['s1',20,10,270,40,'Student','night'],['s2',20,50,270,58,'- name: String\n- marks: List of integers'],['s3',20,108,270,90,'+ Student(name)\n+ addMark(mark)\n+ average(): decimal\n+ getName(): String'],['c1',470,30,210,40,'Course','night'],['c2',470,70,210,58,'- title: String\n- students: List of Student'],['c3',470,128,210,54,'+ enrol(student)\n+ size(): integer']]}
+  edges={[['c2','s2','has many','line']]} />
+
+| Notation | Means |
+|---|---|
+| Top part | The name of the class |
+| Middle part | Attributes, written `name: type` |
+| Bottom part | Methods, with parameters and return type |
+| `-` | Private |
+| `+` | Public |
+| `#` | Protected |
+| Underlined | Static |
+| Line between boxes | The classes are related; numbers or words at its ends say how |
+
+A quick way to begin is to underline the **nouns** in a description, which suggest classes and attributes, and the **verbs**, which suggest methods. *"A **student** has a **name** and receives **marks**. The program can **add** a mark and **work out** the average."*
+
+</Topic>
+
+<Topic code="B3.1.3">
+
+An **instance** variable belongs to one object. A **static** (or class) variable belongs to the class and is shared by them all.
+
+<Code>
+
+```python
+class Student:
+    school_year = 2027          # static: one value for the class
+    count = 0                   # static: how many have been made
+
+    def __init__(self, name):
+        self.name = name        # instance: each object has its own
+        Student.count += 1
+
+    def greet(self):            # instance method: needs an object
+        return "Hello, " + self.name
+
+    @staticmethod
+    def pass_mark():            # static method: needs no object
+        return 4
+
+ana = Student("Ana")
+ben = Student("Ben")
+print(ana.greet(), ben.greet())
+print(Student.count, Student.pass_mark())
+```
+
+```java
+public class Main {
+    static class Student {
+        static int schoolYear = 2027;       // static: one value for the class
+        static int count = 0;               // static: how many have been made
+        private String name;                // instance: each object has its own
+
+        Student(String name) {
+            this.name = name;
+            count++;
+        }
+
+        String greet() {                    // instance method: needs an object
+            return "Hello, " + name;
+        }
+
+        static int passMark() {             // static method: needs no object
+            return 4;
+        }
+    }
+
+    public static void main(String[] args) {
+        Student ana = new Student("Ana");
+        Student ben = new Student("Ben");
+        System.out.println(ana.greet() + " " + ben.greet());
+        System.out.println(Student.count + " " + Student.passMark());
+    }
+}
+```
+
+</Code>
+
+```text
+Hello, Ana Hello, Ben
+2 4
+```
+
+| | Instance | Static |
+|---|---|---|
+| Belongs to | Each object | The class |
+| How many copies | One for each object | One in total |
+| Used through | An object: `ana.name` | The class: `Student.count` |
+| Can use | Instance and static members | Only static members, because there is no `this` or `self` |
+| Use for | Facts that differ between objects | Shared counters, constants, helper calculations |
+
+Ask: "If I change this for Ana, should it change for Ben?" If not, it is an instance variable.
+
+</Topic>
+
+<Topic code="B3.1.4">
+
+Defining a class creates no objects. **Instantiating** it does: `Student("Ana")` in Python, `new Student("Ana")` in Java. The **constructor** then runs and sets the object's starting **state**, so that it is never half finished.
+
+<Code>
+
+```python
+class Student:
+    def __init__(self, name):       # constructor
+        self.name = name
+        self.marks = []             # every student starts with no marks
+
+    def add_mark(self, mark):
+        self.marks.append(mark)
+
+    def average(self):
+        if len(self.marks) == 0:
+            return 0
+        return sum(self.marks) / len(self.marks)
+
+ana = Student("Ana")
+ben = Student("Ben")
+ana.add_mark(6)
+ana.add_mark(7)
+ben.add_mark(5)
+print(ana.name, ana.average())
+print(ben.name, ben.average())
+```
+
+```java
+import java.util.ArrayList;
+
+public class Main {
+    static class Student {
+        String name;
+        ArrayList<Integer> marks;
+
+        Student(String name) {              // constructor
+            this.name = name;
+            this.marks = new ArrayList<>(); // every student starts with no marks
+        }
+
+        void addMark(int mark) {
+            marks.add(mark);
+        }
+
+        double average() {
+            if (marks.isEmpty()) return 0;
+            int sum = 0;
+            for (int m : marks) sum += m;
+            return (double) sum / marks.size();
+        }
+    }
+
+    public static void main(String[] args) {
+        Student ana = new Student("Ana");
+        Student ben = new Student("Ben");
+        ana.addMark(6);
+        ana.addMark(7);
+        ben.addMark(5);
+        System.out.println(ana.name + " " + ana.average());
+        System.out.println(ben.name + " " + ben.average());
+    }
+}
+```
+
+</Code>
+
+```text
+Ana 6.5
+Ben 5.0
+```
+
+`self` in Python and `this` in Java mean "the object this method was called on". In `ana.add_mark(6)`, it is Ana. Each object has its own `marks`, so Ben's average is not affected.
+
+In Java the constructor has the same name as the class and no return type. In Python it is always `__init__`.
+
+</Topic>
+
+<Topic code="B3.1.5">
+
+In the last example, nothing stops a careless line such as `ana.marks.append(-300)`. **Encapsulation** puts data and its methods in one class. **Information hiding** goes further, and closes the door: outside code cannot touch the data and must ask through methods, which can refuse.
+
+<Code>
+
+```python
+class Account:
+    def __init__(self, owner):
+        self.__owner = owner        # two underscores: private
+        self.__balance = 0
+
+    def get_balance(self):          # accessor
+        return self.__balance
+
+    def deposit(self, amount):      # changes the state, with a check
+        if amount <= 0:
+            return False
+        self.__balance += amount
+        return True
+
+    def withdraw(self, amount):
+        if amount <= 0 or amount > self.__balance:
+            return False
+        self.__balance -= amount
+        return True
+
+acc = Account("Ana")
+acc.deposit(50)
+print(acc.withdraw(80), acc.withdraw(20), acc.get_balance())
+```
+
+```java
+public class Main {
+    static class Account {
+        private String owner;
+        private int balance;
+
+        public Account(String owner) {
+            this.owner = owner;
+            this.balance = 0;
+        }
+
+        public int getBalance() {               // accessor
+            return balance;
+        }
+
+        public boolean deposit(int amount) {    // changes the state, with a check
+            if (amount <= 0) return false;
+            balance += amount;
+            return true;
+        }
+
+        public boolean withdraw(int amount) {
+            if (amount <= 0 || amount > balance) return false;
+            balance -= amount;
+            return true;
+        }
+    }
+
+    public static void main(String[] args) {
+        Account acc = new Account("Ana");
+        acc.deposit(50);
+        System.out.println((acc.withdraw(80) ? "True" : "False") + " " + (acc.withdraw(20) ? "True" : "False") + " " + acc.getBalance());
+    }
+}
+```
+
+</Code>
+
+```text
+False True 30
+```
+
+| Modifier | Who can use it |
+|---|---|
+| `private` | Only code inside the class |
+| `public` | Any code |
+
+Java enforces this when it compiles. Python relies more on agreement: a name that starts with two underscores is renamed behind the scenes, so accidental use from outside fails. One underscore is a polite "please do not touch".
+
+**Why limit access?**
+
+- **Integrity.** The balance can never be negative, because every change goes through a check.
+- **Security.** Sensitive data is not exposed by accident.
+- **Freedom to change.** The balance could be stored in cents tomorrow. If the methods stay the same, no other code needs to change.
+
+Make attributes private unless you have a reason not to, and offer only the methods that others need. A class with a `get` and a `set` for everything is hardly hiding anything.
+
+</Topic>

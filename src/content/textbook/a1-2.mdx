@@ -1,0 +1,161 @@
+---
+section: A1.2
+intro: "A chip can tell apart only two states, on and off. This section shows how numbers, words, pictures and sound are all built from that one difference, and how switches wired together can add, compare and decide."
+terms:
+  - ["Bit", "One binary digit: 0 or 1."]
+  - ["Byte", "Eight bits."]
+  - ["Hexadecimal", "Base 16, using the digits 0 to 9 and A to F. One digit stands for four bits."]
+  - ["Unicode", "A standard that gives every character in every writing system a number."]
+  - ["Pixel", "One dot of a digital image, stored as a colour value."]
+  - ["Colour depth", "The number of bits used for each pixel."]
+  - ["Sampling rate", "How many times a second a sound is measured."]
+  - ["Bit depth", "The number of bits used for each sound sample."]
+  - ["Logic gate", "A circuit that turns one or two binary inputs into one binary output by a fixed rule."]
+  - ["Truth table", "A table listing the output of a circuit for every combination of inputs."]
+  - ["Boolean expression", "An expression built from true-or-false variables and operators such as AND, OR and NOT."]
+  - ["Karnaugh map", "A grid that lays out a truth table so that neighbouring 1s can be grouped to simplify an expression."]
+think:
+  A1.2.1: "Computers never see hexadecimal. So who is it for?"
+  A1.2.2: "The byte 01000001 is stored in memory. Is it the number 65, the letter A or a shade of grey?"
+  A1.2.3: "Every gate can be built from NAND alone. Why might a factory like that?"
+  A1.2.4: "Two circuits have the same truth table but different gates. Which would you build?"
+  A1.2.5: "What do you gain by removing one gate from a circuit that will be copied a billion times?"
+practice:
+  - { code: "A1.2.1", marks: 3, q: "Convert the hexadecimal number `B6` to binary and to decimal.", a: ["B is 1011 and 6 is 0110, so the binary is `1011 0110`.", "B is 11 in decimal: 11 × 16 + 6", "= 182"] }
+  - { code: "A1.2.2", marks: 3, q: "An image is 800 pixels wide and 600 pixels high with a colour depth of 24 bits. Calculate its uncompressed size in bytes.", a: ["800 × 600 = 480,000 pixels", "24 bits = 3 bytes for each pixel", "480,000 × 3 = 1,440,000 bytes (about 1.44 MB)"] }
+  - { code: "A1.2.4", marks: 4, q: "An alarm sounds (S) when the system is armed (A) and either the door (D) or the window (W) is open. Construct the truth table for S.", a: ["Three inputs, so eight rows.", "S is 0 in the four rows where A = 0.", "With A = 1: D = 0 and W = 0 gives 0;", "the other three rows, (1,0,1), (1,1,0) and (1,1,1), give 1. As an expression: S = A AND (D OR W)."] }
+  - { code: "A1.2.5", marks: 3, q: "Simplify `(A AND B) OR (A AND NOT B)` using Boolean algebra, naming the laws you use.", a: ["= A AND (B OR NOT B), by the distributive law", "= A AND 1, by the complement law", "= A, by the identity law"] }
+---
+
+<Topic code="A1.2.1">
+
+We count in **decimal**, base 10, where each column is worth ten times the one to its right. **Binary** is base 2: each column is worth twice the one to its right.
+
+| Column value | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| 0100 1101 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 1 |
+
+So `0100 1101` is 64 + 8 + 4 + 1 = 77. **Hexadecimal** is base 16. It needs sixteen digits, so after 9 come A (10), B (11), C (12), D (13), E (14) and F (15).
+
+<Widget name="binary" title="ONE BYTE, FOUR WAYS TO WRITE IT" />
+
+### Converting
+
+- **Binary to decimal:** add up the column values that hold a 1.
+- **Decimal to binary:** take away the largest column value that fits, write a 1, and carry on with what is left. For 77: 77 − 64 = 13, 13 − 8 = 5, 5 − 4 = 1, 1 − 1 = 0.
+- **Binary to hexadecimal:** split into groups of four bits from the right, and write one digit for each group. `1110 0101` is `E5`.
+- **Hexadecimal to binary:** write four bits for each digit.
+- **Hexadecimal to decimal:** `E5` is 14 × 16 + 5 = 229.
+
+Hexadecimal is there for people. `E5` is easier to read, copy and check than `11100101`, which is why it is used for colours, memory addresses and network hardware addresses.
+
+</Topic>
+
+<Topic code="A1.2.2">
+
+A pattern of bits means nothing on its own. Meaning comes from an agreed **encoding**. With *n* bits there are 2ⁿ different patterns, so every extra bit doubles what can be told apart.
+
+| Data | How it becomes binary | What decides its size |
+|---|---|---|
+| Integers | Place value in base 2, in a fixed number of bits | 8 bits give 0 to 255; 32 bits give over 4 billion values |
+| Characters | A code number for each character. ASCII uses 7 bits; Unicode covers every writing system and emoji | UTF-8 uses 1 to 4 bytes for each character |
+| Strings | Character codes one after another, with a length or an end marker | Number of characters |
+| Images | A grid of pixels, each stored as amounts of red, green and blue | Width × height × colour depth |
+| Audio | The height of the sound wave, measured many times a second | Sampling rate × bit depth × channels × seconds |
+| Video | A series of images plus sound | Frames per second × frame size, plus the audio |
+
+A worked example: one minute of CD-quality stereo is 44,100 samples a second × 16 bits × 2 channels × 60 seconds = 84,672,000 bits. Divide by 8 for bytes: about **10.6 MB**.
+
+The encoding affects **storage and retrieval**. More bits for each pixel or sample give better quality, but bigger files that take longer to load and send. That is why images, sound and video are almost always compressed. If a file is read with the wrong encoding, the bits are intact but the text is nonsense.
+
+</Topic>
+
+<Topic code="A1.2.3">
+
+A **logic gate** is a small circuit of transistors that takes one or two binary inputs and gives one binary output. Its rule never changes. Choose a gate and flip its inputs.
+
+<Widget name="gates" title="SEVEN GATES" />
+
+Gates are where **Boolean logic** meets physical hardware: high voltage stands for 1 (true) and low voltage for 0 (false). Wired together they do everything a processor does.
+
+- **Arithmetic.** An XOR gate and an AND gate together add two bits: XOR gives the sum and AND gives the carry. This is called a half adder.
+- **Comparison.** An XNOR gate for each pair of bits tests whether two numbers are equal.
+- **Control.** An AND gate acts as a tap: data passes only while the control input is 1.
+- **Memory.** Two NOR gates that feed each other can remember one bit.
+
+</Topic>
+
+<Topic code="A1.2.4">
+
+A **truth table** lists the output for every combination of inputs. With *n* inputs there are 2ⁿ rows. Count up in binary so that you miss none.
+
+**From a problem to a table.** A greenhouse fan (F) runs when it is hot (H) and dry (D), or whenever the manual switch (M) is on. Add a column for each step:
+
+| H | D | M | H AND D | F = (H AND D) OR M |
+|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 0 | 1 |
+| 0 | 1 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 0 | 1 |
+| 1 | 1 | 0 | 1 | 1 |
+| 1 | 1 | 1 | 1 | 1 |
+
+**From a table to an expression.** Write one AND term for each row whose output is 1, and join them with OR. Here there are five such rows. That is correct but clumsy, and it can be simplified.
+
+### Karnaugh maps
+
+A **Karnaugh map** arranges the same outputs so that neighbouring cells differ in just one input. That is why the columns run 00, 01, **11, 10**.
+
+1. Put a 1 in each cell where the output is 1.
+2. Draw rectangles around the 1s holding 1, 2, 4 or 8 cells. Make them as large as possible. They may overlap, and they may wrap around the edges.
+3. For each rectangle, keep only the inputs that stay the same throughout it.
+4. Join the results with OR.
+
+The map below starts with the greenhouse fan, with A = H, B = D and C = M. Click any cell to change it.
+
+<Widget name="kmap" title="KARNAUGH MAP" />
+
+In the expressions here, letters side by side mean AND, + means OR, and a bar means NOT.
+
+</Topic>
+
+<Topic code="A1.2.5">
+
+A **logic diagram** shows how gates are connected. Inputs come in on the left, and signals flow to the output on the right. Use the standard symbols from A1.2.3.
+
+To draw one from an expression, work from the brackets outwards. For `F = (H AND D) OR M`:
+
+1. `H` and `D` go into an AND gate.
+2. The output of that gate and `M` go into an OR gate.
+3. The output of the OR gate is `F`.
+
+<Diagram title="F = (H AND D) OR M" alt="H and D feed an AND gate; its output and M feed an OR gate, giving F" w={620} h={190}
+  boxes={[['h',10,20,54,36,'H','round'],['d',10,80,54,36,'D','round'],['m',10,140,54,36,'M','round'],['and',190,38,110,60,'AND','night'],['or',390,80,110,60,'OR','night'],['f',560,92,54,36,'F','green']]}
+  edges={[['h','and'],['d','and'],['m','or'],['and','or','H AND D'],['or','f']]} />
+
+### Simplifying with Boolean algebra
+
+Fewer gates mean a circuit that is cheaper, faster and uses less power. These laws let you rewrite an expression without changing its truth table.
+
+| Law | With AND | With OR |
+|---|---|---|
+| Identity | A AND 1 = A | A OR 0 = A |
+| Null | A AND 0 = 0 | A OR 1 = 1 |
+| Idempotent | A AND A = A | A OR A = A |
+| Complement | A AND NOT A = 0 | A OR NOT A = 1 |
+| Absorption | A AND (A OR B) = A | A OR (A AND B) = A |
+| Distributive | A AND (B OR C) = (A AND B) OR (A AND C) | A OR (B AND C) = (A OR B) AND (A OR C) |
+| De Morgan | NOT (A AND B) = NOT A OR NOT B | NOT (A OR B) = NOT A AND NOT B |
+
+An example, one law at a time:
+
+- `NOT (NOT A OR NOT B) OR (A AND NOT B)`
+- `= (A AND B) OR (A AND NOT B)` by De Morgan
+- `= A AND (B OR NOT B)` by the distributive law
+- `= A AND 1 = A` by the complement and identity laws
+
+Six gates have become none. Always check by comparing the truth tables of the first and last lines.
+
+</Topic>

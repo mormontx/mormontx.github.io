@@ -1,0 +1,95 @@
+---
+section: A4.2
+intro: "A model learns whatever is in its data, mistakes included. Most of the time in a real project goes into the work described here, before any learning begins."
+terms:
+  - ["Data cleaning", "Finding and dealing with errors, gaps and duplicates in data."]
+  - ["Outlier", "A value far away from the rest."]
+  - ["Imputation", "Filling in missing values with sensible estimates."]
+  - ["Normalization (of data)", "Rescaling values to a fixed range, usually 0 to 1."]
+  - ["Standardization", "Rescaling values so that the mean is 0 and the standard deviation is 1."]
+  - ["Feature", "One input variable used by a model."]
+  - ["Feature selection", "Choosing the most useful features and dropping the rest."]
+  - ["Dimensionality", "The number of features in a data set."]
+  - ["Curse of dimensionality", "The difficulties that appear as the number of features grows, mainly because data becomes sparse."]
+  - ["Overfitting", "Learning the noise in the training data, so that predictions on new data are poor."]
+think:
+  A4.2.1: "One student's height is recorded as 17 metres. Delete it, correct it or keep it?"
+  A4.2.2: "To predict exam results, would you include a student's postcode? What might go wrong?"
+  A4.2.3: "How can having more information about each person make a model worse?"
+practice:
+  - { code: "A4.2.1", marks: 4, q: "A data set of patients has 5% of its ages missing. Describe two ways to handle this, with one drawback of each.", a: ["Delete the rows with missing ages.", "Drawback: other useful data in those rows is lost, and the sample may become biased.", "Impute: fill in the median age (or predict it from other fields).", "Drawback: the filled values are guesses and reduce the real variation."] }
+  - { code: "A4.2.1", marks: 3, q: "A model uses age (0 to 100) and income (0 to 200,000). Explain why the data should be normalized before using K-nearest neighbours.", a: ["K-NN compares distances between points.", "Differences in income would be thousands of times larger than differences in age,", "so age would hardly count. Normalizing puts both on the same scale."] }
+  - { code: "A4.2.3", marks: 4, q: "Explain two effects of the curse of dimensionality on a machine learning model.", a: ["Data becomes sparse: points are far apart, so there are few similar examples to learn from.", "Overfitting becomes more likely, because some features match the answers by chance.", "Distances between points become alike, so methods based on distance work badly.", "More memory and computation are needed. (Any two, explained.)"] }
+---
+
+<Topic code="A4.2.1">
+
+"Garbage in, garbage out" is the first rule of machine learning. A model trained on wrong, missing or repeated data will make poor predictions with great confidence.
+
+| Problem | What to do |
+|---|---|
+| **Outliers**: a value far from the rest | Check it. Correct it if it is an error, keep it if it is real and matters, or limit its effect |
+| **Duplicates** | Remove them, or combine partial copies into one record |
+| **Incorrect data**: an age of −4 | Correct it from another source, or treat it as missing |
+| **Irrelevant data** | Filter it out |
+| **Improper format**: `12/3/26` and `2026-03-12` | Convert everything to one format, one unit, one spelling |
+| **Missing data** | Choose one of the three ways below |
+
+**Missing values** can be handled by:
+
+- **deletion**: drop the row, if few are missing and they are missing at random;
+- **imputation**: fill in a typical value such as the mean, median or most common category;
+- **predictive modelling**: use the other fields to estimate the missing one.
+
+### Putting features on the same scale
+
+Many algorithms compare or add up features. If one runs from 0 to 1 and another from 0 to 100,000, the second drowns out the first. There are two standard cures. For heights of 150, 160, 170, 180 and 190 cm:
+
+| Height (cm) | 150 | 160 | 170 | 180 | 190 |
+|---|---|---|---|---|---|
+| **Normalized**, 0 to 1 | 0 | 0.25 | 0.5 | 0.75 | 1 |
+| **Standardized**, mean 0, SD 1 | −1.41 | −0.71 | 0 | 0.71 | 1.41 |
+
+<Tex block tex={String.raw`\text{normalized} = \frac{x - \min}{\max - \min} \qquad \text{standardized} = \frac{x - \text{mean}}{\text{standard deviation}}`} />
+
+**Normalization** guarantees a fixed range, but one extreme outlier squashes everything else together. **Standardization** has no fixed range and copes better with outliers.
+
+</Topic>
+
+<Topic code="A4.2.2">
+
+A **feature** is one input to the model. More is not always better. A feature that says nothing about the answer adds noise, slows training and makes the model harder to explain. **Feature selection** keeps the most informative ones.
+
+| Method | How it works | Strength | Weakness |
+|---|---|---|---|
+| **Filter** | Scores each feature with a statistic, such as its correlation with the answer, before training | Very fast | Looks at features one at a time, so it can miss useful pairs |
+| **Wrapper** | Trains the model with different sets of features and keeps the best set | Finds what works for this model | Slow: the model is trained many times |
+| **Embedded** | The algorithm selects while it trains; a decision tree, for example, uses only features that help it split | A good balance | Depends on the algorithm |
+
+To predict whether a student will pass, attendance and homework marks are informative, and shoe size is not. Eye colour and hair colour might both be useless, or worse, might match the answer by chance in a small class.
+
+Selection is also an ethical choice. Dropping a sensitive feature such as ethnicity does not make a model fair if another, such as a postcode, says nearly the same thing.
+
+</Topic>
+
+<Topic code="A4.2.3">
+
+Every feature adds a **dimension**. Scatter 100 points along a line and they are close together. Scatter 100 points through a cube and most of it is empty. With 50 features, almost all of the space is empty, however much data you have. This is the **curse of dimensionality**.
+
+| Effect | Why it happens |
+|---|---|
+| Overfitting | With so many features, some fit the training data by accident |
+| Sparse data | Few examples are near each other, so there is little to learn from locally |
+| Distance loses its meaning | In many dimensions, the nearest and the farthest points are almost equally far away |
+| More samples needed | The amount of data needed grows very quickly with each feature |
+| Computational cost | More to calculate for every example |
+| Memory | More to store |
+| Hard to visualize | People can see two or three dimensions, not fifty |
+
+**Dimensionality reduction** lowers the number of variables while keeping what matters. There are two ways to do it: **select** the best features, as above, or **combine** several into one. Height and weight can become a single body-mass index. Twelve monthly bills can become one yearly average. Five questions that all measure stress can become one score.
+
+The benefits are faster training, less overfitting and pictures that people can read. The cost is that some detail is lost, and a combined feature can be harder to explain.
+
+The statistical methods called PCA and LDA are beyond this course.
+
+</Topic>

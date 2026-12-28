@@ -1,0 +1,14 @@
+---
+/** A live figure. src/textbook/widgets/<name>.ts builds it when it scrolls near. */
+interface Props {
+  name: string;
+  title: string;
+}
+const { name, title } = Astro.props;
+---
+
+<figure class="plate bk-fig" data-widget={name}>
+  <div data-host class="bk-host"><p class="lab-note">Loading the figure…</p></div>
+  <noscript><p class="lab-note">This figure is interactive and needs JavaScript.</p></noscript>
+  <figcaption><span>LIVE — {title}</span></figcaption>
+</figure>

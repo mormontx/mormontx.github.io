@@ -1,0 +1,271 @@
+---
+section: B2.2
+intro: "How you arrange data decides what is easy to do with it. A row of lockers, a pile of plates and a queue at a shop all hold things, and each is good at something different."
+terms:
+  - ["Data structure", "A way of organizing data so that it can be used efficiently."]
+  - ["Static data structure", "One whose size is fixed when it is created."]
+  - ["Dynamic data structure", "One that can grow and shrink while the program runs."]
+  - ["Array", "A fixed-size row of elements of the same type, reached by index."]
+  - ["2D array", "An array of rows, each itself an array, like a grid."]
+  - ["ArrayList", "Java's resizable list."]
+  - ["Traverse", "Visit every element in turn."]
+  - ["Stack", "A last in, first out (LIFO) structure."]
+  - ["Queue", "A first in, first out (FIFO) structure."]
+  - ["Overflow", "Trying to add to a structure that is full."]
+  - ["Underflow", "Trying to remove from a structure that is empty."]
+think:
+  B2.2.1: "You are packing for a trip of unknown length. Do you take a bigger bag now or buy one later?"
+  B2.2.2: "Why does adding to the front of a list take longer than adding to the end?"
+  B2.2.3: "What would your browser's Back button do if it used a queue?"
+  B2.2.4: "Is a hospital emergency room a queue?"
+practice:
+  - { code: "B2.2.1", marks: 4, q: "Compare a static array and a dynamic list for storing the temperatures recorded each hour over exactly one day.", a: ["The number of readings is known: 24.", "A static array reserves exactly that much memory once and wastes none.", "A dynamic list can grow, but that is not needed here and costs extra memory.", "The static array is the better choice."] }
+  - { code: "B2.2.3", marks: 4, q: "Explain how a stack can be used to provide an Undo feature in a drawing program.", a: ["Each action is pushed onto the stack as it is made.", "Undo pops the most recent action and reverses it.", "Because a stack is last in, first out, actions are undone in reverse order.", "`isEmpty` is checked first, so that Undo does nothing when there is nothing left."] }
+  - { code: "B2.2.4", marks: 3, q: "Items A, B, C are added in that order to an empty stack and an empty queue. Two items are then removed from each. State what is left in each and explain why.", a: ["Stack: A is left. The last in, C then B, come out first.", "Queue: C is left. The first in, A then B, come out first.", "A stack is LIFO and a queue is FIFO."] }
+  - { code: "B2.2.2", marks: 4, q: "Construct code that prints the total of each row of a 2D array of integers called `grid`.", a: ["An outer loop over the rows.", "A total set to 0 at the start of *each* row.", "An inner loop that adds each value in the row.", "Print the total after the inner loop ends."] }
+---
+
+<Topic code="B2.2.1">
+
+| | Static | Dynamic |
+|---|---|---|
+| Size | Fixed when created | Changes while the program runs |
+| Memory | Reserved once, in one block | Allocated as needed, and released |
+| Growing | Impossible: make a new, larger one and copy | Automatic |
+| Speed of access | Very fast: position is calculated from the index | Fast for array-based lists; slow for linked ones |
+| Memory use | None wasted if full; wasted if not | Some extra for spare capacity or for links |
+| Example | Java array | Python list, Java `ArrayList`, linked list |
+
+**How does a dynamic list grow?** An `ArrayList` keeps an ordinary array inside, with some room to spare. When it is full, it creates a larger array, copies everything across and discards the old one. That one addition is slow, but it happens so rarely that, *on average*, adding to the end is still quick.
+
+**Choosing**
+
+- The size is known and will not change (days of the week, a chess board): static.
+- The size is unknown or varies (messages, items in a basket): dynamic.
+- Memory is tight and timing must be predictable, as in a pacemaker: static.
+
+</Topic>
+
+<Topic code="B2.2.2">
+
+An **array** holds elements of one type in a fixed number of places. A **list** can grow. In both, the first element is at index 0.
+
+<Code>
+
+```python
+# One dimension
+scores = [7, 5, 6]
+scores.append(4)            # add at the end
+scores.insert(1, 9)         # add at index 1
+scores.remove(5)            # remove the first 5
+last = scores.pop()         # remove and return the last
+
+for i in range(len(scores)):        # traverse by index
+    print(i, scores[i])
+print("removed", last)
+```
+
+```java
+import java.util.ArrayList;
+
+// A fixed array would be: int[] fixed = {7, 5, 6};
+ArrayList<Integer> scores = new ArrayList<>();
+scores.add(7);
+scores.add(5);
+scores.add(6);
+scores.add(4);                          // add at the end
+scores.add(1, 9);                       // add at index 1
+scores.remove(Integer.valueOf(5));      // remove the first 5
+int last = scores.remove(scores.size() - 1);    // remove by index
+
+for (int i = 0; i < scores.size(); i++) {       // traverse by index
+    System.out.println(i + " " + scores.get(i));
+}
+System.out.println("removed " + last);
+```
+
+</Code>
+
+```text
+0 7
+1 9
+2 6
+removed 4
+```
+
+### Two dimensions
+
+A **2D** array or list is a grid: a list of rows. Give the row first, then the column.
+
+<Code>
+
+```python
+seats = [["A", "-", "B"],
+         ["-", "-", "C"]]
+
+seats[1][0] = "D"               # row 1, column 0
+
+for row in seats:
+    for seat in row:
+        print(seat, end=" ")
+    print()
+```
+
+```java
+String[][] seats = {{"A", "-", "B"},
+                    {"-", "-", "C"}};
+
+seats[1][0] = "D";              // row 1, column 0
+
+for (int r = 0; r < seats.length; r++) {
+    for (int c = 0; c < seats[r].length; c++) {
+        System.out.print(seats[r][c] + " ");
+    }
+    System.out.println();
+}
+```
+
+</Code>
+
+```text
+A - B 
+D - C 
+```
+
+**Two traps.** The last index is the length minus 1, so a loop that goes "up to and including the length" fails. And do not remove items from a list while looping forwards through it: the others shift along and one gets skipped.
+
+</Topic>
+
+<Topic code="B2.2.3">
+
+A **stack** is like a pile of plates: you add to the top and take from the top. The **last in** is the **first out** (LIFO).
+
+| Operation | Does | Time |
+|---|---|---|
+| `push(x)` | Puts x on top | O(1) |
+| `pop()` | Removes and returns the top item | O(1) |
+| `peek()` | Returns the top item without removing it | O(1) |
+| `isEmpty()` | Says whether there is anything there | O(1) |
+
+<Widget name="stackqueue" title="STACK OR QUEUE" />
+
+Here is a problem that suits a stack exactly: do the brackets in a line of code match?
+
+<Code>
+
+```python
+def balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in text:
+        if ch in "([{":
+            stack.append(ch)                        # push
+        elif ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return len(stack) == 0                          # isEmpty
+
+print(balanced("f(a[1], b[2])"))
+print(balanced("(a[1)]"))
+```
+
+```java
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Main {
+    static boolean balanced(String text) {
+        Deque<Character> stack = new ArrayDeque<>();
+        for (char ch : text.toCharArray()) {
+            if (ch == '(' || ch == '[' || ch == '{') {
+                stack.push(ch);
+            } else if (ch == ')' || ch == ']' || ch == '}') {
+                if (stack.isEmpty()) return false;
+                char open = stack.pop();
+                if ((ch == ')' && open != '(') || (ch == ']' && open != '[') || (ch == '}' && open != '{')) {
+                    return false;
+                }
+            }
+        }
+        return stack.isEmpty();
+    }
+
+    public static void main(String[] args) {
+        System.out.println(balanced("f(a[1], b[2])") ? "True" : "False");
+        System.out.println(balanced("(a[1)]") ? "True" : "False");
+    }
+}
+```
+
+</Code>
+
+```text
+True
+False
+```
+
+It works because the bracket opened *last* must be closed *first*.
+
+**Performance and memory.** Every operation touches only the top, so each takes the same short time however tall the stack is. Memory grows with the number of items. A stack of fixed size can **overflow**, and taking from an empty one is **underflow**, so check `isEmpty()` first.
+
+Stacks are also behind Undo, the Back button of a browser, and the calls of functions inside a running program ([B2.4.4](/textbook/b2/b2-4/#b2-4-4)).
+
+</Topic>
+
+<Topic code="B2.2.4">
+
+A **queue** is fair: you join at the back and leave from the front. The **first in** is the **first out** (FIFO).
+
+| Operation | Does | Time |
+|---|---|---|
+| `enqueue(x)` | Adds x at the back | O(1) |
+| `dequeue()` | Removes and returns the front item | O(1) |
+| `front()` | Returns the front item without removing it | O(1) |
+| `isEmpty()` | Says whether there is anything there | O(1) |
+
+A printer shared by a class suits a queue exactly:
+
+<Code>
+
+```python
+from collections import deque
+
+jobs = deque()
+jobs.append("Ana: essay")       # enqueue
+jobs.append("Ben: map")
+jobs.append("Cem: poster")
+
+print("next:", jobs[0])         # front
+while jobs:                     # until empty
+    print("printing", jobs.popleft())   # dequeue
+```
+
+```java
+import java.util.ArrayDeque;
+import java.util.Queue;
+
+Queue<String> jobs = new ArrayDeque<>();
+jobs.add("Ana: essay");         // enqueue
+jobs.add("Ben: map");
+jobs.add("Cem: poster");
+
+System.out.println("next: " + jobs.peek());         // front
+while (!jobs.isEmpty()) {
+    System.out.println("printing " + jobs.remove());    // dequeue
+}
+```
+
+</Code>
+
+```text
+next: Ana: essay
+printing Ana: essay
+printing Ben: map
+printing Cem: poster
+```
+
+**Performance and memory.** A good queue is O(1) at both ends. A plain Python list is not: `pop(0)` moves every other item along one place, which is O(*n*). That is why the example uses `deque`. In a fixed array, a **circular queue** reuses the spaces at the front by wrapping round to the start.
+
+Queues are used for printer jobs, keyboard input, packets waiting in a router, and processes waiting for the CPU ([A1.3.3](/textbook/a1/a1-3/#a1-3-3)).
+
+</Topic>

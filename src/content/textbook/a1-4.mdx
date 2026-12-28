@@ -1,0 +1,45 @@
+---
+section: A1.4
+intro: "A processor understands only its own machine code. Something has to translate the Python or Java that you write, and when that translation happens changes how fast a program runs, where it runs and how soon you find your mistakes."
+terms:
+  - ["Machine code", "Binary instructions that a particular kind of processor can carry out directly."]
+  - ["Compiler", "A program that translates a whole program into another form before it runs."]
+  - ["Interpreter", "A program that translates and carries out code as it runs."]
+  - ["Bytecode", "Compact instructions for an imaginary computer, run by a virtual machine."]
+  - ["Virtual machine", "Software that behaves like a computer, for example to run bytecode."]
+  - ["JIT compilation", "Just-in-time compilation: turning the parts of a program that run most into machine code while it is running."]
+think:
+  A1.4.1: "Would you rather find a mistake before the program starts, or when it reaches that line? Does your answer change for a rocket?"
+practice:
+  - { code: "A1.4.1", marks: 6, q: "A company is choosing between a compiled language and an interpreted language for the software inside a heart-rate monitor. Evaluate the two approaches.", a: ["A compiler checks the whole program first, so many errors are found before the device is used.", "Compiled machine code runs faster and needs less memory, which suits a small processor and a battery.", "It must be compiled for that exact processor, but the device has only one.", "An interpreter makes testing quicker while developing.", "An interpreter would have to be on the device, using memory, and errors could appear while a patient is using it.", "Judgement: compiled, because safety, speed and power matter more here than quick changes."] }
+  - { code: "A1.4.1", marks: 3, q: "Explain how bytecode allows the same Java program to run on Windows, macOS and Linux.", a: ["The compiler translates the source code to bytecode, not to machine code for one processor.", "Each platform has its own virtual machine (JVM).", "The JVM translates the same bytecode into that machine's own instructions as it runs."] }
+---
+
+<Topic code="A1.4.1">
+
+There are four common routes from source code to a running program.
+
+<Diagram title="FOUR ROUTES TO THE PROCESSOR" alt="Source code can be compiled to machine code, interpreted line by line, compiled to bytecode and interpreted, or compiled to bytecode and then just in time" w={720} h={260}
+  boxes={[['s1',10,10,120,44,'Source code'],['c1',190,10,130,44,'Compiler','night'],['m1',540,10,160,44,'Machine code','green'],['s2',10,74,120,44,'Source code'],['i2',540,74,160,44,'Interpreter','night'],['s3',10,138,120,44,'Source code'],['c3',190,138,130,44,'Compiler','night'],['b3',370,138,110,44,'Bytecode'],['v3',540,138,160,44,'Virtual machine\ninterprets it','night'],['s4',10,206,120,44,'Source code'],['c4',190,206,130,44,'Compiler','night'],['b4',370,206,110,44,'Bytecode'],['j4',540,206,160,44,'JIT compiler\nhot parts to machine code','green']]}
+  edges={[['s1','c1'],['c1','m1','before running'],['s2','i2','translated while running'],['s3','c3'],['c3','b3'],['b3','v3'],['s4','c4'],['c4','b4'],['b4','j4']]} />
+
+| | Compiler | Interpreter | Bytecode interpreter | JIT compiler |
+|---|---|---|---|---|
+| When it translates | All at once, before running | Line by line, while running | To bytecode first, then while running | Busiest parts, while running |
+| Error detection | Many errors reported before the program runs | Stops at the first faulty line it reaches | Syntax errors early, others while running | As for bytecode |
+| Translation time | Slow to build | Starts at once | Short build | Slow first minutes, then fast |
+| Running speed | Fastest | Slowest | In between | Close to compiled, once warmed up |
+| Portability | One build for each type of machine | Runs anywhere the interpreter exists | One bytecode file, any machine with the virtual machine | As for bytecode |
+| Examples | C, C++, Rust | Shell scripts | Python (standard version) | Java, JavaScript in browsers |
+
+Real languages mix these. Java is compiled to bytecode and then JIT-compiled by the Java virtual machine. Standard Python compiles to bytecode without telling you, then interprets it.
+
+### Choosing for a scenario
+
+- **Rapid development and testing.** An interpreter lets you change a line and run it straight away. A data scientist exploring a file wants that more than speed.
+- **Performance-critical applications.** A game engine, a video codec or a trading system is compiled, because every millisecond counts and the build happens once.
+- **Cross-platform development.** Bytecode or an interpreter lets one version run on many systems. That is why web pages use JavaScript and why Java was popular for business software on mixed machines.
+
+A **judgement** needs both sides. Compiled code is fast but tied to a platform. Interpreted code travels well but runs more slowly, and hides some errors until a user finds them.
+
+</Topic>

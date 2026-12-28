@@ -1,0 +1,64 @@
+---
+import TextbookLayout from '../../../layouts/TextbookLayout.astro';
+import { sectionHref, slug, THEMES, topicHref, UNITS, unitHref } from '../../../data/textbook';
+
+export function getStaticPaths() {
+  return UNITS.map((u, i) => ({ params: { unit: slug(u.code) }, props: { i } }));
+}
+const u = UNITS[Astro.props.i];
+const topics = u.sections.flatMap((s) => s.topics);
+const spec = [
+  ['Theme', `${u.theme} · ${THEMES[u.theme]}`],
+  ['Standard level', u.hlOnly ? 'Not studied at SL' : `${u.sl} hours`],
+  ['Higher level', `${u.hl} hours`],
+  ['In this unit', `${u.sections.length} section${u.sections.length > 1 ? 's' : ''} · ${topics.length} topics · ${topics.filter((t) => t.hl).length || 'no'} HL only`],
+];
+---
+
+<TextbookLayout title={`${u.code} ${u.title}`} description={u.blurb} active={u.theme} unit={u.code}>
+  <header class="bk-open">
+    <p class="bk-open-code" aria-hidden="true">{u.code}</p>
+    <div>
+      <span class="tb-pill">Unit {u.code}</span>{u.hlOnly && <span class="tb-badge bk-hl">HL only</span>}
+      <h1 class="tb-h1">{u.title}</h1>
+      <p class="tb-lede">{u.blurb}</p>
+    </div>
+  </header>
+  <aside class="tb-callout is-purple bk-guiding">
+    <p class="tb-callout-title">The question this unit answers</p>
+    <p>{u.question}</p>
+  </aside>
+  <dl class="tb-spec">
+    {spec.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+  </dl>
+
+  {u.sections.map((s) => (
+    <section class:list={['tb-card', { 'is-hl': s.hl }]}>
+      <span class="tb-pill">Section {s.code}</span>{s.hl && <span class="tb-badge bk-hl">HL only</span>}
+      <h2 class="tb-h2"><a href={sectionHref(s.code)}>{s.title}</a></h2>
+      <ol class="bk-contents">
+        {s.topics.map((t) => (
+          <li class:list={[{ 'is-hl': t.hl }]}>
+            <a href={topicHref(t.code)}><span class="tb-num">{t.code}</span><span>{t.title}{t.hl && !s.hl && <span class="tb-badge">HL</span>}</span></a>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-6"><a href={sectionHref(s.code)} class="tb-cta">Read {s.code} <span aria-hidden="true">→</span></a></p>
+    </section>
+  ))}
+
+  <section class="tb-card">
+    <span class="tb-pill">Links</span>
+    <h2 class="tb-h2">Questions that join units together</h2>
+    <ul class="tb-list bk-links">
+      {u.links.map(([q, to]) => (
+        <li>{q} {to.map((c) => <a href={unitHref(c)} class="bk-ref">{c}</a>)}</li>
+      ))}
+    </ul>
+    {u.code === 'A4' && (
+      <p class="mt-6">
+        This unit has two longer labs: <a href="/lab/a4-neural-networks/" class="tb-link">From a node to a network</a> and <a href="/lab/hardware-build/" class="tb-link">Hardware build</a>.
+      </p>
+    )}
+  </section>
+</TextbookLayout>

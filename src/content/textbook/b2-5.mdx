@@ -1,0 +1,152 @@
+---
+section: B2.5
+intro: "Variables vanish when a program ends. Files stay. This section is about saving data in text files and getting it back safely."
+terms:
+  - ["Text file", "A file that stores characters, usually arranged in lines."]
+  - ["Sequential file", "A file read from beginning to end, in order."]
+  - ["Read mode", "Opening a file to take data from it."]
+  - ["Write mode", "Opening a file to store data, replacing anything already there."]
+  - ["Append mode", "Opening a file to add data at the end, keeping what is there."]
+  - ["Buffer", "Memory that holds data for a moment so that the drive is used less often."]
+think:
+  B2.5.1: "What would happen if two programs wrote to the same file at the same moment?"
+practice:
+  - { code: "B2.5.1", marks: 5, q: "The file `scores.txt` holds one integer on each line. Construct code to output the highest score and how many scores there are.", a: ["Open the file for reading.", "Read each line and convert it to an integer.", "Compare it with the highest so far, starting from the first value.", "Count the lines.", "Close the file, then output both results."] }
+  - { code: "B2.5.1", marks: 2, q: "A program opens a log file in write mode each time it runs. Identify the problem and the solution.", a: ["Write mode erases the existing contents, so earlier entries are lost.", "Open it in append mode."] }
+---
+
+<Topic code="B2.5.1">
+
+Every use of a file has three steps: **open** it, **read or write**, and **close** it. The **mode** says what you intend to do.
+
+| Mode | Python | Java | If the file exists | If it does not |
+|---|---|---|---|---|
+| Read | `"r"` | `Scanner`, `BufferedReader` | Starts at the beginning | Error |
+| Write | `"w"` | `new FileWriter(name)` | **Erases it** | Creates it |
+| Append | `"a"` | `new FileWriter(name, true)` | Adds at the end | Creates it |
+
+### Write, append, read
+
+<Code>
+
+```python
+file = open("marks.txt", "w")           # write: starts a new file
+file.write("Ana,6\n")
+file.write("Ben,7\n")
+file.close()
+
+file = open("marks.txt", "a")           # append: keeps what is there
+file.write("Cem,4\n")
+file.close()
+
+file = open("marks.txt", "r")           # read, one line at a time
+line = file.readline()
+while line != "":
+    name, mark = line.strip().split(",")
+    print(name, "got", mark)
+    line = file.readline()
+file.close()
+```
+
+```java
+import java.io.*;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        FileWriter out = new FileWriter("marks.txt");           // write: starts a new file
+        out.write("Ana,6\n");
+        out.write("Ben,7\n");
+        out.close();
+
+        FileWriter more = new FileWriter("marks.txt", true);    // append: keeps what is there
+        more.write("Cem,4\n");
+        more.close();
+
+        Scanner in = new Scanner(new File("marks.txt"));        // read, one line at a time
+        while (in.hasNextLine()) {
+            String[] parts = in.nextLine().split(",");
+            System.out.println(parts[0] + " got " + parts[1]);
+        }
+        in.close();
+    }
+}
+```
+
+</Code>
+
+```text
+Ana got 6
+Ben got 7
+Cem got 4
+```
+
+- `\n` marks the end of a line. When reading, `strip()` removes it.
+- In Python, `read()` returns the whole file as one string, and `readline()` returns one line, or an empty string at the end.
+- A line read from a file is always **text**. Convert it with `int()` or `Integer.parseInt()` before doing arithmetic.
+
+### Closing is not optional
+
+Written data is often held in a **buffer** and reaches the drive only when the file is closed. A file left open may lose data, and may be locked so that other programs cannot use it. Both languages can close it for you, even if an error happens:
+
+<Code>
+
+```python
+def average_mark(filename):
+    total = 0
+    count = 0
+    try:
+        with open(filename, "r") as file:       # closed automatically
+            for line in file:
+                name, mark = line.strip().split(",")
+                total += int(mark)
+                count += 1
+        print("Average:", round(total / count, 2))
+    except FileNotFoundError:
+        print("There is no file called", filename)
+
+with open("marks.txt", "w") as f:
+    f.write("Ana,6\nBen,7\nCem,4\n")
+average_mark("marks.txt")
+average_mark("missing.txt")
+```
+
+```java
+import java.io.*;
+
+public class Main {
+    static void averageMark(String filename) throws IOException {
+        int total = 0;
+        int count = 0;
+        try (BufferedReader in = new BufferedReader(new FileReader(filename))) {  // closed automatically
+            String line;
+            while ((line = in.readLine()) != null) {
+                total += Integer.parseInt(line.split(",")[1]);
+                count++;
+            }
+            System.out.println("Average: " + Math.round(100.0 * total / count) / 100.0);
+        } catch (FileNotFoundException e) {
+            System.out.println("There is no file called " + filename);
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        try (FileWriter f = new FileWriter("marks.txt")) {
+            f.write("Ana,6\nBen,7\nCem,4\n");
+        }
+        averageMark("marks.txt");
+        averageMark("missing.txt");
+    }
+}
+```
+
+</Code>
+
+```text
+Average: 5.67
+There is no file called missing.txt
+```
+
+**Changing one line** in a text file is awkward, because the lines are packed together. The usual way is to read everything, change it in memory, and write it all back. If you find yourself doing this often, or need to search, you probably want a database ([A3](/textbook/a3/)).
+
+</Topic>

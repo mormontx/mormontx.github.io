@@ -1,0 +1,12 @@
+---
+interface Props {
+  title: string;
+  purple?: boolean;
+}
+const { title, purple = false } = Astro.props;
+---
+
+<aside class:list={['tb-callout', 'bk-note', { 'is-purple': purple }]}>
+  <p class="tb-callout-title">{title}</p>
+  <slot />
+</aside>

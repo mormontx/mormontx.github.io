@@ -1,0 +1,128 @@
+---
+section: A2.1
+intro: "A network is two or more devices that can exchange data. This section looks at the kinds of network you meet every day, the boxes that hold them together, and the rules, called protocols, that let machines made by different companies understand each other."
+terms:
+  - ["LAN", "Local area network: a network covering one site, such as a home or school."]
+  - ["WAN", "Wide area network: a network joining distant places. The internet is the largest."]
+  - ["PAN", "Personal area network: devices within a few metres of one person."]
+  - ["VPN", "Virtual private network: an encrypted tunnel that carries private traffic over a public network."]
+  - ["Edge computing", "Processing data close to where it is produced instead of sending it to a distant data centre."]
+  - ["Distributed system", "Several computers working together so that they appear to be one."]
+  - ["Router", "A device that forwards packets between networks, using IP addresses."]
+  - ["Switch", "A device that joins the devices in a LAN and sends each frame only to the one it is for."]
+  - ["Gateway", "A device that joins two different networks, translating between them where needed."]
+  - ["Modem", "A device that converts signals so that data can travel over a provider's line."]
+  - ["Protocol", "An agreed set of rules for exchanging data."]
+  - ["TCP", "Transmission control protocol: reliable, ordered delivery."]
+  - ["UDP", "User datagram protocol: fast delivery with no guarantee."]
+  - ["DHCP", "Dynamic host configuration protocol: gives a device its IP address and other settings automatically."]
+  - ["Encapsulation", "Wrapping data in a header at each layer as it passes down the network model."]
+think:
+  A2.1.1: "Your phone is probably on three kinds of network right now. Which ones?"
+  A2.1.2: "If the traffic lights near you needed the cloud to change, what could go wrong?"
+  A2.1.3: "One box at home probably does the work of four devices. Which four?"
+  A2.1.4: "Why would a video call choose a protocol that sometimes loses data?"
+  A2.1.5: "Wi-Fi replaced cables without anyone rewriting the web. How do layers explain that?"
+practice:
+  - { code: "A2.1.1", marks: 4, q: "An employee works from a café and must open files on the company network. Describe how a VPN makes this safe.", a: ["The café's Wi-Fi is a public network that others can listen to.", "The VPN sets up an encrypted tunnel between the laptop and the company network.", "Anyone intercepting the traffic sees only encrypted data.", "The laptop can then use the company's resources as if it were in the office."] }
+  - { code: "A2.1.3", marks: 4, q: "Distinguish between a switch and a router.", a: ["A switch joins devices **within** one network; a router joins **different** networks.", "A switch uses MAC addresses; a router uses IP addresses.", "A switch works at the network interface layer; a router at the internet layer.", "A switch sends a frame to the right port; a router chooses the next hop on a route."] }
+  - { code: "A2.1.4", marks: 4, q: "Compare TCP and UDP, and state which suits a live video call.", a: ["TCP sets up a connection and checks that data arrives complete and in order.", "UDP sends without checking, so packets can be lost.", "UDP has less overhead and less delay.", "UDP suits the call, because a late packet is useless and a lost one is barely noticed."] }
+  - { code: "A2.1.5", marks: 4, q: "Outline the role of each layer of the TCP/IP model when a web page is requested.", a: ["Application: creates the HTTP request.", "Transport: splits it into numbered segments and adds port numbers.", "Internet: adds source and destination IP addresses.", "Network interface: puts it in frames and sends it as signals."] }
+---
+
+<Topic code="A2.1.1">
+
+People build networks to **communicate**, to **share** files, printers and internet connections, and to **store and manage** data in one place. They differ mainly in size and in who runs them.
+
+| Network | Covers | Run by | Example |
+|---|---|---|---|
+| Personal area network (PAN) | A few metres | One person | A phone, watch and earphones over Bluetooth |
+| Local area network (LAN) | One building or site | Its owner | A school's computers and printers |
+| Wide area network (WAN) | Cities, countries, the world | Several organizations, usually through telecoms companies | A bank's branches; the internet itself |
+| Virtual private network (VPN) | Wherever its users are | An organization or a service | A teacher reaching school files from home |
+
+A LAN is fast and private, because the owner controls every cable. A WAN reaches further but depends on other people's lines, so it is usually slower and harder to secure.
+
+A **VPN** is different in kind. It has no cables of its own. It makes an **encrypted tunnel** through a public network, so two distant places behave as if they were on one private LAN.
+
+</Topic>
+
+<Topic code="A2.1.2">
+
+| Infrastructure | Purpose | Benefits | Limitations |
+|---|---|---|---|
+| The internet | Joins networks all over the world | Global reach; open standards; no single owner; routes around damage | No guaranteed speed; open to attack; unequal access |
+| Cloud computing | Rents out processing and storage | Scales quickly; no equipment to buy; reached from anywhere | Needs a connection; costs can creep up; your data is on someone else's machines |
+| Distributed systems | Share one job among many computers | Keep going when one fails; grow by adding machines | Hard to design; copies of data must be kept in step |
+| Edge computing | Processes data near where it is made | Very quick responses; less traffic; data can stay local | Less power at each point; many devices to maintain and secure |
+| Mobile networks | Connect devices on the move by radio cells | Coverage almost everywhere people live | Signal varies; shared between users; masts are expensive |
+
+**Seen in real life**
+
+- The **World Wide Web** is not the internet. It is one service that runs on it: pages linked together and fetched with HTTP.
+- A **cryptocurrency blockchain** is a distributed system. Thousands of computers keep the same record, so no single one can secretly change it. That agreement takes time and, in some designs, a great deal of electricity.
+- **Smart traffic lights** use edge computing. A box at the junction reacts to the queue at once, and sends only summaries to the city.
+- A **school** uses most of these together: a LAN on site, cloud documents, and mobile phones in every pocket.
+
+</Topic>
+
+<Topic code="A2.1.3">
+
+| Device | What it does | TCP/IP layer |
+|---|---|---|
+| Network interface card (NIC) | Connects a device to the network by cable or Wi-Fi. Carries its MAC address | Network interface |
+| Switch | Joins devices in a LAN. Learns which MAC address is on which port, and sends each frame only there | Network interface |
+| Wireless access point (WAP) | Lets Wi-Fi devices join a wired LAN | Network interface |
+| Modem | Converts between a computer's digital signals and the signals used on the provider's line | Network interface |
+| Router | Forwards packets between networks. Reads IP addresses and picks the next hop | Internet |
+| Hardware firewall | Inspects traffic and blocks what breaks its rules | Internet and transport; some also read application data |
+| Gateway | Joins networks that work differently, translating between their protocols | Any, up to application |
+
+<Diagram title="FROM A LAPTOP TO THE INTERNET" alt="A laptop and phone connect to an access point; with a PC they reach a switch, then a firewall, a router, a modem and the internet" w={760} h={210}
+  boxes={[['lap',10,16,90,38,'Laptop','round'],['ph',10,80,90,38,'Phone','round'],['pc',10,156,90,38,'PC','round'],['wap',150,46,110,44,'Access point'],['sw',310,84,90,44,'Switch','green'],['fw',440,84,90,44,'Firewall','night'],['ro',570,20,90,44,'Router','night'],['mo',570,148,90,44,'Modem'],['net',680,148,74,44,'Internet','round']]}
+  edges={[['lap','wap','','dash both'],['ph','wap','','dash both'],['pc','sw','','both'],['wap','sw','','both'],['sw','fw','','both'],['fw','ro','','both'],['ro','mo','','both'],['mo','net','','both']]} />
+
+The box in most homes is a modem, router, switch, access point and firewall in one case. In a larger building they are separate, so that each can be placed, replaced and managed on its own.
+
+</Topic>
+
+<Topic code="A2.1.4">
+
+A **protocol** is an agreement about how to communicate: what a message looks like, who speaks first, and what to do when something goes missing.
+
+**Transport protocols** move data between programs on different machines.
+
+| | TCP | UDP |
+|---|---|---|
+| Connection | Sets one up first, with a three-way handshake | None: just sends |
+| Reliability | Numbers segments, waits for acknowledgements, sends again if needed | No checks, no second tries |
+| Order | Guaranteed | Not guaranteed |
+| Speed | More overhead and delay | Light and quick |
+| Used for | Web pages, email, file transfer | Live calls, online games, streaming, DNS lookups |
+
+**Application protocols** define what programs say to each other.
+
+- **HTTP** (hypertext transfer protocol) is how a browser asks a server for a page and gets a reply. It is sent as plain text, so anyone on the route can read it.
+- **HTTPS** is HTTP inside an encrypted TLS connection. It also proves, with a certificate, that the server is who it says it is.
+- **DHCP** (dynamic host configuration protocol) gives a device its settings when it joins a network. The device calls out, a server **offers** an address, the device **requests** it, and the server **acknowledges**. The device now has an IP address, a subnet mask, a gateway and a DNS server, on loan for a set time.
+
+</Topic>
+
+<Topic code="A2.1.5">
+
+Sending data across the world is too big a problem to solve in one piece. The **TCP/IP model** splits it into four layers. Each layer does one job, uses the layer below, and does not need to know how the others work.
+
+| Layer | Job | Examples | Unit of data |
+|---|---|---|---|
+| Application | What programs say to each other | HTTP, HTTPS, DHCP, DNS | Data |
+| Transport | Carries data between the right programs, reliably (TCP) or quickly (UDP) | TCP, UDP | Segment |
+| Internet | Finds a way from network to network | IP | Packet |
+| Network interface | Moves bits across one link | Ethernet, Wi-Fi | Frame |
+
+On the way down, each layer adds its own header: this is **encapsulation**. On the way up, each layer removes the header written by its partner.
+
+<Widget name="tcpip" title="DOWN ONE SIDE, UP THE OTHER" />
+
+The layers cooperate to make delivery **reliable**. The network interface layer discards damaged frames, the internet layer routes around broken links, and TCP notices gaps and asks for the missing pieces again.
+
+</Topic>

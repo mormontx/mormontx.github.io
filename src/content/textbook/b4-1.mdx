@@ -1,0 +1,502 @@
+---
+section: B4.1
+intro: "An array is only one way to hold things. This unit builds four others by hand, and keeps asking the same question: what does this structure make easy, and what does it make slow?"
+terms:
+  - ["Abstract data type (ADT)", "A description of data and the operations on it, without saying how they are carried out."]
+  - ["Interface", "The set of operations a type offers to the code that uses it."]
+  - ["Node", "One element of a linked structure: a value with one or more pointers."]
+  - ["Pointer (reference)", "A value that says where another object is in memory."]
+  - ["Linked list", "Nodes joined in a chain by pointers."]
+  - ["Doubly linked list", "A linked list in which each node points both forwards and backwards."]
+  - ["Circular linked list", "A linked list whose last node points back to the first."]
+  - ["Binary search tree (BST)", "A tree in which every node's left branch holds smaller values and its right branch larger ones."]
+  - ["Root and leaf", "The top node of a tree, and a node with no children."]
+  - ["In-order traversal", "Visiting left branch, node, right branch. In a BST this gives sorted order."]
+  - ["Set", "An unordered collection with no duplicates."]
+  - ["Hash function", "A calculation that turns a key into a position in a table."]
+  - ["Hash table", "A structure that stores each item at a position calculated from its key."]
+  - ["Collision", "Two keys being given the same position."]
+  - ["Load factor", "The number of items divided by the number of buckets."]
+think:
+  B4.1.1: "You know how to use a tap. Do you know how the water gets there? Do you need to?"
+  B4.1.2: "What can a linked list do in one step that an array cannot, and the other way round?"
+  B4.1.3: "In which order must you change the pointers so that you never lose the rest of the list?"
+  B4.1.4: "What does a binary search tree look like if you insert the numbers 1 to 100 in order?"
+  B4.1.5: "Where in daily life do duplicates and order not matter?"
+  B4.1.6: "How can a table with a million names find yours in a single step?"
+practice:
+  - { code: "B4.1.2", marks: 6, q: "A music app keeps a playlist in which songs are often added and removed in the middle, and played in order. Evaluate the use of a linked list instead of an array.", a: ["Adding or removing in the middle only changes pointers, once the place is found; an array must shift every later song.", "It grows and shrinks without being copied.", "Playing in order is simple: follow the pointers. A doubly linked list also allows “previous”.", "But jumping straight to song 50 means following 49 pointers, where an array gives it at once.", "Each node needs extra memory for its pointers.", "Judgement: suitable here, because editing and playing in order matter more than jumping."] }
+  - { code: "B4.1.3", marks: 4, q: "Describe the steps to insert a new node after a given node in a singly linked list.", a: ["Create the new node with its value.", "Set the new node's `next` to the given node's current `next`.", "Set the given node's `next` to the new node.", "The order matters: doing the third step before the second loses the rest of the list."] }
+  - { code: "B4.1.4", marks: 4, q: "The values 50, 30, 70, 20, 40, 60 are inserted into an empty BST in that order. Sketch the tree and state its in-order traversal.", a: ["50 is the root.", "30 is its left child and 70 its right child.", "20 and 40 are the children of 30; 60 is the left child of 70.", "In-order: 20, 30, 40, 50, 60, 70"] }
+  - { code: "B4.1.5", marks: 3, q: "Set A = {2, 4, 6, 8} and B = {4, 8, 12}. State the union, the intersection and the difference A − B.", a: ["Union: {2, 4, 6, 8, 12}", "Intersection: {4, 8}", "A − B: {2, 6}"] }
+  - { code: "B4.1.6", marks: 5, q: "Explain what a collision is in a hash table and how chaining deals with it. State the effect of a high load factor.", a: ["A collision happens when the hash function gives two different keys the same bucket.", "With chaining, each bucket holds a list of all the items that belong there.", "A new item is added to the list, and a search looks through only that list.", "A high load factor means more items per bucket, so longer lists,", "and searches slow from O(1) towards O(n), unless the table is made larger and rehashed."] }
+---
+
+<Topic code="B4.1.1">
+
+An **abstract data type** (ADT) says *what* you can do with some data and leaves out *how* it is done. A stack is an ADT: it offers push, pop, peek and isEmpty. Whether an array or a chain of nodes lies underneath makes no difference to the code that uses it.
+
+| Abstract data type: what | Data structure: how |
+|---|---|
+| Stack, queue | Array, or linked list |
+| List | Array that grows, or linked list |
+| Set, dictionary (map) | Hash table, or binary search tree |
+
+This separation has a **purpose**:
+
+- **Simplicity.** Programmers think about the problem, not about memory.
+- **Freedom to change.** The inside can be replaced with something faster, and nothing outside breaks.
+- **Reuse.** One tested version serves every program.
+- **Protection.** Data changes only through the operations, so its rules always hold.
+
+It is the same idea as encapsulation in [B3.1.5](/textbook/b3/b3-1/#b3-1-5): an ADT is a promise, and a class is a way to keep it.
+
+</Topic>
+
+<Topic code="B4.1.2">
+
+A **linked list** is a chain of **nodes**. Each node holds a value and a **pointer** to the next. The nodes can be anywhere in memory. All the program needs is a pointer to the first, called the **head**.
+
+<Widget name="linkedlist" title="CHANGE THE CHAIN" />
+
+| Kind | Pointers | Good for |
+|---|---|---|
+| **Singly** linked | To the next node | Simple lists, stacks |
+| **Doubly** linked | To the next and the previous | Moving both ways: browser history, a playlist |
+| **Circular** | The last points back to the first | Things that go round and round: turns in a game, round robin scheduling |
+
+### Against an array
+
+| | Array | Linked list |
+|---|---|---|
+| Go to item *i* | O(1): calculated | O(*n*): follow the chain |
+| Insert or delete at the front | O(*n*): shift everything | O(1): change a pointer |
+| Insert or delete in the middle | O(*n*): shift the rest | O(1) once there, but O(*n*) to get there |
+| Size | Fixed, or copied when it grows | Grows one node at a time |
+| Memory | Only the values, but perhaps spare places | An extra pointer or two in every node |
+| Speed in practice | Neighbours in memory, so the cache helps | Scattered, so more cache misses |
+
+To **evaluate**, look at what the program does most. If it reads by position, use an array. If it is always adding and removing at the ends, a linked list wins.
+
+</Topic>
+
+<Topic code="B4.1.3">
+
+Here is a singly linked list built from nothing, with the four basic operations.
+
+<Code>
+
+```python
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+
+    def insert_front(self, value):
+        node = Node(value)
+        node.next = self.head           # first join the new node to the list
+        self.head = node                # then move the head
+
+    def insert_end(self, value):
+        node = Node(value)
+        if self.head is None:
+            self.head = node
+            return
+        current = self.head
+        while current.next is not None:
+            current = current.next
+        current.next = node
+
+    def search(self, value):
+        current = self.head
+        while current is not None:
+            if current.value == value:
+                return True
+            current = current.next
+        return False
+
+    def delete(self, value):
+        if self.head is None:
+            return
+        if self.head.value == value:    # the first node is a special case
+            self.head = self.head.next
+            return
+        current = self.head
+        while current.next is not None:
+            if current.next.value == value:
+                current.next = current.next.next    # skip over it
+                return
+            current = current.next
+
+    def show(self):                     # traversal
+        current = self.head
+        text = ""
+        while current is not None:
+            text += str(current.value) + " -> "
+            current = current.next
+        print(text + "null")
+
+numbers = LinkedList()
+numbers.insert_end(7)
+numbers.insert_end(31)
+numbers.insert_front(12)
+numbers.show()
+numbers.delete(7)
+numbers.show()
+print(numbers.search(31), numbers.search(7))
+```
+
+```java
+public class Main {
+    static class Node {
+        int value;
+        Node next = null;
+        Node(int value) { this.value = value; }
+    }
+
+    static class LinkedList {
+        private Node head = null;
+
+        void insertFront(int value) {
+            Node node = new Node(value);
+            node.next = head;               // first join the new node to the list
+            head = node;                    // then move the head
+        }
+
+        void insertEnd(int value) {
+            Node node = new Node(value);
+            if (head == null) {
+                head = node;
+                return;
+            }
+            Node current = head;
+            while (current.next != null) current = current.next;
+            current.next = node;
+        }
+
+        boolean search(int value) {
+            Node current = head;
+            while (current != null) {
+                if (current.value == value) return true;
+                current = current.next;
+            }
+            return false;
+        }
+
+        void delete(int value) {
+            if (head == null) return;
+            if (head.value == value) {      // the first node is a special case
+                head = head.next;
+                return;
+            }
+            Node current = head;
+            while (current.next != null) {
+                if (current.next.value == value) {
+                    current.next = current.next.next;   // skip over it
+                    return;
+                }
+                current = current.next;
+            }
+        }
+
+        void show() {                       // traversal
+            StringBuilder text = new StringBuilder();
+            for (Node c = head; c != null; c = c.next) text.append(c.value).append(" -> ");
+            System.out.println(text + "null");
+        }
+    }
+
+    public static void main(String[] args) {
+        LinkedList numbers = new LinkedList();
+        numbers.insertEnd(7);
+        numbers.insertEnd(31);
+        numbers.insertFront(12);
+        numbers.show();
+        numbers.delete(7);
+        numbers.show();
+        System.out.println((numbers.search(31) ? "True" : "False") + " " + (numbers.search(7) ? "True" : "False"));
+    }
+}
+```
+
+</Code>
+
+```text
+12 -> 7 -> 31 -> null
+12 -> 31 -> null
+True False
+```
+
+### The other two kinds
+
+**Doubly linked.** Each node also has `prev`. Inserting a node `x` between `a` and `b` takes four changes: `x.prev = a`, `x.next = b`, `a.next = x`, `b.prev = x`. In return, a node can be removed without searching for the one before it.
+
+**Circular.** The last node's `next` is the head. Traversal cannot stop at `null`, so it stops when it is back where it began:
+
+<Code>
+
+```python
+class Node:
+    def __init__(self, value):
+        self.value = value
+        self.next = None
+
+a, b, c = Node("Ana"), Node("Ben"), Node("Cem")
+a.next, b.next, c.next = b, c, a            # the last points to the first
+
+turn = a
+for _ in range(5):                          # whose turn is it?
+    print(turn.value, end=" ")
+    turn = turn.next
+print()
+```
+
+```java
+public class Main {
+    static class Node {
+        String value;
+        Node next;
+        Node(String value) { this.value = value; }
+    }
+
+    public static void main(String[] args) {
+        Node a = new Node("Ana"), b = new Node("Ben"), c = new Node("Cem");
+        a.next = b;
+        b.next = c;
+        c.next = a;                         // the last points to the first
+
+        Node turn = a;
+        for (int i = 0; i < 5; i++) {       // whose turn is it?
+            System.out.print(turn.value + " ");
+            turn = turn.next;
+        }
+        System.out.println();
+    }
+}
+```
+
+</Code>
+
+```text
+Ana Ben Cem Ana Ben 
+```
+
+</Topic>
+
+<Topic code="B4.1.4">
+
+A **binary tree** is made of nodes with at most two children, left and right. A **binary search tree** (BST) adds one rule: at *every* node, everything in the left branch is smaller and everything in the right branch is larger.
+
+<Widget name="bst" title="GROW A TREE" />
+
+The top node is the **root**, and a node with no children is a **leaf**.
+
+- **Search.** Start at the root. If the value is smaller, go left. If it is larger, go right. Stop when you find it or run out of tree.
+- **Insert.** Search for the value. The empty place where the search ends is where the new node goes.
+- **Delete.** There are three cases:
+  1. A leaf: remove it.
+  2. One child: the child takes its place.
+  3. Two children: replace it with the smallest value in its right branch, then delete that node instead.
+- **Traverse.** Visit every node, in one of three orders:
+
+| Order | Visit | For the tree 50, 30, 70, 20, 40, 60, 80 | Used for |
+|---|---|---|---|
+| In-order | Left, node, right | 20 30 40 50 60 70 80 | Sorted output |
+| Pre-order | Node, left, right | 50 30 20 40 70 60 80 | Copying a tree |
+| Post-order | Left, right, node | 20 40 30 60 80 70 50 | Deleting a tree |
+
+**How fast?** Every comparison discards a whole branch, so in a balanced tree search, insertion and deletion are O(log *n*): a million values need about 20 steps. But the shape depends on the order of insertion. Insert values that are already sorted, and each goes to the right of the last. The tree becomes a chain, and everything is O(*n*). Try the button in the figure.
+
+A BST is a good way to organize data that must stay **sorted while it changes**, such as the entries of a dictionary or a leaderboard.
+
+**To sketch one in an exam**, insert the values one at a time in the order given, comparing from the root each time. Draw smaller values down to the left and larger ones down to the right.
+
+</Topic>
+
+<Topic code="B4.1.5">
+
+A **set** holds items with **no duplicates** and **no order**. It answers one question extremely well: *is this in here?*
+
+<Widget name="sets" title="WHO IS IN WHICH CLUB?" />
+
+<Code>
+
+```python
+chess = {"Ana", "Ben", "Cem"}
+music = {"Cem", "Dalia"}
+
+chess.add("Emre")
+chess.add("Ana")                    # already there: nothing changes
+chess.remove("Ben")
+print("Ana" in chess, len(chess))
+
+print(sorted(chess | music))        # union
+print(sorted(chess & music))        # intersection
+print(sorted(chess - music))        # difference
+print({"Cem"} <= chess)             # is {"Cem"} a subset of chess?
+print(chess >= music)               # is chess a superset of music?
+```
+
+```java
+import java.util.*;
+
+public class Main {
+    static String word(boolean b) { return b ? "True" : "False"; }
+
+    static String list(Set<String> s) {     // sorted, in quotes, for printing
+        StringJoiner j = new StringJoiner("', '", "['", "']");
+        for (String x : new TreeSet<>(s)) j.add(x);
+        return j.toString();
+    }
+
+    public static void main(String[] args) {
+        Set<String> chess = new HashSet<>(List.of("Ana", "Ben", "Cem"));
+        Set<String> music = new HashSet<>(List.of("Cem", "Dalia"));
+
+        chess.add("Emre");
+        chess.add("Ana");                   // already there: nothing changes
+        chess.remove("Ben");
+        System.out.println(word(chess.contains("Ana")) + " " + chess.size());
+
+        Set<String> union = new HashSet<>(chess);
+        union.addAll(music);
+        System.out.println(list(union));
+
+        Set<String> both = new HashSet<>(chess);
+        both.retainAll(music);              // intersection
+        System.out.println(list(both));
+
+        Set<String> only = new HashSet<>(chess);
+        only.removeAll(music);              // difference
+        System.out.println(list(only));
+
+        System.out.println(word(chess.containsAll(Set.of("Cem"))));  // subset?
+        System.out.println(word(chess.containsAll(music)));          // superset?
+    }
+}
+```
+
+</Code>
+
+```text
+True 3
+['Ana', 'Cem', 'Dalia', 'Emre']
+['Cem']
+['Ana', 'Emre']
+True
+False
+```
+
+| Operation | Meaning | Python | Java |
+|---|---|---|---|
+| Union | In either | `a \| b` | `a.addAll(b)` |
+| Intersection | In both | `a & b` | `a.retainAll(b)` |
+| Difference | In the first only | `a - b` | `a.removeAll(b)` |
+| Subset | Is all of a in b? | `a <= b` | `b.containsAll(a)` |
+| Superset | Is all of b in a? | `a >= b` | `a.containsAll(b)` |
+
+In Java, these methods **change** the set they are called on. Make a copy first if you need the original, as the example does.
+
+Use a set to remove duplicates, to remember what has been seen, or to compare groups. Because it has no order, there is no "first" item, and you cannot ask for item 3.
+
+</Topic>
+
+<Topic code="B4.1.6">
+
+Arrays find an item instantly *if you know its position*. A **hash table** makes that work for any key. A **hash function** calculates the position from the key itself.
+
+<Widget name="hashtable" title="NAMES INTO BUCKETS" />
+
+A good **hash function** always gives the same answer for the same key, is quick, and spreads keys evenly. The one in the figure is poor. It only adds up the character codes, so any two names made of the same letters, such as "Ben" and "Neb", always collide.
+
+### Collisions
+
+Two keys with the same position **collide**. There are more possible keys than buckets, so this is certain to happen sooner or later.
+
+- **Chaining.** Each bucket holds a list. Items that collide share it.
+- **Open addressing.** If a bucket is taken, look in others by a fixed rule. The simplest is **linear probing**: try the next one, and the next. No extra lists are needed, but full buckets clump together, and deleting needs care.
+
+### Load factor
+
+The **load factor** is the number of items divided by the number of buckets. As it rises, so do collisions, and searching slows down. When it passes a limit, the table is made larger and every key is **rehashed**, because its position depends on the number of buckets. Java's `HashMap` does this at 0.75. That is a trade of memory for speed.
+
+| Operation | Average | Worst case |
+|---|---|---|
+| Insert, search, delete | O(1) | O(*n*), if every key collides |
+
+### In your language
+
+A **dictionary** or **map** stores a value with each key. A **set** is built in the same way, but stores only keys, which is why checking membership is so fast and why its items have no order.
+
+| | Key and value | Keys only |
+|---|---|---|
+| Python | `dict` | `set` |
+| Java | `HashMap` | `HashSet` |
+
+<Code>
+
+```python
+marks = {"Ana": 6, "Ben": 7}
+marks["Cem"] = 4                    # insert
+marks["Ana"] = 7                    # replace: keys are unique
+del marks["Ben"]                    # delete
+print("Ben" in marks)               # search by key
+print(marks.get("Zoe", 0))          # a default if the key is missing
+
+# Count how often each letter appears: O(n), with one pass
+counts = {}
+for ch in "BANANA":
+    counts[ch] = counts.get(ch, 0) + 1
+for ch in sorted(counts):
+    print(ch, counts[ch])
+```
+
+```java
+import java.util.*;
+
+HashMap<String, Integer> marks = new HashMap<>();
+marks.put("Ana", 6);
+marks.put("Ben", 7);
+marks.put("Cem", 4);                        // insert
+marks.put("Ana", 7);                        // replace: keys are unique
+marks.remove("Ben");                        // delete
+System.out.println(marks.containsKey("Ben") ? "True" : "False");    // search by key
+System.out.println(marks.getOrDefault("Zoe", 0));   // a default if the key is missing
+
+// Count how often each letter appears: O(n), with one pass
+HashMap<Character, Integer> counts = new HashMap<>();
+for (char ch : "BANANA".toCharArray()) {
+    counts.put(ch, counts.getOrDefault(ch, 0) + 1);
+}
+for (char ch : new TreeSet<>(counts.keySet())) {
+    System.out.println(ch + " " + counts.get(ch));
+}
+```
+
+</Code>
+
+```text
+False
+0
+A 3
+B 1
+N 2
+```
+
+### Which ADT?
+
+| You need to | Use |
+|---|---|
+| Reach items by position | List or array |
+| Take the newest first | Stack |
+| Take the oldest first | Queue |
+| Know whether something is present, with no duplicates | Set |
+| Look something up by name | Dictionary (hash table) |
+| Keep data sorted while it changes | Binary search tree |
+| Add and remove constantly at the ends | Linked list |
+
+</Topic>

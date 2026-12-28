@@ -1,0 +1,328 @@
+---
+section: B2.3
+intro: "Every program ever written is built from four things: doing steps in order, choosing between them, repeating them, and giving them a name."
+terms:
+  - ["Sequence", "Carrying out instructions one after another, in order."]
+  - ["Selection", "Choosing which instructions to carry out, using a condition."]
+  - ["Iteration", "Repeating instructions in a loop."]
+  - ["Counted loop", "A loop that repeats a known number of times, usually `for`."]
+  - ["Conditional loop", "A loop that repeats while a condition is true, usually `while`."]
+  - ["Infinite loop", "A loop whose condition never becomes false."]
+  - ["Function", "A named block of code that can be called with different inputs."]
+  - ["Parameter", "A variable in a function that receives a value when it is called."]
+  - ["Return value", "The result a function sends back."]
+  - ["Modularization", "Splitting a program into separate parts, each with one job."]
+  - ["Relational operator", "An operator that compares two values, such as `<` or `==`."]
+think:
+  B2.3.1: "Put your shoes on before your socks. Which lines of a program can never be swapped?"
+  B2.3.2: "In a chain of elif tests, why does the order matter?"
+  B2.3.3: "When do you not know how many times a loop will run?"
+  B2.3.4: "If you cannot think of a good name for a function, what might that tell you?"
+practice:
+  - { code: "B2.3.2", marks: 4, q: "Tickets cost 12. Under-16s pay half, and anyone aged 65 or over pays 8. Construct a function `price(age)`.", a: ["`if age < 16` return 6", "`elif age >= 65` (Java: `else if`) return 8", "`else` return 12", "The value is returned, not printed."] }
+  - { code: "B2.3.3", marks: 5, q: "Construct code that keeps asking for a password until the user types one with at least 8 characters, then outputs how many tries it took.", a: ["A conditional loop, because the number of tries is not known.", "A counter that starts at 0 and goes up by 1 on each try.", "Input inside the loop.", "The loop goes on while the length is less than 8.", "The counter is output after the loop."] }
+  - { code: "B2.3.4", marks: 4, q: "Explain two benefits of splitting a large program into functions.", a: ["Reuse: a function is written once and called from many places,", "so a correction has to be made only once.", "Testing: each function can be tested separately,", "so an error is easier to find. (Also: easier to read, and several people can work at once.)"] }
+  - { code: "B2.3.1", marks: 2, q: "Outline how an infinite loop can happen, and one way to avoid it.", a: ["The condition never becomes false, for example because the counter is never changed.", "Make sure that something inside the loop moves it towards ending."] }
+---
+
+<Topic code="B2.3.1">
+
+Instructions run in the order they are written. Change the order, and you change the program.
+
+<Code>
+
+```python
+price = 80
+price = price - 10          # voucher first
+price = price * 0.5         # then half price
+print(price)
+
+price = 80
+price = price * 0.5         # half price first
+price = price - 10          # then the voucher
+print(price)
+```
+
+```java
+double price = 80;
+price = price - 10;         // voucher first
+price = price * 0.5;        // then half price
+System.out.println(price);
+
+price = 80;
+price = price * 0.5;        // half price first
+price = price - 10;         // then the voucher
+System.out.println(price);
+```
+
+</Code>
+
+```text
+35.0
+30.0
+```
+
+The same three steps, in a different order, give a different price.
+
+**Errors that come from order**
+
+| Problem | Cause | How to avoid it |
+|---|---|---|
+| Incorrect output | A value is used before it is set, or changed too early | Set starting values first; trace by hand |
+| Infinite loop | Nothing in the loop moves it towards ending | Check that the condition must eventually become false |
+| Deadlock | Two parts of a program each hold something the other is waiting for | Always take shared resources in the same order ([A1.3.5](/textbook/a1/a1-3/#a1-3-5)) |
+
+Most programs follow the same outline: get input, check it, process it, output the result.
+
+</Topic>
+
+<Topic code="B2.3.2">
+
+**Selection** chooses a path. Conditions compare values with **relational operators** and are combined with **Boolean operators**.
+
+| Meaning | Python | Java |
+|---|---|---|
+| Less than, less than or equal | `<`, `<=` | `<`, `<=` |
+| Greater than, greater than or equal | `>`, `>=` | `>`, `>=` |
+| Equal, not equal | `==`, `!=` | `==`, `!=` |
+| Both must be true | `and` | `&&` |
+| At least one is true | `or` | <code>\|\|</code> |
+| The opposite | `not` | `!` |
+
+<Code>
+
+```python
+def advice(temperature, raining):
+    if raining and temperature < 5:
+        return "Stay in"
+    elif raining:
+        return "Take an umbrella"
+    elif temperature >= 25 or temperature <= 0:
+        return "Take care outside"
+    else:
+        return "Enjoy the day"
+
+print(advice(3, True))
+print(advice(18, True))
+print(advice(31, False))
+print(advice(18, False))
+```
+
+```java
+public class Main {
+    static String advice(int temperature, boolean raining) {
+        if (raining && temperature < 5) {
+            return "Stay in";
+        } else if (raining) {
+            return "Take an umbrella";
+        } else if (temperature >= 25 || temperature <= 0) {
+            return "Take care outside";
+        } else {
+            return "Enjoy the day";
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(advice(3, true));
+        System.out.println(advice(18, true));
+        System.out.println(advice(31, false));
+        System.out.println(advice(18, false));
+    }
+}
+```
+
+</Code>
+
+```text
+Stay in
+Take an umbrella
+Take care outside
+Enjoy the day
+```
+
+The tests are tried from the top, and only the **first** true one runs. If `raining` were tested first, "Stay in" could never be reached. Put the most specific condition first.
+
+A common mistake is to write `=`, which stores a value, when you mean `==`, which compares two.
+
+</Topic>
+
+<Topic code="B2.3.3">
+
+**Iteration** repeats steps. Choose the loop by asking one question: *do I know how many times?*
+
+| Loop | Use it when | Example |
+|---|---|---|
+| **Counted** (`for`) | The number of repeats is known | Each of 30 students |
+| **Conditional** (`while`) | It depends on something that happens | Until the answer is right |
+
+<Code>
+
+```python
+# Counted: the 7 times table
+for i in range(1, 4):
+    print(i, "x 7 =", i * 7)
+
+# Conditional: how many years until savings double at 5%?
+savings = 100
+years = 0
+while savings < 200:
+    savings = savings * 1.05
+    years = years + 1
+print("doubled after", years, "years")
+```
+
+```java
+// Counted: the 7 times table
+for (int i = 1; i < 4; i++) {
+    System.out.println(i + " x 7 = " + i * 7);
+}
+
+// Conditional: how many years until savings double at 5%?
+double savings = 100;
+int years = 0;
+while (savings < 200) {
+    savings = savings * 1.05;
+    years = years + 1;
+}
+System.out.println("doubled after " + years + " years");
+```
+
+</Code>
+
+```text
+1 x 7 = 7
+2 x 7 = 14
+3 x 7 = 21
+doubled after 15 years
+```
+
+Python's `range(1, 4)` stops *before* 4, just as `i < 4` does in Java.
+
+### Conditions inside loops
+
+Selection inside a loop chooses what to do with each item. A Boolean operator in the condition can end the loop for more than one reason.
+
+<Code>
+
+```python
+marks = [6, 4, 7, 2, 5]
+
+passes = 0
+for m in marks:
+    if m >= 4 and m <= 7:
+        passes += 1
+print("passes:", passes)
+
+# Stop at the first fail, or at the end
+i = 0
+while i < len(marks) and marks[i] >= 4:
+    i += 1
+print("first fail at index", i)
+```
+
+```java
+int[] marks = {6, 4, 7, 2, 5};
+
+int passes = 0;
+for (int m : marks) {
+    if (m >= 4 && m <= 7) {
+        passes++;
+    }
+}
+System.out.println("passes: " + passes);
+
+// Stop at the first fail, or at the end
+int i = 0;
+while (i < marks.length && marks[i] >= 4) {
+    i++;
+}
+System.out.println("first fail at index " + i);
+```
+
+</Code>
+
+```text
+passes: 4
+first fail at index 3
+```
+
+In the second loop, the order of the two tests matters. Checking `i < len(marks)` first means that `marks[i]` is never read past the end.
+
+</Topic>
+
+<Topic code="B2.3.4">
+
+A **function** gives a name to a block of code, takes inputs through its **parameters**, and sends back a result. Write it once, use it anywhere.
+
+<Code>
+
+```python
+def read_marks(text):
+    """Turn '6,4,7' into [6, 4, 7]."""
+    return [int(x) for x in text.split(",")]
+
+def mean(values):
+    return sum(values) / len(values)
+
+def report(name, text):
+    marks = read_marks(text)
+    return name + ": " + str(round(mean(marks), 1))
+
+print(report("Ana", "6,4,7"))
+print(report("Ben", "5,5"))
+```
+
+```java
+public class Main {
+    /** Turn "6,4,7" into {6, 4, 7}. */
+    static int[] readMarks(String text) {
+        String[] parts = text.split(",");
+        int[] marks = new int[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            marks[i] = Integer.parseInt(parts[i]);
+        }
+        return marks;
+    }
+
+    static double mean(int[] values) {
+        int sum = 0;
+        for (int v : values) sum += v;
+        return (double) sum / values.length;
+    }
+
+    static String report(String name, String text) {
+        double m = mean(readMarks(text));
+        return name + ": " + Math.round(m * 10) / 10.0;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(report("Ana", "6,4,7"));
+        System.out.println(report("Ben", "5,5"));
+    }
+}
+```
+
+</Code>
+
+```text
+Ana: 5.7
+Ben: 5.0
+```
+
+Each function does one job and can be tested alone. This is **modularization**.
+
+| Benefit | Why |
+|---|---|
+| Reusable | `mean` works for any list, in any program |
+| Maintainable | A change is made in one place |
+| Readable | `report` reads almost like a sentence |
+| Testable | Check `read_marks` without running everything else |
+| Shareable | Different people can write different modules |
+
+### Scope again
+
+`marks` inside `report` is **local**: it exists only while `report` runs, and has nothing to do with any other variable called `marks`. That is what makes functions safe to combine. A function that depends on **global** variables can be broken by a change somewhere else, so pass in what it needs.
+
+In a game, separate modules might handle input, movement, scoring and drawing. In a school system: students, timetables, reports. Good modules know as little about each other as possible.
+
+</Topic>

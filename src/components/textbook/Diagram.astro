@@ -1,0 +1,101 @@
+---
+/**
+ * A box-and-arrow figure drawn from a short description.
+ * box: [id, x, y, w, h, 'line one\nline two', kind?]   kinds: night, green, plain, ghost, round
+ * edge: [from, to, label?, kind?]                      kinds: line, both, dash
+ */
+type Box = [string, number, number, number, number, string, string?];
+type Edge = [string, string, string?, string?];
+interface Props {
+  w: number;
+  h: number;
+  boxes: Box[];
+  edges?: Edge[];
+  title: string;
+  alt: string;
+  /** Loose labels: [x, y, text]. */
+  notes?: [number, number, string][];
+}
+const { w, h, boxes, edges = [], title, alt, notes = [] } = Astro.props;
+const at = new Map(boxes.map((b) => [b[0], b]));
+const LH = 17;
+
+/** Where the line between two centres leaves box b. */
+function edgePoint(b: Box, tx: number, ty: number) {
+  const [, x, y, bw, bh] = b;
+  const cx = x + bw / 2;
+  const cy = y + bh / 2;
+  // Straight runs where the boxes overlap on one axis.
+  const dx = tx - cx;
+  const dy = ty - cy;
+  if (!dx && !dy) return { x: cx, y: cy };
+  const s = Math.min(dx ? bw / 2 / Math.abs(dx) : Infinity, dy ? bh / 2 / Math.abs(dy) : Infinity);
+  return { x: cx + dx * s, y: cy + dy * s };
+}
+const lines = edges.map(([a, b, label, kind = '']) => {
+  const A = at.get(a);
+  const B = at.get(b);
+  if (!A || !B) throw new Error(`Diagram "${title}": no box ${A ? b : a}`);
+  let ac = { x: A[1] + A[3] / 2, y: A[2] + A[4] / 2 };
+  let bc = { x: B[1] + B[3] / 2, y: B[2] + B[4] / 2 };
+  // Snap near-aligned pairs to a straight horizontal or vertical line.
+  const ox = [Math.max(A[1], B[1]), Math.min(A[1] + A[3], B[1] + B[3])];
+  const oy = [Math.max(A[2], B[2]), Math.min(A[2] + A[4], B[2] + B[4])];
+  if (oy[1] - oy[0] > 12) {
+    const m = (oy[0] + oy[1]) / 2;
+    const l = A[1] < B[1];
+    return { p: { x: l ? A[1] + A[3] : A[1], y: m }, q: { x: l ? B[1] : B[1] + B[3], y: m }, label, kind };
+  }
+  if (ox[1] - ox[0] > 12) {
+    const m = (ox[0] + ox[1]) / 2;
+    const u = A[2] < B[2];
+    return { p: { x: m, y: u ? A[2] + A[4] : A[2] }, q: { x: m, y: u ? B[2] : B[2] + B[4] }, label, kind };
+  }
+  return { p: edgePoint(A, bc.x, bc.y), q: edgePoint(B, ac.x, ac.y), label, kind };
+});
+const mid = `a${Math.abs([...title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7))}`;
+---
+
+<figure class="plate bk-fig">
+  <div class="bk-scroll">
+    <svg viewBox={`0 0 ${w} ${h}`} class="bk-diagram" style={`min-width:${Math.min(w, 560)}px;max-width:${Math.round(w * 1.15)}px`} role="img" aria-label={alt}>
+      <defs>
+        <marker id={mid} viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-head" /></marker>
+      </defs>
+      {
+        lines.map((l) => (
+          <line x1={l.p.x} y1={l.p.y} x2={l.q.x} y2={l.q.y} class:list={['dg-line', { 'is-dash': l.kind.includes('dash') }]} marker-end={l.kind.includes('line') ? undefined : `url(#${mid})`} marker-start={l.kind.includes('both') ? `url(#${mid})` : undefined} />
+        ))
+      }
+      {
+        boxes.map(([, x, y, bw, bh, label, kind = 'plain']) => {
+          const rows = label.split('\n');
+          const y0 = y + bh / 2 - ((rows.length - 1) * LH) / 2 + 5;
+          return (
+            <g class={`dg-${kind}`}>
+              <rect x={x} y={y} width={bw} height={bh} rx={kind === 'round' ? bh / 2 : 9} />
+              {rows.map((r, i) => (
+                <text x={x + bw / 2} y={y0 + i * LH} text-anchor="middle" class:list={[{ 'is-first': i === 0 && rows.length > 1 }]}>{r}</text>
+              ))}
+            </g>
+          );
+        })
+      }
+      {
+        lines.filter((l) => l.label).map((l) => {
+          const x = (l.p.x + l.q.x) / 2;
+          const y = (l.p.y + l.q.y) / 2;
+          const tw = l.label!.length * 6.4 + 8;
+          return (
+            <g class="dg-label">
+              <rect x={x - tw / 2} y={y - 9} width={tw} height="17" rx="4" />
+              <text x={x} y={y + 4} text-anchor="middle">{l.label}</text>
+            </g>
+          );
+        })
+      }
+      {notes.map(([x, y, text]) => <text x={x} y={y} class="dg-note">{text}</text>)}
+    </svg>
+  </div>
+  <figcaption><span>{title}</span></figcaption>
+</figure>

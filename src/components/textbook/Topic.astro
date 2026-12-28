@@ -1,0 +1,16 @@
+---
+/** One syllabus topic as a page card. Title, command term and level come from the data. */
+import { slug, TOPICS } from '../../data/textbook';
+interface Props {
+  code: string;
+}
+const { code } = Astro.props;
+const topic = TOPICS.get(code);
+if (!topic) throw new Error(`Unknown topic ${code}`);
+---
+
+<section id={slug(code)} class:list={['tb-card', 'bk-card', { 'is-hl': topic.hl }]}>
+  <span class="tb-pill">{code} • {topic.term}</span>{topic.hl && <span class="tb-badge bk-hl">HL</span>}
+  <h2 class="tb-h2">{topic.title}</h2>
+  <div class="bk-md"><slot /></div>
+</section>

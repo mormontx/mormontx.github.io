@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from 'astro:content';
+import TextbookLayout from '../../../layouts/TextbookLayout.astro';
+import Topic from '../../../components/textbook/Topic.astro';
+import Code from '../../../components/textbook/Code.astro';
+import Note from '../../../components/textbook/Note.astro';
+import MdTable from '../../../components/textbook/MdTable.astro';
+import Widget from '../../../components/textbook/Widget.astro';
+import Diagram from '../../../components/textbook/Diagram.astro';
+import Practice from '../../../components/textbook/Practice.astro';
+import Tex from '../../../components/lab/Tex.astro';
+import { inline } from '../../../lib/inline';
+import { SECTIONS, sectionHref, slug, unitHref } from '../../../data/textbook';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('textbook');
+  return SECTIONS.flatMap((s, i) => {
+    const entry = entries.find((e) => e.data.section === s.code);
+    if (!entry) return [];
+    return [{ params: { unit: slug(s.unit.code), section: slug(s.code) }, props: { i, entry } }];
+  });
+}
+const { i, entry } = Astro.props;
+const s = SECTIONS[i];
+const prev = SECTIONS[i - 1];
+const next = SECTIONS[i + 1];
+const { Content } = await render(entry);
+
+const think = Object.fromEntries(
+  s.topics.map((t) => {
+    const q = entry.data.think[t.code];
+    if (!q) throw new Error(`${s.code}: no think question for ${t.code}`);
+    return [slug(t.code), { title: `${t.code} · ${t.title}`, items: [{ label: 'Think', text: q }] }];
+  }),
+);
+---
+
+<TextbookLayout title={`${s.code} ${s.title}`} description={entry.data.intro} active={s.unit.theme} unit={s.unit.code} section={s.code} think={think}>
+  <header class="bk-head">
+    <p class="bk-crumb"><a href={unitHref(s.unit.code)}>{s.unit.code} {s.unit.title}</a></p>
+    <span class="tb-pill">Section {s.code}</span>{s.hl && <span class="tb-badge bk-hl">HL only</span>}
+    <h1 class="tb-h1">{s.title}</h1>
+    <p class="tb-lede" set:html={inline(entry.data.intro)} />
+  </header>
+
+  <Content components={{ Topic, Code, Note, Widget, Diagram, Tex, table: MdTable }} />
+
+  <Practice items={entry.data.practice} />
+
+  <section id="terms" class="tb-card">
+    <span class="tb-pill">Key terms</span>
+    <h2 class="tb-h2">Words to know</h2>
+    <dl class="bk-terms">
+      {entry.data.terms.map(([t, d]) => (
+        <div><dt set:html={inline(t)} /><dd set:html={inline(d)} /></div>
+      ))}
+    </dl>
+  </section>
+
+  <nav class="bk-turn" aria-label="Previous and next section">
+    {prev ? <a href={sectionHref(prev.code)}><span>← Previous</span><strong>{prev.code} {prev.title}</strong></a> : <a href="/textbook/"><span>←</span><strong>Cover</strong></a>}
+    {next ? <a href={next.unit === s.unit ? sectionHref(next.code) : unitHref(next.unit.code)} class="is-next"><span>Next →</span><strong>{next.unit === s.unit ? `${next.code} ${next.title}` : `${next.unit.code} ${next.unit.title}`}</strong></a> : <a href="/textbook/glossary/" class="is-next"><span>Next →</span><strong>Glossary</strong></a>}
+  </nav>
+</TextbookLayout>

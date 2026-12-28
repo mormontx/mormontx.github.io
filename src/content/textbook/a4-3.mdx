@@ -1,0 +1,283 @@
+---
+section: A4.3
+intro: "Ten ways to learn from data. For each one, ask the same three things: what goes in, what comes out, and how does it know when it is doing well?"
+terms:
+  - ["Linear regression", "Fitting a straight line to data in order to predict a number."]
+  - ["r²", "The share of the variation in the data that a regression line accounts for, from 0 to 1."]
+  - ["Classification", "Predicting which category something belongs to."]
+  - ["K-nearest neighbours (K-NN)", "Classifying a point by a vote of the k most similar examples."]
+  - ["Decision tree", "A model that classifies by asking a series of questions."]
+  - ["Hyperparameter", "A setting chosen before training, such as k or the depth of a tree."]
+  - ["Precision", "Of those predicted positive, the share that really are."]
+  - ["Recall", "Of those that really are positive, the share that were found."]
+  - ["F1 score", "A single score that balances precision and recall."]
+  - ["Underfitting", "Using a model too simple to capture the pattern."]
+  - ["Clustering", "Grouping similar items without labels."]
+  - ["Association rule", "A rule of the form “if A, then often B”, found in a large data set."]
+  - ["Agent", "In reinforcement learning, the program that chooses the actions."]
+  - ["Policy", "An agent's rule for choosing an action in each state."]
+  - ["Exploration and exploitation", "Trying something new, against using what already works best."]
+  - ["Genetic algorithm", "A search that improves a population of solutions by selection, crossover and mutation."]
+  - ["Fitness function", "A measure of how good a solution is."]
+  - ["Perceptron", "A single artificial neuron: weighted inputs, a bias and an activation function."]
+  - ["Multi-layer perceptron (MLP)", "A network with an input layer, one or more hidden layers and an output layer."]
+  - ["Convolution", "Sliding a small grid of weights over an image to detect a feature."]
+  - ["Pooling", "Shrinking a feature map by keeping only the strongest or average values."]
+think:
+  A4.3.1: "Ice cream sales and drownings rise together. What would a regression line tell you, and what would it not?"
+  A4.3.2: "Would you rather be refused a loan by a decision tree or by a neural network?"
+  A4.3.3: "Which is worse for a cancer test: missing a case, or a false alarm?"
+  A4.3.4: "If nobody labels the groups, who decides what they mean?"
+  A4.3.5: "Is it fair to send more police to an area because a rule found in old data says so?"
+  A4.3.6: "When did you last explore instead of ordering what you always order?"
+  A4.3.7: "Why keep a few bad solutions in the population?"
+  A4.3.8: "What can a hidden layer do that one node cannot?"
+  A4.3.9: "Why would you look for the same small pattern everywhere in a picture?"
+  A4.3.10: "Would you choose a model that is 2% more accurate if nobody could explain it?"
+practice:
+  - { code: "A4.3.1", marks: 3, q: "A model gives `price = 1,900 × area + 24,000`, with r² = 0.81, where area is in square metres. Interpret the three numbers.", a: ["Each extra square metre goes with about 1,900 more in price.", "24,000 is the predicted price for zero area: a mathematical starting point, not a real house.", "The line accounts for about 81% of the variation in price; the rest comes from other things."] }
+  - { code: "A4.3.3", marks: 5, q: "A test on 200 emails gives 40 true positives, 20 false positives, 10 false negatives and 130 true negatives. Calculate accuracy, precision, recall and F1, and comment.", a: ["Accuracy = (40 + 130) ÷ 200 = 85%", "Precision = 40 ÷ 60 ≈ 67%", "Recall = 40 ÷ 50 = 80%", "F1 = 2 × 0.67 × 0.80 ÷ (0.67 + 0.80) ≈ 0.73", "Accuracy looks good because most emails are fine, but a third of those marked as spam were not."] }
+  - { code: "A4.3.6", marks: 4, q: "Describe the exploration versus exploitation trade-off for an agent that chooses which advert to show.", a: ["Exploitation: show the advert that has earned the most clicks so far.", "Exploration: try others, to learn whether one is better.", "Only exploiting may settle on a poor choice for ever.", "Only exploring wastes what has been learned, so most of the time it should exploit and sometimes explore."] }
+  - { code: "A4.3.8", marks: 4, q: "Outline the structure of a multi-layer perceptron.", a: ["An input layer with one node for each feature.", "One or more hidden layers of nodes.", "An output layer that gives the prediction.", "Each connection has a weight; each node adds its weighted inputs and a bias and applies an activation function."] }
+  - { code: "A4.3.9", marks: 4, q: "Describe the roles of the convolutional and pooling layers in a CNN.", a: ["Convolutional layers slide small kernels across the image", "and produce feature maps showing where a pattern, such as an edge, appears.", "Pooling layers shrink the feature maps by keeping the strongest or average values,", "which reduces computation and makes small shifts matter less."] }
+  - { code: "A4.3.10", marks: 4, q: "A bank must be able to explain every refusal. Suggest a suitable model and justify it over a deep neural network.", a: ["A decision tree.", "Each decision can be traced as a series of yes-or-no questions.", "It works well on small tables of data such as loan applications.", "A deep network might be slightly more accurate but could not give a clear reason, which the bank needs."] }
+---
+
+<Topic code="A4.3.1">
+
+**Linear regression** predicts a number. It draws the straight line that best fits the data, the one that makes the squared vertical gaps between line and points as small as possible.
+
+<Tex block tex={String.raw`y = m x + c`} />
+
+- *x* is the **independent** or **predictor** variable: what you know.
+- *y* is the **dependent** or **response** variable: what you want to predict.
+- *m* is the **slope**: how much *y* changes when *x* goes up by 1.
+- *c* is the **intercept**: the prediction when *x* is 0. It may have no real meaning.
+
+<Widget name="regression" title="DRAG THE POINTS" />
+
+**r²** says how well the line fits. At 1, every point is on the line. At 0, the line is no better than always guessing the average.
+
+Be careful in three ways. The line shows that two things go together, not that one causes the other. Predicting far outside your data is guesswork. And a single outlier can swing the whole line, as you can see by dragging one.
+
+</Topic>
+
+<Topic code="A4.3.2">
+
+**Classification** predicts a category. Both methods here learn from labelled examples.
+
+### K-nearest neighbours
+
+To classify something new, find the *k* most similar known examples and let them vote. There is no real training: the data *is* the model.
+
+<Widget name="knn" title="ASK THE NEIGHBOURS" />
+
+K-NN is simple and needs no assumptions, but it is slow with large data sets, because every prediction searches them all. Features must be on the same scale. It is used in **collaborative filtering**: people whose ratings are close to yours liked this film, so you may too.
+
+### Decision trees
+
+A **decision tree** asks one question at a time. During training, the algorithm chooses the question that separates the classes best, then repeats the process in each branch.
+
+<Diagram title="AN INVENTED DECISION TREE FOR A FEVER CLINIC" alt="Temperature over 38? If no, rest at home. If yes: short of breath? If yes, see a doctor now. If no: ill for over three days? If yes, book an appointment. If no, rest at home" w={700} h={330}
+  boxes={[['a',230,10,200,42,'Temperature over 38 °C?','night'],['b',30,96,150,42,'Rest at home','green'],['c',420,96,190,42,'Short of breath?','night'],['d',540,186,150,42,'See a doctor now','green'],['e',280,186,190,42,'Ill for over 3 days?','night'],['f',150,278,150,42,'Rest at home','green'],['g',420,278,170,42,'Book an appointment','green']]}
+  edges={[['a','b','no'],['a','c','yes'],['c','d','yes'],['c','e','no'],['e','f','no'],['e','g','yes']]} />
+
+Its great strength is that a person can follow and check every decision. That is why trees are used to support **medical diagnosis** from symptoms. A tree that grows too deep learns the quirks of its training patients instead of the illness.
+
+</Topic>
+
+<Topic code="A4.3.3">
+
+A model must be judged on data it has **not** seen in training, or it could score full marks by memorizing. Predictions on the test data fall into four groups, laid out in a **confusion matrix**.
+
+| | Predicted positive | Predicted negative |
+|---|---|---|
+| Really positive | True positive (TP) | False negative (FN) |
+| Really negative | False positive (FP) | True negative (TN) |
+
+| Measure | Formula | Asks |
+|---|---|---|
+| Accuracy | (TP + TN) ÷ all | How often is it right? |
+| Precision | TP ÷ (TP + FP) | When it says yes, can I believe it? |
+| Recall | TP ÷ (TP + FN) | Of all the real cases, how many did it find? |
+| F1 score | 2 × precision × recall ÷ (precision + recall) | Is it good at both? |
+
+<Widget name="confusion" title="WHERE TO DRAW THE LINE" />
+
+Accuracy misleads when one class is rare. If 1 person in 100 has a disease, a "test" that always says no is 99% accurate and useless. Then recall matters most. For a spam filter, precision matters more, because losing a real email is worse than seeing some spam.
+
+### Tuning
+
+**Hyperparameters** are settings chosen *before* training: *k* in K-NN, the depth of a tree, the learning rate of a network. **Tuning** means trying several values and keeping the one that does best on separate **validation** data.
+
+| | Training score | New data score | Cause | Cure |
+|---|---|---|---|---|
+| **Underfitting** | Poor | Poor | Model too simple | More flexible model, better features, longer training |
+| Good fit | Good | Nearly as good | | |
+| **Overfitting** | Excellent | Poor | Model too flexible; it learned the noise | Simpler model, more data, stop training earlier |
+
+In K-NN, *k* = 1 overfits, while a huge *k* underfits. Go back to the K-NN figure and see both.
+
+</Topic>
+
+<Topic code="A4.3.4">
+
+**Clustering** puts similar items into groups when nobody has said what the groups are. A common method is **k-means**:
+
+1. Choose *k*, and place *k* centres at random.
+2. **Assign** each item to its nearest centre.
+3. **Move** each centre to the middle of its items.
+4. Repeat 2 and 3 until nothing changes.
+
+<Widget name="kmeans" title="FINDING KINDS OF CUSTOMER" />
+
+A shop can use its purchase records to **segment its customers**: frequent small buyers, rare big spenders, bargain hunters. It can then treat each group differently.
+
+The algorithm always finds *k* groups, whether or not they are really there. A different start can give a different answer. And it returns numbers, not names: a person must look at each group and decide what it means.
+
+</Topic>
+
+<Topic code="A4.3.5">
+
+**Association rules** say "when this appears, that often appears too". Finding them in shopping data is called market basket analysis.
+
+Suppose that out of 10 baskets, 6 contain bread, 5 contain butter, and 4 contain both. How good is the rule **bread → butter**?
+
+| Measure | Calculation | Meaning |
+|---|---|---|
+| Support | 4 ÷ 10 = 40% | How common is the pair? |
+| Confidence | 4 ÷ 6 ≈ 67% | Of those who bought bread, how many bought butter? |
+| Lift | 67% ÷ 50% ≈ 1.33 | How much more likely is butter when there is bread? Over 1 means they go together |
+
+Lift matters. If 90% of all baskets contain milk, "bread → milk" has a high confidence but says nothing interesting.
+
+**Interpreting results.** In crime analysis, a rule might show that areas with much vandalism also have many thefts, which could help police decide where to send officers. But the rule shows only what occurs together, not why. Recorded crime depends on where police were already looking, so acting on the rule can make the pattern stronger and treat some neighbourhoods unfairly. Rules need people to question them.
+
+</Topic>
+
+<Topic code="A4.3.6">
+
+In **reinforcement learning**, an **agent** learns by doing. Nobody shows it right answers. It acts, sees what happens, and is rewarded or penalized.
+
+<Diagram title="AGENT AND ENVIRONMENT" alt="The agent sends an action to the environment, which returns a new state and a reward" w={600} h={170}
+  boxes={[['a',30,50,170,66,'Agent\nfollows its policy','night'],['e',400,50,170,66,'Environment\nroom, game, road','green'],['s',226,10,150,34,'action →','ghost'],['r',226,122,150,34,'← state, reward','ghost']]}
+  edges={[['a','e','','both']]} />
+
+- A **state** is the situation now: where the robot is.
+- An **action** is something it can do: turn left.
+- A **reward** is the score for what happened: +10 for reaching the door, −1 for hitting a wall.
+- A **policy** is the agent's rule for choosing an action in each state. Learning means improving the policy.
+
+The aim is the greatest **cumulative reward**: the total over time, not the biggest prize now. A chess program may give up a piece to win twenty moves later.
+
+### Explore or exploit?
+
+Should the agent use the best action it knows (**exploit**) or try another in case it is better (**explore**)? The figure has four canteen queues, each with a hidden chance of being quick.
+
+<Widget name="bandit" title="FOUR QUEUES, ONE HUNGRY AGENT" />
+
+Try 0%, 10% and 100% exploring. Most systems explore a lot at first, and less as they become more certain.
+
+</Topic>
+
+<Topic code="A4.3.7">
+
+A **genetic algorithm** borrows from evolution to search for a good solution when there are too many possibilities to check. For a round trip of 12 cities there are nearly 20 million different routes. For 25, there are more than all the grains of sand on Earth.
+
+| Step | In evolution | For a route |
+|---|---|---|
+| **Population** | Many individuals | 60 random routes |
+| **Fitness function** | How well suited | How short the route is |
+| **Selection** | The fittest have more young | Shorter routes are chosen as parents more often |
+| **Crossover** | Children inherit from both parents | Part of one route is filled in from another |
+| **Mutation** | Random changes | Two cities swap, or a stretch is reversed |
+| **Evaluation** | Life | Measure the new routes |
+| **Termination** | | Stop after enough generations, or when nothing improves |
+
+<Widget name="genetic" title="THE TRAVELLING SALESPERSON" />
+
+Without mutation, every route soon becomes the same and progress stops. With too much, good routes are broken as fast as they are found.
+
+A genetic algorithm finds a *good* answer, with no promise that it is the *best*. It is used for delivery routes, school timetables, and the shapes of aerials and wings.
+
+</Topic>
+
+<Topic code="A4.3.8">
+
+An **artificial neural network** (ANN) is made of simple connected nodes, loosely inspired by neurons.
+
+### One node: the perceptron
+
+<Diagram title="A SINGLE PERCEPTRON" alt="Inputs x1, x2 and x3 with weights w1, w2 and w3, and a bias, go into a sum, then an activation function, then the output" w={700} h={230}
+  boxes={[['x1',10,14,70,38,'x₁','round'],['x2',10,76,70,38,'x₂','round'],['x3',10,138,70,38,'x₃','round'],['b',150,184,90,36,'bias b'],['s',250,64,130,62,'Sum\nz','night'],['f',440,64,130,62,'Activation\nf(z)','night'],['y',620,76,70,38,'output','green']]}
+  edges={[['x1','s','w₁'],['x2','s','w₂'],['x3','s','w₃'],['b','s'],['s','f'],['f','y']]} />
+
+Each **input** is multiplied by a **weight**, which says how much it matters. The node adds them up together with a **bias**, then applies an **activation function**, which decides how strongly it responds. The result is its **output**.
+
+### Many nodes: the multi-layer perceptron
+
+<Diagram title="A MULTI-LAYER PERCEPTRON" alt="Three input nodes connect to four hidden nodes, which connect to two output nodes" w={640} h={270}
+  boxes={[['i1',30,50,60,38,'x₁','round'],['i2',30,115,60,38,'x₂','round'],['i3',30,180,60,38,'x₃','round'],['h1',280,20,60,38,'','night'],['h2',280,84,60,38,'','night'],['h3',280,148,60,38,'','night'],['h4',280,212,60,38,'','night'],['o1',540,82,70,38,'cat','green'],['o2',540,148,70,38,'dog','green']]}
+  edges={[['i1','h1','','line'],['i1','h2','','line'],['i1','h3','','line'],['i1','h4','','line'],['i2','h1','','line'],['i2','h2','','line'],['i2','h3','','line'],['i2','h4','','line'],['i3','h1','','line'],['i3','h2','','line'],['i3','h3','','line'],['i3','h4','','line'],['h1','o1','','line'],['h2','o1','','line'],['h3','o1','','line'],['h4','o1','','line'],['h1','o2','','line'],['h2','o2','','line'],['h3','o2','','line'],['h4','o2','','line']]}
+  notes={[[30,16,'input layer'],[366,34,'hidden layer'],[534,70,'output layer']]} />
+
+A single perceptron can only draw a straight line between two classes. **Hidden layers** combine many such lines into any shape, so the network can model complex patterns. During training, the network makes a prediction, measures its error, and adjusts every weight a little to reduce it, thousands of times over.
+
+ANNs are used for **classification** (is this a cat?), **regression** (what will this house sell for?) and **pattern recognition** (whose voice is this?).
+
+<Note title="Go further">
+
+[Lab 01](/lab/a4-neural-networks/) lets you set the weights of a node yourself, watch it learn from its mistakes, and train a multi-layer network live.
+
+</Note>
+
+</Topic>
+
+<Topic code="A4.3.9">
+
+An ordinary network treats a picture as a long list of unrelated numbers. A **convolutional neural network** (CNN) keeps the picture as a picture, and looks for small patterns wherever they appear.
+
+<Diagram title="INSIDE A CNN" alt="Input image, convolution and activation, pooling, more convolution and pooling, fully connected layers, output" w={760} h={120}
+  boxes={[['i',6,30,92,58,'Input\nimage','round'],['c',126,30,130,58,'Convolution\n+ activation','night'],['p',284,30,92,58,'Pooling','green'],['c2',404,30,130,58,'Convolution\n+ pooling …','night'],['f',562,30,100,58,'Fully\nconnected'],['o',690,30,64,58,'Output\ncat 0.9','green']]}
+  edges={[['i','c'],['c','p'],['p','c2'],['c2','f'],['f','o']]} />
+
+- A **convolutional layer** slides small grids of weights, called **kernels**, over the image. Each kernel produces a **feature map** showing where its pattern appears.
+- An **activation function**, often ReLU, keeps positive responses and sets the rest to 0.
+- A **pooling layer** shrinks each map, usually keeping the largest value in each 2 × 2 block.
+- **Fully connected layers** at the end combine all the evidence into a decision.
+
+<Widget name="convolution" title="A KERNEL SLIDES OVER AN IMAGE" />
+
+Early layers find edges. The next combine edges into corners and textures, then eyes and wheels, then faces and cars. This is a **spatial hierarchy of features**, and nobody designs it: it is learned.
+
+| Choice | Effect |
+|---|---|
+| More layers | Can learn more complex features, but needs more data and time, and may overfit |
+| Larger kernel | Sees more at once, with more weights to learn |
+| Larger stride | Smaller maps and faster, but detail is missed |
+| Activation function | Without one, stacked layers would act like a single layer. ReLU is fast and trains well |
+| Loss function | Defines "wrong". It measures how far the prediction is from the label, and training reduces it |
+
+For an image *W* wide, a kernel *K* wide and a stride of *S*, the feature map is (*W* − *K*) ÷ *S* + 1 wide. In the figure: (7 − 3) ÷ 1 + 1 = 5.
+
+</Topic>
+
+<Topic code="A4.3.10">
+
+No model is best at everything. The same data given to three algorithms can give three different answers, and the winner on one data set may come last on the next.
+
+| Ask | Why it matters |
+|---|---|
+| What kind of answer do I need? | A number: regression. A category: classification. Groups: clustering. A series of actions: reinforcement learning |
+| How much data is there? | Deep networks need a lot. Trees and regression manage with little |
+| How complex is the pattern? | A straight line will underfit a curve. A deep network will overfit fifty rows |
+| What kind of data is it? | Tables suit trees. Images suit CNNs |
+| Must decisions be explained? | A tree can be read. A deep network cannot |
+| How fast must it be, and on what? | K-NN is slow to predict. A phone has little memory |
+| What does a mistake cost? | Decides whether to judge by precision, recall or something else |
+
+**How to compare fairly.** Use the same training and test data for every model, choose the measure *before* looking at results, and include a very simple model as a baseline. If a neural network beats "always guess the average" by only 1%, it is probably not worth having.
+
+Data changes the result too. A few outliers can ruin a regression and barely affect a tree. If one class is rare, almost every model learns to ignore it, unless you correct for that.
+
+</Topic>

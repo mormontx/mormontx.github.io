@@ -1,0 +1,50 @@
+---
+/**
+ * The Digital Textbook: the lab's tab bar, galaxy panel and Think About It
+ * rail, with the whole syllabus in the left panel. The open unit unfolds to
+ * its sections, and the open section to its topics.
+ */
+import '../styles/book.css';
+import LabLayout, { type Tab, type ThinkGroup } from './LabLayout.astro';
+import BookNav from '../components/textbook/BookNav.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** 'A' or 'B' lights a theme tab. */
+  active: string;
+  unit?: string;
+  section?: string;
+  think?: Record<string, ThinkGroup>;
+}
+const { title, description, active, unit, section, think } = Astro.props;
+
+const tabs: Tab[] = [
+  { key: 'cover', href: '/textbook/', long: 'Digital Textbook', short: 'Book' },
+  { key: 'A', href: '/textbook/a1/', long: 'Theme A · Concepts', short: 'Theme A' },
+  { key: 'B', href: '/textbook/b1/', long: 'Theme B · Problem-solving', short: 'Theme B' },
+  { key: 'glossary', href: '/textbook/glossary/', long: 'Glossary', short: 'Glossary' },
+];
+---
+
+<LabLayout
+  title={title}
+  description={description}
+  active={active}
+  tabs={tabs}
+  sideTitle="Computer Science"
+  sideSub="IB Diploma · Digital Textbook"
+  think={think}
+  footNote="Follows the numbering of the IB DP Computer Science syllabus, first assessment 2027. An independent resource, not produced or endorsed by the International Baccalaureate."
+>
+  <BookNav slot="side" unit={unit} section={section} spy />
+  <details class="bk-menu lg:hidden">
+    <summary>Contents{section ? ` · ${section}` : unit ? ` · ${unit}` : ''}</summary>
+    <BookNav unit={unit} section={section} />
+  </details>
+  <slot />
+</LabLayout>
+
+<script>
+  import '../scripts/textbook.ts';
+</script>

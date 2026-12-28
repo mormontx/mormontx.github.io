@@ -1,0 +1,85 @@
+---
+section: A4.4
+intro: "A system can work exactly as it was designed and still do harm. Both topics here ask you to discuss: to see more than one side, use real cases, and reach a judgement you can defend."
+terms:
+  - ["Algorithmic bias", "Systematic unfairness in the results of an algorithm."]
+  - ["Accountability", "Being answerable for a decision and its effects."]
+  - ["Transparency", "Being open about how a system works and what data it uses."]
+  - ["Informed consent", "Agreeing to something after understanding what it involves."]
+  - ["Misinformation", "False information, whether or not it is meant to deceive."]
+  - ["Digital divide", "The gap between people who have access to technology and people who do not."]
+  - ["Quantum computing", "Computing with quantum effects, which could solve certain problems far faster than ordinary computers."]
+  - ["Augmented reality (AR)", "Adding digital images to the view of the real world."]
+  - ["Virtual reality (VR)", "Replacing the view of the real world with a digital one."]
+think:
+  A4.4.1: "If a model repeats the unfairness of the past accurately, is it accurate?"
+  A4.4.2: "Which rule about technology that seems obvious today would have sounded strange ten years ago?"
+practice:
+  - { code: "A4.4.1", marks: 6, q: "A company trains a model on ten years of its own hiring decisions and uses it to choose which applicants to interview. Discuss the ethical implications.", a: ["It could be quicker and more consistent than tired or hurried people.", "But the model learns past decisions, including any past discrimination, and repeats it at scale.", "Removing gender or ethnicity may not help, because other data such as schools or hobbies can stand in for them.", "Applicants may not know that a model is used, have not agreed to it, and cannot get an explanation.", "It is unclear who is accountable: the company, the developer or the supplier.", "Judgement, for example: acceptable only as an aid, with regular checks for bias and a person making the final decision."] }
+  - { code: "A4.4.2", marks: 4, q: "Explain why ethical guidelines for technology need to be reviewed regularly.", a: ["Technology changes faster than laws and guidelines.", "New abilities create situations the old rules did not foresee, such as generated images of real people.", "What society finds acceptable also changes.", "Without review, people can be harmed in ways that nobody is responsible for preventing."] }
+---
+
+<Topic code="A4.4.1">
+
+| Issue | The question it raises |
+|---|---|
+| Accountability | When a model is wrong, who answers for it: the designer, the owner or the user? |
+| Algorithmic fairness | Does it work equally well for everyone it affects? |
+| Bias | Did the training data leave people out, or record past unfairness? |
+| Consent | Did people agree to their data being used, and for *this*? |
+| Environmental impact | What do training and running it cost in electricity and water? |
+| Privacy | Can it reveal something a person chose not to share? |
+| Security | Could someone steal the data, or trick the model? |
+| Societal impact | Who gains, who loses work, and who decides? |
+| Transparency | Can the people affected find out how a decision was made? |
+
+### Bias in training data
+
+A model has no opinions. It copies the patterns in its data. Bias gets in when:
+
+- some groups are **missing or rare** in the data, so the model works badly for them. Studies of early face-analysis systems found far more errors for darker-skinned women than for lighter-skinned men;
+- the data records **past discrimination**, and the model learns it as if it were the right answer;
+- people who **label** the data bring their own views;
+- a harmless-looking feature **stands in** for a sensitive one, as a postcode can for income or ethnicity.
+
+It can be reduced by collecting better data, testing results separately for each group, involving the people affected, and keeping a person in charge of important decisions. It is rarely removed completely.
+
+### Learning machines and online communication
+
+Recommendation systems choose what billions of people see. They are usually trained to keep people watching, and content that makes people angry or afraid does that well. This raises concerns about:
+
+- **misinformation**, which can spread faster than corrections, and which can now be generated in convincing words, pictures and voices;
+- **bias** in whose posts are shown, hidden or removed;
+- **harassment**, which automatic moderation can catch at scale, though it misses context and sometimes silences the victim;
+- **anonymity**, which protects people who speak out and also people who abuse;
+- **privacy**, when what you write to friends becomes training data.
+
+<Note title="How to discuss" purple>
+
+Name the people affected. Give the benefit and the harm for each. Use a specific case, not "AI could be dangerous". Then say what you conclude, and what would change your mind.
+
+</Note>
+
+</Topic>
+
+<Topic code="A4.4.2">
+
+Computers have moved from desks to pockets, cars, doorbells and bodies. Each step gave us something, and quietly changed what is normal. Guidelines written for one generation of technology seldom fit the next, so they must be **reassessed again and again**. Rules about photographs did not foresee a doorbell that films the street all day, and rules about copying did not foresee a program that can imitate a voice.
+
+| Technology | What it offers | What it puts at risk |
+|---|---|---|
+| Quantum computing | Better simulation of molecules for medicines and materials; faster solutions to some hard problems | Could one day break the public-key encryption in use today; affordable for only a few countries and companies |
+| Augmented reality | Directions, surgery and repairs guided by what you see | Glasses that record everyone nearby, who never agreed |
+| Virtual reality | Training, therapy, visits to places you could not go | Isolation; detailed data about your movements and reactions |
+| Pervasive AI | Translation, accessibility and quicker diagnosis for millions | Constant monitoring; jobs changed or lost; decisions nobody can explain |
+
+Look at each through four lenses:
+
+- **Society.** Does it bring people together, or reduce contact and trust?
+- **Individual rights.** Can you say no, and still take part in school, work and public life?
+- **Privacy.** Who collects what, for how long, and who can buy it?
+- **Equity.** Who can afford it? The **digital divide** means that new benefits often go first to those who already have most, while its costs, such as mining for materials or electronic waste, fall on others.
+
+Technology is not neutral, and it is not fate either. People choose what to build, buy, allow and ban. In your answers, say *who* could act, whether governments, companies, schools or you, and what each could do.
+
+</Topic>
