@@ -14,6 +14,9 @@ export default defineConfig({
       rollupOptions: {
         output: {
           manualChunks(id) {
+            // Tiny helpers that Vite and Rollup add. Left alone they land inside a
+            // vendor file, and every page that uses one downloads all of it.
+            if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) return 'helpers';
             if (
               id.includes('/node_modules/three/') ||
               id.includes('/node_modules/@react-three/')
