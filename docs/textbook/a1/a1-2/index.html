@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>A1.2 Data representation and computer logic · Pedagogical Tectonics</title><meta name="description" content="A chip can tell apart only two states, on and off. This section shows how numbers, words, pictures and sound are all built from that one difference, and how switches wired together can add, compare and decide."><link rel="canonical" href="https://mormontx.github.io/textbook/a1/a1-2/"><meta name="theme-color" content="#1A0F2E"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="preload" as="image" href="/lab/galaxy.jpg"><meta property="og:title" content="A1.2 Data representation and computer logic · Pedagogical Tectonics"><meta property="og:description" content="A chip can tell apart only two states, on and off. This section shows how numbers, words, pictures and sound are all built from that one difference, and how switches wired together can add, compare and decide."><meta property="og:type" content="website"><meta property="og:url" content="https://mormontx.github.io/textbook/a1/a1-2/"><meta property="og:image" content="https://mormontx.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Pedagogical Tectonics"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/_astro/_section_.CbgpjVA0.css">
+<link rel="stylesheet" href="/_astro/about.BbO_5sqG.css">
+<style>@font-face{font-family:Crimson Pro Variable;font-style:normal;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-vietnamese-wght-normal.Djpar-EE.woff2) format("woff2-variations");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:Crimson Pro Variable;font-style:normal;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-latin-ext-wght-normal.4mBZvMWv.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Crimson Pro Variable;font-style:normal;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-latin-wght-normal.C4R2PX-h.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Crimson Pro Variable;font-style:italic;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-vietnamese-wght-italic.Dpzp2Zc3.woff2) format("woff2-variations");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:Crimson Pro Variable;font-style:italic;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-latin-ext-wght-italic.BwehhlXF.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Crimson Pro Variable;font-style:italic;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-latin-wght-italic.CkPs-Rv6.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<link rel="stylesheet" href="/_astro/_section_.CGP5HXIa.css">
+<link rel="stylesheet" href="/_astro/a4-neural-networks.B7SedBff.css"></head> <body class="tb"> <a href="#main" class="tb-skip">Skip to content</a> <header class="tb-tabs"> <nav aria-label="Lab"> <ul> <li> <a href="/textbook/" class="tb-tab"> <span class="max-sm:hidden">Digital Textbook</span> <span class="sm:hidden">Book</span> </a> </li><li> <a href="/textbook/a1/" class="tb-tab is-active" aria-current="page"> <span class="max-sm:hidden">Theme A · Concepts</span> <span class="sm:hidden">Theme A</span> </a> </li><li> <a href="/textbook/b1/" class="tb-tab"> <span class="max-sm:hidden">Theme B · Problem-solving</span> <span class="sm:hidden">Theme B</span> </a> </li><li> <a href="/textbook/glossary/" class="tb-tab"> <span class="max-sm:hidden">Glossary</span> <span class="sm:hidden">Glossary</span> </a> </li> </ul> </nav> </header> <div class="tb-banner lg:hidden" aria-hidden="true"> <p class="tb-galaxy-title">Computer Science</p> <p class="tb-galaxy-sub">IB Diploma · Digital Textbook</p> </div> <div class="tb-frame"> <aside class="tb-side" aria-label="Sections"> <div class="tb-galaxy"> <p class="tb-galaxy-title">Computer Science</p> <p class="tb-galaxy-sub">IB Diploma · Digital Textbook</p> </div> <nav class="tb-side-nav bk-nav" aria-label="Contents of the textbook"> <label class="bk-level"> <input type="checkbox" data-sl-only> <span>Standard level only</span> </label>  <p class="tb-side-topic">Theme A · Concepts of computer science</p> <ol> <li> <a href="/textbook/a1/" class="tb-side-link bk-unit is-open"> <span class="tb-side-num">A1</span> <span class="tb-side-label"> Computer fundamentals  </span> </a> <ol class="bk-sections"> <li> <a href="/textbook/a1/a1-1/" class="tb-side-link bk-section"> <span class="tb-side-num">A1.1</span> <span class="tb-side-label"> Computer hardware and operation  </span> </a>  </li><li> <a href="/textbook/a1/a1-2/" class="tb-side-link bk-section is-open" aria-current="page"> <span class="tb-side-num">A1.2</span> <span class="tb-side-label"> Data representation and computer logic  </span> </a> <ol class="bk-topics"> <li> <a href="/textbook/a1/a1-2/#a1-2-1" class="tb-side-link bk-topic" data-spy="a1-2-1"> <span class="tb-side-num">1</span> <span class="tb-side-label"> Binary, decimal and hexadecimal  </span> </a> </li><li> <a href="/textbook/a1/a1-2/#a1-2-2" class="tb-side-link bk-topic" data-spy="a1-2-2"> <span class="tb-side-num">2</span> <span class="tb-side-label"> Storing everything in binary  </span> </a> </li><li> <a href="/textbook/a1/a1-2/#a1-2-3" class="tb-side-link bk-topic" data-spy="a1-2-3"> <span class="tb-side-num">3</span> <span class="tb-side-label"> Logic gates  </span> </a> </li><li> <a href="/textbook/a1/a1-2/#a1-2-4" class="tb-side-link bk-topic" data-spy="a1-2-4"> <span class="tb-side-num">4</span> <span class="tb-side-label"> Truth tables and Karnaugh maps  </span> </a> </li><li> <a href="/textbook/a1/a1-2/#a1-2-5" class="tb-side-link bk-topic" data-spy="a1-2-5"> <span class="tb-side-num">5</span> <span class="tb-side-label"> Logic diagrams and Boolean algebra  </span> </a> </li> </ol> </li><li> <a href="/textbook/a1/a1-3/" class="tb-side-link bk-section"> <span class="tb-side-num">A1.3</span> <span class="tb-side-label"> Operating systems and control systems  </span> </a>  </li><li class="is-hl"> <a href="/textbook/a1/a1-4/" class="tb-side-link bk-section"> <span class="tb-side-num">A1.4</span> <span class="tb-side-label"> Translation <span class="tb-badge">HL</span> </span> </a>  </li> </ol> </li><li> <a href="/textbook/a2/" class="tb-side-link bk-unit"> <span class="tb-side-num">A2</span> <span class="tb-side-label"> Networks  </span> </a>  </li><li> <a href="/textbook/a3/" class="tb-side-link bk-unit"> <span class="tb-side-num">A3</span> <span class="tb-side-label"> Databases  </span> </a>  </li><li> <a href="/textbook/a4/" class="tb-side-link bk-unit"> <span class="tb-side-num">A4</span> <span class="tb-side-label"> Machine learning  </span> </a>  </li> </ol>  <p class="tb-side-topic">Theme B · Computational thinking and problem-solving</p> <ol> <li> <a href="/textbook/b1/" class="tb-side-link bk-unit"> <span class="tb-side-num">B1</span> <span class="tb-side-label"> Computational thinking  </span> </a>  </li><li> <a href="/textbook/b2/" class="tb-side-link bk-unit"> <span class="tb-side-num">B2</span> <span class="tb-side-label"> Programming  </span> </a>  </li><li> <a href="/textbook/b3/" class="tb-side-link bk-unit"> <span class="tb-side-num">B3</span> <span class="tb-side-label"> Object-oriented programming  </span> </a>  </li><li class="is-hl"> <a href="/textbook/b4/" class="tb-side-link bk-unit"> <span class="tb-side-num">B4</span> <span class="tb-side-label"> Abstract data types <span class="tb-badge">HL</span> </span> </a>  </li> </ol>  <p class="tb-side-topic">More</p> <ol> <li><a href="/textbook/glossary/" class="tb-side-link"><span class="tb-side-label">Glossary</span></a></li> <li><a href="/lab/" class="tb-side-link"><span class="tb-side-label">Labs: neural networks, hardware</span></a></li> </ol> </nav> </aside> <main id="main" class="tb-main has-rail"> <div class="tb-content">   <details class="bk-menu lg:hidden"> <summary>Contents · A1.2</summary> <nav class="tb-side-nav bk-nav" aria-label="Contents of the textbook"> <label class="bk-level"> <input type="checkbox" data-sl-only> <span>Standard level only</span> </label>  <p class="tb-side-topic">Theme A · Concepts of computer science</p> <ol> <li> <a href="/textbook/a1/" class="tb-side-link bk-unit is-open"> <span class="tb-side-num">A1</span> <span class="tb-side-label"> Computer fundamentals  </span> </a> <ol class="bk-sections"> <li> <a href="/textbook/a1/a1-1/" class="tb-side-link bk-section"> <span class="tb-side-num">A1.1</span> <span class="tb-side-label"> Computer hardware and operation  </span> </a>  </li><li> <a href="/textbook/a1/a1-2/" class="tb-side-link bk-section is-open" aria-current="page"> <span class="tb-side-num">A1.2</span> <span class="tb-side-label"> Data representation and computer logic  </span> </a> <ol class="bk-topics"> <li> <a href="/textbook/a1/a1-2/#a1-2-1" class="tb-side-link bk-topic"> <span class="tb-side-num">1</span> <span class="tb-side-label"> Binary, decimal and hexadecimal  </span> </a> </li><li> <a href="/textbook/a1/a1-2/#a1-2-2" class="tb-side-link bk-topic"> <span class="tb-side-num">2</span> <span class="tb-side-label"> Storing everything in binary  </span> </a> </li><li> <a href="/textbook/a1/a1-2/#a1-2-3" class="tb-side-link bk-topic"> <span class="tb-side-num">3</span> <span class="tb-side-label"> Logic gates  </span> </a> </li><li> <a href="/textbook/a1/a1-2/#a1-2-4" class="tb-side-link bk-topic"> <span class="tb-side-num">4</span> <span class="tb-side-label"> Truth tables and Karnaugh maps  </span> </a> </li><li> <a href="/textbook/a1/a1-2/#a1-2-5" class="tb-side-link bk-topic"> <span class="tb-side-num">5</span> <span class="tb-side-label"> Logic diagrams and Boolean algebra  </span> </a> </li> </ol> </li><li> <a href="/textbook/a1/a1-3/" class="tb-side-link bk-section"> <span class="tb-side-num">A1.3</span> <span class="tb-side-label"> Operating systems and control systems  </span> </a>  </li><li class="is-hl"> <a href="/textbook/a1/a1-4/" class="tb-side-link bk-section"> <span class="tb-side-num">A1.4</span> <span class="tb-side-label"> Translation <span class="tb-badge">HL</span> </span> </a>  </li> </ol> </li><li> <a href="/textbook/a2/" class="tb-side-link bk-unit"> <span class="tb-side-num">A2</span> <span class="tb-side-label"> Networks  </span> </a>  </li><li> <a href="/textbook/a3/" class="tb-side-link bk-unit"> <span class="tb-side-num">A3</span> <span class="tb-side-label"> Databases  </span> </a>  </li><li> <a href="/textbook/a4/" class="tb-side-link bk-unit"> <span class="tb-side-num">A4</span> <span class="tb-side-label"> Machine learning  </span> </a>  </li> </ol>  <p class="tb-side-topic">Theme B · Computational thinking and problem-solving</p> <ol> <li> <a href="/textbook/b1/" class="tb-side-link bk-unit"> <span class="tb-side-num">B1</span> <span class="tb-side-label"> Computational thinking  </span> </a>  </li><li> <a href="/textbook/b2/" class="tb-side-link bk-unit"> <span class="tb-side-num">B2</span> <span class="tb-side-label"> Programming  </span> </a>  </li><li> <a href="/textbook/b3/" class="tb-side-link bk-unit"> <span class="tb-side-num">B3</span> <span class="tb-side-label"> Object-oriented programming  </span> </a>  </li><li class="is-hl"> <a href="/textbook/b4/" class="tb-side-link bk-unit"> <span class="tb-side-num">B4</span> <span class="tb-side-label"> Abstract data types <span class="tb-badge">HL</span> </span> </a>  </li> </ol>  <p class="tb-side-topic">More</p> <ol> <li><a href="/textbook/glossary/" class="tb-side-link"><span class="tb-side-label">Glossary</span></a></li> <li><a href="/lab/" class="tb-side-link"><span class="tb-side-label">Labs: neural networks, hardware</span></a></li> </ol> </nav> </details>  <header class="bk-head"> <p class="bk-crumb"><a href="/textbook/a1/">A1 Computer fundamentals</a></p> <span class="tb-pill">Section A1.2</span> <h1 class="tb-h1">Data representation and computer logic</h1> <p class="tb-lede">A chip can tell apart only two states, on and off. This section shows how numbers, words, pictures and sound are all built from that one difference, and how switches wired together can add, compare and decide.</p> </header> <section id="a1-2-1" class="tb-card bk-card"> <span class="tb-pill">A1.2.1 • Describe</span> <h2 class="tb-h2">Binary, decimal and hexadecimal</h2> <div class="bk-md"><p>We count in <strong>decimal</strong>, base 10, where each column is worth ten times the one to its right. <strong>Binary</strong> is base 2: each column is worth twice the one to its right.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="tb-table-wrap bk-table"><table class="tb-table"><thead><tr><th>Column value</th><th>128</th><th>64</th><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr></thead><tbody><tr><td>0100 1101</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr></tbody></table></div><p>So <code>0100 1101</code> is 64 + 8 + 4 + 1 = 77. <strong>Hexadecimal</strong> is base 16. It needs sixteen digits, so after 9 come A (10), B (11), C (12), D (13), E (14) and F (15).</p><figure class="plate bk-fig" data-widget="binary"> <div data-host class="bk-host"><p class="lab-note">Loading the figure…</p></div> <noscript><p class="lab-note">This figure is interactive and needs JavaScript.</p></noscript> <figcaption><span>LIVE — ONE BYTE, FOUR WAYS TO WRITE IT</span></figcaption> </figure><h3 id="converting">Converting</h3><ul>
+<li><strong>Binary to decimal:</strong> add up the column values that hold a 1.</li>
+<li><strong>Decimal to binary:</strong> take away the largest column value that fits, write a 1, and carry on with what is left. For 77: 77 − 64 = 13, 13 − 8 = 5, 5 − 4 = 1, 1 − 1 = 0.</li>
+<li><strong>Binary to hexadecimal:</strong> split into groups of four bits from the right, and write one digit for each group. <code>1110 0101</code> is <code>E5</code>.</li>
+<li><strong>Hexadecimal to binary:</strong> write four bits for each digit.</li>
+<li><strong>Hexadecimal to decimal:</strong> <code>E5</code> is 14 × 16 + 5 = 229.</li>
+</ul><p>Hexadecimal is there for people. <code>E5</code> is easier to read, copy and check than <code>11100101</code>, which is why it is used for colours, memory addresses and network hardware addresses.</p></div> </section>
+<section id="a1-2-2" class="tb-card bk-card"> <span class="tb-pill">A1.2.2 • Explain</span> <h2 class="tb-h2">Storing everything in binary</h2> <div class="bk-md"><p>A pattern of bits means nothing on its own. Meaning comes from an agreed <strong>encoding</strong>. With <em>n</em> bits there are 2ⁿ different patterns, so every extra bit doubles what can be told apart.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="tb-table-wrap bk-table"><table class="tb-table"><thead><tr><th>Data</th><th>How it becomes binary</th><th>What decides its size</th></tr></thead><tbody><tr><td>Integers</td><td>Place value in base 2, in a fixed number of bits</td><td>8 bits give 0 to 255; 32 bits give over 4 billion values</td></tr><tr><td>Characters</td><td>A code number for each character. ASCII uses 7 bits; Unicode covers every writing system and emoji</td><td>UTF-8 uses 1 to 4 bytes for each character</td></tr><tr><td>Strings</td><td>Character codes one after another, with a length or an end marker</td><td>Number of characters</td></tr><tr><td>Images</td><td>A grid of pixels, each stored as amounts of red, green and blue</td><td>Width × height × colour depth</td></tr><tr><td>Audio</td><td>The height of the sound wave, measured many times a second</td><td>Sampling rate × bit depth × channels × seconds</td></tr><tr><td>Video</td><td>A series of images plus sound</td><td>Frames per second × frame size, plus the audio</td></tr></tbody></table></div><p>A worked example: one minute of CD-quality stereo is 44,100 samples a second × 16 bits × 2 channels × 60 seconds = 84,672,000 bits. Divide by 8 for bytes: about <strong>10.6 MB</strong>.</p><p>The encoding affects <strong>storage and retrieval</strong>. More bits for each pixel or sample give better quality, but bigger files that take longer to load and send. That is why images, sound and video are almost always compressed. If a file is read with the wrong encoding, the bits are intact but the text is nonsense.</p></div> </section>
+<section id="a1-2-3" class="tb-card bk-card"> <span class="tb-pill">A1.2.3 • Describe</span> <h2 class="tb-h2">Logic gates</h2> <div class="bk-md"><p>A <strong>logic gate</strong> is a small circuit of transistors that takes one or two binary inputs and gives one binary output. Its rule never changes. Choose a gate and flip its inputs.</p><figure class="plate bk-fig" data-widget="gates"> <div data-host class="bk-host"><p class="lab-note">Loading the figure…</p></div> <noscript><p class="lab-note">This figure is interactive and needs JavaScript.</p></noscript> <figcaption><span>LIVE — SEVEN GATES</span></figcaption> </figure><p>Gates are where <strong>Boolean logic</strong> meets physical hardware: high voltage stands for 1 (true) and low voltage for 0 (false). Wired together they do everything a processor does.</p><ul>
+<li><strong>Arithmetic.</strong> An XOR gate and an AND gate together add two bits: XOR gives the sum and AND gives the carry. This is called a half adder.</li>
+<li><strong>Comparison.</strong> An XNOR gate for each pair of bits tests whether two numbers are equal.</li>
+<li><strong>Control.</strong> An AND gate acts as a tap: data passes only while the control input is 1.</li>
+<li><strong>Memory.</strong> Two NOR gates that feed each other can remember one bit.</li>
+</ul></div> </section>
+<section id="a1-2-4" class="tb-card bk-card"> <span class="tb-pill">A1.2.4 • Construct</span> <h2 class="tb-h2">Truth tables and Karnaugh maps</h2> <div class="bk-md"><p>A <strong>truth table</strong> lists the output for every combination of inputs. With <em>n</em> inputs there are 2ⁿ rows. Count up in binary so that you miss none.</p><p><strong>From a problem to a table.</strong> A greenhouse fan (F) runs when it is hot (H) and dry (D), or whenever the manual switch (M) is on. Add a column for each step:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="tb-table-wrap bk-table"><table class="tb-table"><thead><tr><th>H</th><th>D</th><th>M</th><th>H AND D</th><th>F = (H AND D) OR M</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></tbody></table></div><p><strong>From a table to an expression.</strong> Write one AND term for each row whose output is 1, and join them with OR. Here there are five such rows. That is correct but clumsy, and it can be simplified.</p><h3 id="karnaugh-maps">Karnaugh maps</h3><p>A <strong>Karnaugh map</strong> arranges the same outputs so that neighbouring cells differ in just one input. That is why the columns run 00, 01, <strong>11, 10</strong>.</p><ol>
+<li>Put a 1 in each cell where the output is 1.</li>
+<li>Draw rectangles around the 1s holding 1, 2, 4 or 8 cells. Make them as large as possible. They may overlap, and they may wrap around the edges.</li>
+<li>For each rectangle, keep only the inputs that stay the same throughout it.</li>
+<li>Join the results with OR.</li>
+</ol><p>The map below starts with the greenhouse fan, with A = H, B = D and C = M. Click any cell to change it.</p><figure class="plate bk-fig" data-widget="kmap"> <div data-host class="bk-host"><p class="lab-note">Loading the figure…</p></div> <noscript><p class="lab-note">This figure is interactive and needs JavaScript.</p></noscript> <figcaption><span>LIVE — KARNAUGH MAP</span></figcaption> </figure><p>In the expressions here, letters side by side mean AND, + means OR, and a bar means NOT.</p></div> </section>
+<section id="a1-2-5" class="tb-card bk-card"> <span class="tb-pill">A1.2.5 • Construct</span> <h2 class="tb-h2">Logic diagrams and Boolean algebra</h2> <div class="bk-md"><p>A <strong>logic diagram</strong> shows how gates are connected. Inputs come in on the left, and signals flow to the output on the right. Use the standard symbols from A1.2.3.</p><p>To draw one from an expression, work from the brackets outwards. For <code>F = (H AND D) OR M</code>:</p><ol>
+<li><code>H</code> and <code>D</code> go into an AND gate.</li>
+<li>The output of that gate and <code>M</code> go into an OR gate.</li>
+<li>The output of the OR gate is <code>F</code>.</li>
+</ol><figure class="plate bk-fig"> <div class="bk-scroll"> <svg viewBox="0 0 620 190" class="bk-diagram" style="min-width:560px;max-width:713px" role="img" aria-label="H and D feed an AND gate; its output and M feed an OR gate, giving F"> <defs> <marker id="a1250370842" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-head"></path></marker> </defs> <line x1="64" y1="47" x2="190" y2="47" class="dg-line" marker-end="url(#a1250370842)"></line><line x1="64" y1="89" x2="190" y2="89" class="dg-line" marker-end="url(#a1250370842)"></line><line x1="64" y1="154.8235294117647" x2="390" y2="116.47058823529412" class="dg-line" marker-end="url(#a1250370842)"></line><line x1="300" y1="89" x2="390" y2="89" class="dg-line" marker-end="url(#a1250370842)"></line><line x1="500" y1="110" x2="560" y2="110" class="dg-line" marker-end="url(#a1250370842)"></line> <g class="dg-round"> <rect x="10" y="20" width="54" height="36" rx="18"></rect> <text x="37" y="43" text-anchor="middle">H</text> </g><g class="dg-round"> <rect x="10" y="80" width="54" height="36" rx="18"></rect> <text x="37" y="103" text-anchor="middle">D</text> </g><g class="dg-round"> <rect x="10" y="140" width="54" height="36" rx="18"></rect> <text x="37" y="163" text-anchor="middle">M</text> </g><g class="dg-night"> <rect x="190" y="38" width="110" height="60" rx="9"></rect> <text x="245" y="73" text-anchor="middle">AND</text> </g><g class="dg-night"> <rect x="390" y="80" width="110" height="60" rx="9"></rect> <text x="445" y="115" text-anchor="middle">OR</text> </g><g class="dg-green"> <rect x="560" y="92" width="54" height="36" rx="9"></rect> <text x="587" y="115" text-anchor="middle">F</text> </g> <g class="dg-label"> <rect x="318.6" y="80" width="52.800000000000004" height="17" rx="4"></rect> <text x="345" y="93" text-anchor="middle">H AND D</text> </g>  </svg> </div> <figcaption><span>F = (H AND D) OR M</span></figcaption> </figure><h3 id="simplifying-with-boolean-algebra">Simplifying with Boolean algebra</h3><p>Fewer gates mean a circuit that is cheaper, faster and uses less power. These laws let you rewrite an expression without changing its truth table.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="tb-table-wrap bk-table"><table class="tb-table"><thead><tr><th>Law</th><th>With AND</th><th>With OR</th></tr></thead><tbody><tr><td>Identity</td><td>A AND 1 = A</td><td>A OR 0 = A</td></tr><tr><td>Null</td><td>A AND 0 = 0</td><td>A OR 1 = 1</td></tr><tr><td>Idempotent</td><td>A AND A = A</td><td>A OR A = A</td></tr><tr><td>Complement</td><td>A AND NOT A = 0</td><td>A OR NOT A = 1</td></tr><tr><td>Absorption</td><td>A AND (A OR B) = A</td><td>A OR (A AND B) = A</td></tr><tr><td>Distributive</td><td>A AND (B OR C) = (A AND B) OR (A AND C)</td><td>A OR (B AND C) = (A OR B) AND (A OR C)</td></tr><tr><td>De Morgan</td><td>NOT (A AND B) = NOT A OR NOT B</td><td>NOT (A OR B) = NOT A AND NOT B</td></tr></tbody></table></div><p>An example, one law at a time:</p><ul>
+<li><code>NOT (NOT A OR NOT B) OR (A AND NOT B)</code></li>
+<li><code>= (A AND B) OR (A AND NOT B)</code> by De Morgan</li>
+<li><code>= A AND (B OR NOT B)</code> by the distributive law</li>
+<li><code>= A AND 1 = A</code> by the complement and identity laws</li>
+</ul><p>Six gates have become none. Always check by comparing the truth tables of the first and last lines.</p></div> </section> <section id="practice" class="tb-card bk-practice"> <span class="tb-pill">Practice</span> <h2 class="tb-h2">Check your understanding</h2> <p class="bk-practice-lead">Written for this book in the style of exam questions. Answer on paper first, then open the points a good answer makes.</p> <ol> <li> <p class="bk-q"> <span>Convert the hexadecimal number <code>B6</code> to binary and to decimal.</span> <span class="bk-marks">[3]</span> <a href="/textbook/a1/a1-2/#a1-2-1" class="bk-ref">A1.2.1</a> </p> <details> <summary>Show the answer</summary> <ul><li>B is 1011 and 6 is 0110, so the binary is <code>1011 0110</code>.</li><li>B is 11 in decimal: 11 × 16 + 6</li><li>= 182</li></ul> </details> </li><li> <p class="bk-q"> <span>An image is 800 pixels wide and 600 pixels high with a colour depth of 24 bits. Calculate its uncompressed size in bytes.</span> <span class="bk-marks">[3]</span> <a href="/textbook/a1/a1-2/#a1-2-2" class="bk-ref">A1.2.2</a> </p> <details> <summary>Show the answer</summary> <ul><li>800 × 600 = 480,000 pixels</li><li>24 bits = 3 bytes for each pixel</li><li>480,000 × 3 = 1,440,000 bytes (about 1.44 MB)</li></ul> </details> </li><li> <p class="bk-q"> <span>An alarm sounds (S) when the system is armed (A) and either the door (D) or the window (W) is open. Construct the truth table for S.</span> <span class="bk-marks">[4]</span> <a href="/textbook/a1/a1-2/#a1-2-4" class="bk-ref">A1.2.4</a> </p> <details> <summary>Show the answer</summary> <ul><li>Three inputs, so eight rows.</li><li>S is 0 in the four rows where A = 0.</li><li>With A = 1: D = 0 and W = 0 gives 0;</li><li>the other three rows, (1,0,1), (1,1,0) and (1,1,1), give 1. As an expression: S = A AND (D OR W).</li></ul> </details> </li><li> <p class="bk-q"> <span>Simplify <code>(A AND B) OR (A AND NOT B)</code> using Boolean algebra, naming the laws you use.</span> <span class="bk-marks">[3]</span> <a href="/textbook/a1/a1-2/#a1-2-5" class="bk-ref">A1.2.5</a> </p> <details> <summary>Show the answer</summary> <ul><li>= A AND (B OR NOT B), by the distributive law</li><li>= A AND 1, by the complement law</li><li>= A, by the identity law</li></ul> </details> </li> </ol> </section> <section id="terms" class="tb-card"> <span class="tb-pill">Key terms</span> <h2 class="tb-h2">Words to know</h2> <dl class="bk-terms"> <div><dt>Bit</dt><dd>One binary digit: 0 or 1.</dd></div><div><dt>Byte</dt><dd>Eight bits.</dd></div><div><dt>Hexadecimal</dt><dd>Base 16, using the digits 0 to 9 and A to F. One digit stands for four bits.</dd></div><div><dt>Unicode</dt><dd>A standard that gives every character in every writing system a number.</dd></div><div><dt>Pixel</dt><dd>One dot of a digital image, stored as a colour value.</dd></div><div><dt>Colour depth</dt><dd>The number of bits used for each pixel.</dd></div><div><dt>Sampling rate</dt><dd>How many times a second a sound is measured.</dd></div><div><dt>Bit depth</dt><dd>The number of bits used for each sound sample.</dd></div><div><dt>Logic gate</dt><dd>A circuit that turns one or two binary inputs into one binary output by a fixed rule.</dd></div><div><dt>Truth table</dt><dd>A table listing the output of a circuit for every combination of inputs.</dd></div><div><dt>Boolean expression</dt><dd>An expression built from true-or-false variables and operators such as AND, OR and NOT.</dd></div><div><dt>Karnaugh map</dt><dd>A grid that lays out a truth table so that neighbouring 1s can be grouped to simplify an expression.</dd></div> </dl> </section> <nav class="bk-turn" aria-label="Previous and next section"> <a href="/textbook/a1/a1-1/"><span>← Previous</span><strong>A1.1 Computer hardware and operation</strong></a> <a href="/textbook/a1/a1-3/" class="is-next"><span>Next →</span><strong>A1.3 Operating systems and control systems</strong></a> </nav>   </div> <footer class="tb-foot"> <p> <a href="/">Pedagogical Tectonics</a> · a teaching portfolio by Tuğcan Yıldırım </p> <p class="tb-foot-small">Follows the numbering of the IB DP Computer Science syllabus, first assessment 2027. An independent resource, not produced or endorsed by the International Baccalaureate.</p> </footer> </main> </div> <aside class="tb-rail" data-rail aria-label="Think About It"> <button type="button" class="tb-rail-tab" aria-expanded="false" aria-controls="tb-rail-panel" data-rail-toggle> <span class="tb-rail-text">Think About It</span> <span class="tb-rail-arrow" aria-hidden="true">←</span> </button> <div id="tb-rail-panel" class="tb-rail-panel" hidden> <div class="tb-rail-head"> <p class="tb-rail-title">Think About It</p> <button type="button" class="tb-rail-close" aria-label="Close Think About It" data-rail-close>→</button> </div> <div data-think-for="a1-2-1" hidden> <p class="tb-rail-sub">A1.2.1 · Binary, decimal and hexadecimal</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>Computers never see hexadecimal. So who is it for?</span> </li> </ul> </div><div data-think-for="a1-2-2" hidden> <p class="tb-rail-sub">A1.2.2 · Storing everything in binary</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>The byte 01000001 is stored in memory. Is it the number 65, the letter A or a shade of grey?</span> </li> </ul> </div><div data-think-for="a1-2-3" hidden> <p class="tb-rail-sub">A1.2.3 · Logic gates</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>Every gate can be built from NAND alone. Why might a factory like that?</span> </li> </ul> </div><div data-think-for="a1-2-4" hidden> <p class="tb-rail-sub">A1.2.4 · Truth tables and Karnaugh maps</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>Two circuits have the same truth table but different gates. Which would you build?</span> </li> </ul> </div><div data-think-for="a1-2-5" hidden> <p class="tb-rail-sub">A1.2.5 · Logic diagrams and Boolean algebra</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>What do you gain by removing one gate from a circuit that will be copied a billion times?</span> </li> </ul> </div> <p class="tb-rail-foot">The questions follow the section you are reading.</p> </div> </aside> <script type="module">const u=[...document.querySelectorAll("[data-spy]")],a=u.map(t=>document.getElementById(t.dataset.spy??"")).filter(t=>!!t),l=[...document.querySelectorAll("[data-think-for]")];let f="";const c=()=>{if(!a.length)return;const t=window.innerHeight*.3;let i=a[0].id;for(const e of a)e.getBoundingClientRect().top<=t&&(i=e.id);if(i===f)return;f=i;for(const e of u)e.dataset.spy===i?e.setAttribute("aria-current","location"):e.removeAttribute("aria-current");let s=!1;for(const e of l)e.hidden=e.dataset.thinkFor!==i,s||=!e.hidden;if(!s&&l.length){const n=a.slice(0,a.findIndex(o=>o.id===i)+1).reverse().map(o=>l.find(g=>g.dataset.thinkFor===o.id)).find(Boolean);n&&(n.hidden=!1)}};let d=!1;window.addEventListener("scroll",()=>{d||(d=!0,requestAnimationFrame(()=>{d=!1,c()}))},{passive:!0});window.addEventListener("resize",c);c();const r=document.querySelector("[data-rail]");if(r){const t=r.querySelector("[data-rail-toggle]"),i=r.querySelector("#tb-rail-panel"),s=r.querySelector("[data-rail-close]"),e=n=>{r.classList.toggle("is-open",n),t.setAttribute("aria-expanded",String(n)),t.hidden=n,i.hidden=!n,(n?s:t).focus({preventScroll:!0})};t.addEventListener("click",()=>e(!0)),s.addEventListener("click",()=>e(!1)),r.addEventListener("keydown",n=>{n.key==="Escape"&&r.classList.contains("is-open")&&e(!1)})}</script> </body> </html> <script type="module" src="/_astro/TextbookLayout.astro_astro_type_script_index_0_lang.CGleacql.js"></script>

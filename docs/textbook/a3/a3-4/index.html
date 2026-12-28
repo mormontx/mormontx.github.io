@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>A3.4 Alternative databases and data warehouses · Pedagogical Tectonics</title><meta name="description" content="Relational tables are not the answer to every question. This section looks at databases built for scale, for maps and for speed, at warehouses built for looking back over years, and at data spread across the world."><link rel="canonical" href="https://mormontx.github.io/textbook/a3/a3-4/"><meta name="theme-color" content="#1A0F2E"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="preload" as="image" href="/lab/galaxy.jpg"><meta property="og:title" content="A3.4 Alternative databases and data warehouses · Pedagogical Tectonics"><meta property="og:description" content="Relational tables are not the answer to every question. This section looks at databases built for scale, for maps and for speed, at warehouses built for looking back over years, and at data spread across the world."><meta property="og:type" content="website"><meta property="og:url" content="https://mormontx.github.io/textbook/a3/a3-4/"><meta property="og:image" content="https://mormontx.github.io/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Pedagogical Tectonics"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow"><link rel="stylesheet" href="/_astro/_section_.CbgpjVA0.css">
+<link rel="stylesheet" href="/_astro/about.BbO_5sqG.css">
+<style>@font-face{font-family:Crimson Pro Variable;font-style:normal;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-vietnamese-wght-normal.Djpar-EE.woff2) format("woff2-variations");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:Crimson Pro Variable;font-style:normal;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-latin-ext-wght-normal.4mBZvMWv.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Crimson Pro Variable;font-style:normal;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-latin-wght-normal.C4R2PX-h.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Crimson Pro Variable;font-style:italic;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-vietnamese-wght-italic.Dpzp2Zc3.woff2) format("woff2-variations");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}@font-face{font-family:Crimson Pro Variable;font-style:italic;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-latin-ext-wght-italic.BwehhlXF.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Crimson Pro Variable;font-style:italic;font-display:swap;font-weight:200 900;src:url(/_astro/crimson-pro-latin-wght-italic.CkPs-Rv6.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+<link rel="stylesheet" href="/_astro/_section_.CGP5HXIa.css">
+<link rel="stylesheet" href="/_astro/a4-neural-networks.B7SedBff.css"></head> <body class="tb"> <a href="#main" class="tb-skip">Skip to content</a> <header class="tb-tabs"> <nav aria-label="Lab"> <ul> <li> <a href="/textbook/" class="tb-tab"> <span class="max-sm:hidden">Digital Textbook</span> <span class="sm:hidden">Book</span> </a> </li><li> <a href="/textbook/a1/" class="tb-tab is-active" aria-current="page"> <span class="max-sm:hidden">Theme A · Concepts</span> <span class="sm:hidden">Theme A</span> </a> </li><li> <a href="/textbook/b1/" class="tb-tab"> <span class="max-sm:hidden">Theme B · Problem-solving</span> <span class="sm:hidden">Theme B</span> </a> </li><li> <a href="/textbook/glossary/" class="tb-tab"> <span class="max-sm:hidden">Glossary</span> <span class="sm:hidden">Glossary</span> </a> </li> </ul> </nav> </header> <div class="tb-banner lg:hidden" aria-hidden="true"> <p class="tb-galaxy-title">Computer Science</p> <p class="tb-galaxy-sub">IB Diploma · Digital Textbook</p> </div> <div class="tb-frame"> <aside class="tb-side" aria-label="Sections"> <div class="tb-galaxy"> <p class="tb-galaxy-title">Computer Science</p> <p class="tb-galaxy-sub">IB Diploma · Digital Textbook</p> </div> <nav class="tb-side-nav bk-nav" aria-label="Contents of the textbook"> <label class="bk-level"> <input type="checkbox" data-sl-only> <span>Standard level only</span> </label>  <p class="tb-side-topic">Theme A · Concepts of computer science</p> <ol> <li> <a href="/textbook/a1/" class="tb-side-link bk-unit"> <span class="tb-side-num">A1</span> <span class="tb-side-label"> Computer fundamentals  </span> </a>  </li><li> <a href="/textbook/a2/" class="tb-side-link bk-unit"> <span class="tb-side-num">A2</span> <span class="tb-side-label"> Networks  </span> </a>  </li><li> <a href="/textbook/a3/" class="tb-side-link bk-unit is-open"> <span class="tb-side-num">A3</span> <span class="tb-side-label"> Databases  </span> </a> <ol class="bk-sections"> <li> <a href="/textbook/a3/a3-1/" class="tb-side-link bk-section"> <span class="tb-side-num">A3.1</span> <span class="tb-side-label"> Database fundamentals  </span> </a>  </li><li> <a href="/textbook/a3/a3-2/" class="tb-side-link bk-section"> <span class="tb-side-num">A3.2</span> <span class="tb-side-label"> Database design  </span> </a>  </li><li> <a href="/textbook/a3/a3-3/" class="tb-side-link bk-section"> <span class="tb-side-num">A3.3</span> <span class="tb-side-label"> Database programming  </span> </a>  </li><li class="is-hl"> <a href="/textbook/a3/a3-4/" class="tb-side-link bk-section is-open" aria-current="page"> <span class="tb-side-num">A3.4</span> <span class="tb-side-label"> Alternative databases and data warehouses <span class="tb-badge">HL</span> </span> </a> <ol class="bk-topics"> <li class="is-hl"> <a href="/textbook/a3/a3-4/#a3-4-1" class="tb-side-link bk-topic" data-spy="a3-4-1"> <span class="tb-side-num">1</span> <span class="tb-side-label"> Beyond the relational model  </span> </a> </li><li class="is-hl"> <a href="/textbook/a3/a3-4/#a3-4-2" class="tb-side-link bk-topic" data-spy="a3-4-2"> <span class="tb-side-num">2</span> <span class="tb-side-label"> Data warehouses  </span> </a> </li><li class="is-hl"> <a href="/textbook/a3/a3-4/#a3-4-3" class="tb-side-link bk-topic" data-spy="a3-4-3"> <span class="tb-side-num">3</span> <span class="tb-side-label"> OLAP and data mining  </span> </a> </li><li class="is-hl"> <a href="/textbook/a3/a3-4/#a3-4-4" class="tb-side-link bk-topic" data-spy="a3-4-4"> <span class="tb-side-num">4</span> <span class="tb-side-label"> Distributed databases  </span> </a> </li> </ol> </li> </ol> </li><li> <a href="/textbook/a4/" class="tb-side-link bk-unit"> <span class="tb-side-num">A4</span> <span class="tb-side-label"> Machine learning  </span> </a>  </li> </ol>  <p class="tb-side-topic">Theme B · Computational thinking and problem-solving</p> <ol> <li> <a href="/textbook/b1/" class="tb-side-link bk-unit"> <span class="tb-side-num">B1</span> <span class="tb-side-label"> Computational thinking  </span> </a>  </li><li> <a href="/textbook/b2/" class="tb-side-link bk-unit"> <span class="tb-side-num">B2</span> <span class="tb-side-label"> Programming  </span> </a>  </li><li> <a href="/textbook/b3/" class="tb-side-link bk-unit"> <span class="tb-side-num">B3</span> <span class="tb-side-label"> Object-oriented programming  </span> </a>  </li><li class="is-hl"> <a href="/textbook/b4/" class="tb-side-link bk-unit"> <span class="tb-side-num">B4</span> <span class="tb-side-label"> Abstract data types <span class="tb-badge">HL</span> </span> </a>  </li> </ol>  <p class="tb-side-topic">More</p> <ol> <li><a href="/textbook/glossary/" class="tb-side-link"><span class="tb-side-label">Glossary</span></a></li> <li><a href="/lab/" class="tb-side-link"><span class="tb-side-label">Labs: neural networks, hardware</span></a></li> </ol> </nav> </aside> <main id="main" class="tb-main has-rail"> <div class="tb-content">   <details class="bk-menu lg:hidden"> <summary>Contents · A3.4</summary> <nav class="tb-side-nav bk-nav" aria-label="Contents of the textbook"> <label class="bk-level"> <input type="checkbox" data-sl-only> <span>Standard level only</span> </label>  <p class="tb-side-topic">Theme A · Concepts of computer science</p> <ol> <li> <a href="/textbook/a1/" class="tb-side-link bk-unit"> <span class="tb-side-num">A1</span> <span class="tb-side-label"> Computer fundamentals  </span> </a>  </li><li> <a href="/textbook/a2/" class="tb-side-link bk-unit"> <span class="tb-side-num">A2</span> <span class="tb-side-label"> Networks  </span> </a>  </li><li> <a href="/textbook/a3/" class="tb-side-link bk-unit is-open"> <span class="tb-side-num">A3</span> <span class="tb-side-label"> Databases  </span> </a> <ol class="bk-sections"> <li> <a href="/textbook/a3/a3-1/" class="tb-side-link bk-section"> <span class="tb-side-num">A3.1</span> <span class="tb-side-label"> Database fundamentals  </span> </a>  </li><li> <a href="/textbook/a3/a3-2/" class="tb-side-link bk-section"> <span class="tb-side-num">A3.2</span> <span class="tb-side-label"> Database design  </span> </a>  </li><li> <a href="/textbook/a3/a3-3/" class="tb-side-link bk-section"> <span class="tb-side-num">A3.3</span> <span class="tb-side-label"> Database programming  </span> </a>  </li><li class="is-hl"> <a href="/textbook/a3/a3-4/" class="tb-side-link bk-section is-open" aria-current="page"> <span class="tb-side-num">A3.4</span> <span class="tb-side-label"> Alternative databases and data warehouses <span class="tb-badge">HL</span> </span> </a> <ol class="bk-topics"> <li class="is-hl"> <a href="/textbook/a3/a3-4/#a3-4-1" class="tb-side-link bk-topic"> <span class="tb-side-num">1</span> <span class="tb-side-label"> Beyond the relational model  </span> </a> </li><li class="is-hl"> <a href="/textbook/a3/a3-4/#a3-4-2" class="tb-side-link bk-topic"> <span class="tb-side-num">2</span> <span class="tb-side-label"> Data warehouses  </span> </a> </li><li class="is-hl"> <a href="/textbook/a3/a3-4/#a3-4-3" class="tb-side-link bk-topic"> <span class="tb-side-num">3</span> <span class="tb-side-label"> OLAP and data mining  </span> </a> </li><li class="is-hl"> <a href="/textbook/a3/a3-4/#a3-4-4" class="tb-side-link bk-topic"> <span class="tb-side-num">4</span> <span class="tb-side-label"> Distributed databases  </span> </a> </li> </ol> </li> </ol> </li><li> <a href="/textbook/a4/" class="tb-side-link bk-unit"> <span class="tb-side-num">A4</span> <span class="tb-side-label"> Machine learning  </span> </a>  </li> </ol>  <p class="tb-side-topic">Theme B · Computational thinking and problem-solving</p> <ol> <li> <a href="/textbook/b1/" class="tb-side-link bk-unit"> <span class="tb-side-num">B1</span> <span class="tb-side-label"> Computational thinking  </span> </a>  </li><li> <a href="/textbook/b2/" class="tb-side-link bk-unit"> <span class="tb-side-num">B2</span> <span class="tb-side-label"> Programming  </span> </a>  </li><li> <a href="/textbook/b3/" class="tb-side-link bk-unit"> <span class="tb-side-num">B3</span> <span class="tb-side-label"> Object-oriented programming  </span> </a>  </li><li class="is-hl"> <a href="/textbook/b4/" class="tb-side-link bk-unit"> <span class="tb-side-num">B4</span> <span class="tb-side-label"> Abstract data types <span class="tb-badge">HL</span> </span> </a>  </li> </ol>  <p class="tb-side-topic">More</p> <ol> <li><a href="/textbook/glossary/" class="tb-side-link"><span class="tb-side-label">Glossary</span></a></li> <li><a href="/lab/" class="tb-side-link"><span class="tb-side-label">Labs: neural networks, hardware</span></a></li> </ol> </nav> </details>  <header class="bk-head"> <p class="bk-crumb"><a href="/textbook/a3/">A3 Databases</a></p> <span class="tb-pill">Section A3.4</span><span class="tb-badge bk-hl">HL only</span> <h1 class="tb-h1">Alternative databases and data warehouses</h1> <p class="tb-lede">Relational tables are not the answer to every question. This section looks at databases built for scale, for maps and for speed, at warehouses built for looking back over years, and at data spread across the world.</p> </header> <aside class="tb-callout bk-sl-note" data-hl-page> <p>This is studied at higher level only. You have <strong>Standard level only</strong> ticked, so it is not in your panel.</p> </aside><section id="a3-4-1" class="tb-card bk-card is-hl"> <span class="tb-pill">A3.4.1 • Outline</span><span class="tb-badge bk-hl">HL</span> <h2 class="tb-h2">Beyond the relational model</h2> <div class="bk-md">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="tb-table-wrap bk-table"><table class="tb-table"><thead><tr><th>Type</th><th>How it stores data</th><th>Strengths</th><th>Used for</th></tr></thead><tbody><tr><td>NoSQL</td><td>Documents, key–value pairs, wide columns or graphs. No fixed schema</td><td>Grows across many cheap machines; structure can vary from record to record</td><td>Social media posts, product catalogues, live feeds</td></tr><tr><td>Cloud</td><td>Any model, run by a provider and rented</td><td>No hardware; grows on demand; backups are managed for you</td><td>SaaS products, start-ups, managed services</td></tr><tr><td>Spatial</td><td>Points, lines and shapes, with special indexes</td><td>Answers “nearest”, “inside” and “how far?”</td><td>Geographic information systems (GIS), delivery routes</td></tr><tr><td>In-memory</td><td>In RAM, with copies saved to disk</td><td>Extremely fast</td><td>Real-time analytics, shopping carts, game leaderboards</td></tr></tbody></table></div><p>A NoSQL document might look like this:</p><pre class="astro-code tb-night" style="background-color:#1a0f2e;color:#e9e0f7;overflow-x:auto" tabindex="0" data-language="json"><code><span class="line"><span style="color:#CBB8EA">{</span><span style="color:#CBB8EA"> &quot;</span><span style="color:#8FE3FF">user</span><span style="color:#CBB8EA">&quot;</span><span style="color:#CBB8EA">:</span><span style="color:#B9F6A5"> &quot;ana&quot;</span><span style="color:#CBB8EA">,</span><span style="color:#CBB8EA"> &quot;</span><span style="color:#8FE3FF">text</span><span style="color:#CBB8EA">&quot;</span><span style="color:#CBB8EA">:</span><span style="color:#B9F6A5"> &quot;Sunrise!&quot;</span><span style="color:#CBB8EA">,</span><span style="color:#CBB8EA"> &quot;</span><span style="color:#8FE3FF">photos</span><span style="color:#CBB8EA">&quot;</span><span style="color:#CBB8EA">:</span><span style="color:#CBB8EA"> [</span><span style="color:#B9F6A5">&quot;a.jpg&quot;</span><span style="color:#CBB8EA">],</span><span style="color:#CBB8EA"> &quot;</span><span style="color:#8FE3FF">likes</span><span style="color:#CBB8EA">&quot;</span><span style="color:#CBB8EA">:</span><span style="color:#FFD479"> 214</span><span style="color:#CBB8EA"> }</span></span></code></pre><p>The next document could have a video, or no photos, and nothing would need redesigning. In exchange, the database will not stop you storing nonsense, and joins and ACID guarantees may be weaker.</p><p>One system often uses several. An online shop may keep orders in a relational database, its product catalogue in a NoSQL one, and shopping carts in memory.</p></div> </section>
+<section id="a3-4-2" class="tb-card bk-card is-hl"> <span class="tb-pill">A3.4.2 • Explain</span><span class="tb-badge bk-hl">HL</span> <h2 class="tb-h2">Data warehouses</h2> <div class="bk-md"><p>The database that runs a business holds <em>now</em>: today’s stock, this week’s orders. Questions about the past five years would slow it down, and much of the history is gone. A <strong>data warehouse</strong> is a separate store built for those questions.</p><figure class="plate bk-fig"> <div class="bk-scroll"> <svg viewBox="0 0 740 210" class="bk-diagram" style="min-width:560px;max-width:851px" role="img" aria-label="Sales, web and stock systems are extracted, transformed and loaded into a warehouse used for reports, OLAP and data mining"> <defs> <marker id="a940084972" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-head"></path></marker> </defs> <line x1="130" y1="54.97674418604651" x2="210" y2="80.27906976744185" class="dg-line" marker-end="url(#a940084972)"></line><line x1="130" y1="104" x2="210" y2="104" class="dg-line" marker-end="url(#a940084972)"></line><line x1="130" y1="153.02325581395348" x2="210" y2="127.72093023255815" class="dg-line" marker-end="url(#a940084972)"></line><line x1="360" y1="104" x2="430" y2="104" class="dg-line" marker-end="url(#a940084972)"></line><line x1="560" y1="79.44444444444444" x2="620" y2="56.77777777777778" class="dg-line" marker-end="url(#a940084972)"></line><line x1="560" y1="104" x2="620" y2="104" class="dg-line" marker-end="url(#a940084972)"></line><line x1="560" y1="128.55555555555554" x2="620" y2="151.22222222222223" class="dg-line" marker-end="url(#a940084972)"></line> <g class="dg-round"> <rect x="10" y="14" width="120" height="44" rx="22"></rect> <text x="70" y="41" text-anchor="middle">Sales system</text> </g><g class="dg-round"> <rect x="10" y="82" width="120" height="44" rx="22"></rect> <text x="70" y="109" text-anchor="middle">Website logs</text> </g><g class="dg-round"> <rect x="10" y="150" width="120" height="44" rx="22"></rect> <text x="70" y="177" text-anchor="middle">Stock system</text> </g><g class="dg-night"> <rect x="210" y="70" width="150" height="68" rx="9"></rect> <text x="285" y="100.5" text-anchor="middle" class="is-first">Extract</text><text x="285" y="117.5" text-anchor="middle">transform, load</text> </g><g class="dg-green"> <rect x="430" y="60" width="130" height="88" rx="9"></rect> <text x="495" y="100.5" text-anchor="middle" class="is-first">Data warehouse</text><text x="495" y="117.5" text-anchor="middle">years of history</text> </g><g class="dg-plain"> <rect x="620" y="14" width="110" height="44" rx="9"></rect> <text x="675" y="41" text-anchor="middle">Reports</text> </g><g class="dg-plain"> <rect x="620" y="82" width="110" height="44" rx="9"></rect> <text x="675" y="109" text-anchor="middle">OLAP</text> </g><g class="dg-plain"> <rect x="620" y="150" width="110" height="44" rx="9"></rect> <text x="675" y="177" text-anchor="middle">Data mining</text> </g>   </svg> </div> <figcaption><span>FILLING A DATA WAREHOUSE</span></figcaption> </figure>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="tb-table-wrap bk-table"><table class="tb-table"><thead><tr><th>Property</th><th>Meaning</th><th>Why it helps</th></tr></thead><tbody><tr><td>Subject-oriented</td><td>Organized around topics such as customers or sales, not around programs</td><td>Analysts find what they need</td></tr><tr><td>Integrated</td><td>Data from different systems is made consistent: one currency, one spelling, one date format</td><td>Figures can be compared</td></tr><tr><td>Time-variant</td><td>Every record belongs to a moment, and years are kept</td><td>Trends become visible</td></tr><tr><td>Non-volatile</td><td>Data is not changed or deleted once loaded</td><td>Reports can be repeated and trusted</td></tr><tr><td>Append-only</td><td>New data is added after the old</td><td>Loading is quick, and history is safe</td></tr><tr><td>Optimized for queries</td><td>Denormalized, indexed and pre-summarized</td><td>Questions over billions of rows finish in seconds</td></tr></tbody></table></div><p>This is the basis of <strong>business intelligence</strong>: decisions made from evidence about the whole organization over time.</p></div> </section>
+<section id="a3-4-3" class="tb-card bk-card is-hl"> <span class="tb-pill">A3.4.3 • Explain</span><span class="tb-badge bk-hl">HL</span> <h2 class="tb-h2">OLAP and data mining</h2> <div class="bk-md"><p><strong>Online analytical processing</strong> (OLAP) lets people explore a warehouse along several <strong>dimensions</strong> at once, such as product, place and time. Picture the data as a cube.</p><ul>
+<li><strong>Slice:</strong> fix one dimension. Only March.</li>
+<li><strong>Dice:</strong> choose a smaller block. Coffee and tea, in two cities, in spring.</li>
+<li><strong>Drill down:</strong> more detail. From year to month to day.</li>
+<li><strong>Roll up:</strong> less detail. From city to country.</li>
+<li><strong>Pivot:</strong> turn the table round to compare differently.</li>
+</ul><p>With OLAP, a person asks the questions. With <strong>data mining</strong>, algorithms look for patterns that nobody thought to ask about.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="tb-table-wrap bk-table"><table class="tb-table"><thead><tr><th>Technique</th><th>Finds</th><th>Example</th></tr></thead><tbody><tr><td>Classification</td><td>Which known category something belongs to</td><td>Is this loan likely to be repaid?</td></tr><tr><td>Clustering</td><td>Natural groups, with no labels given</td><td>Kinds of customer</td></tr><tr><td>Regression</td><td>A number, predicted from others</td><td>Next month’s sales</td></tr><tr><td>Association rule discovery</td><td>Things that occur together</td><td>People who buy pasta often buy sauce</td></tr><tr><td>Sequential pattern discovery</td><td>Things that follow each other in time</td><td>A new phone, then a case, then headphones</td></tr><tr><td>Anomaly detection</td><td>What does not fit the pattern</td><td>A card used in two countries within an hour</td></tr></tbody></table></div><p>These are the methods of <a href="/textbook/a4/a4-3/">A4.3 Machine learning approaches</a>, applied to business data. A pattern is only a starting point. Two things that happen together need not cause each other, and someone still has to decide what is worth acting on, and what is fair.</p></div> </section>
+<section id="a3-4-4" class="tb-card bk-card is-hl"> <span class="tb-pill">A3.4.4 • Describe</span><span class="tb-badge bk-hl">HL</span> <h2 class="tb-h2">Distributed databases</h2> <div class="bk-md"><p>A <strong>distributed database</strong> looks like one database, but is stored on many computers, perhaps on several continents. The challenge is to keep it <strong>consistent</strong>: if someone in Lima changes a record, what does someone in Oslo see a moment later?</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="tb-table-wrap bk-table"><table class="tb-table"><thead><tr><th>Feature</th><th>What it provides</th></tr></thead><tbody><tr><td>Partitioning</td><td>Each computer holds part of the data, so the work is shared</td></tr><tr><td>Replication</td><td>Copies on several computers, for speed and safety</td></tr><tr><td>Distribution transparency</td><td>Users do not need to know that the data is divided</td></tr><tr><td>Location transparency</td><td>Users do not need to know where it is</td></tr><tr><td>Global query processing</td><td>One query can gather data from many sites</td></tr><tr><td>Concurrency control</td><td>Users in different places cannot spoil each other’s changes</td></tr><tr><td>Data consistency</td><td>Copies agree, at once or after a short delay</td></tr><tr><td>Fault tolerance</td><td>If one site fails, others carry on</td></tr><tr><td>Scalability</td><td>Add computers to add capacity</td></tr><tr><td>Data security</td><td>Protection at every site and on every link between them</td></tr></tbody></table></div><p><strong>ACID across a network</strong> is harder. A transaction may touch several computers, and all of them must commit or none. A common method has two phases: a coordinator first asks every site, “Are you ready?” Only if all say yes does it tell them to commit. This is safe, but the slowest site or a broken link holds everyone up.</p><p>So designers choose. A bank waits for every copy to agree. A social network may show slightly old “likes” for a second or two, in exchange for speed and for staying available when a link fails.</p></div> </section> <section id="practice" class="tb-card bk-practice"> <span class="tb-pill">Practice</span> <h2 class="tb-h2">Check your understanding</h2> <p class="bk-practice-lead">Written for this book in the style of exam questions. Answer on paper first, then open the points a good answer makes.</p> <ol> <li class="is-hl"> <p class="bk-q"> <span>A company runs a map app that finds the nearest charging point. Suggest a suitable type of database and justify your choice.</span> <span class="bk-marks">[4]</span> <a href="/textbook/a3/a3-4/#a3-4-1" class="bk-ref">A3.4.1</a> </p> <details> <summary>Show the answer</summary> <ul><li>A spatial database.</li><li>It has data types for points, lines and areas.</li><li>It can calculate distances and answer “nearest” and “within 5 km” queries directly.</li><li>Spatial indexes make this fast, where an ordinary table would compare every row.</li></ul> </details> </li><li class="is-hl"> <p class="bk-q"> <span>Explain what is meant by saying that a data warehouse is *time-variant* and *non-volatile*.</span> <span class="bk-marks">[4]</span> <a href="/textbook/a3/a3-4/#a3-4-2" class="bk-ref">A3.4.2</a> </p> <details> <summary>Show the answer</summary> <ul><li>Time-variant: each record is linked to a point in time and years of history are kept,</li><li>so trends can be studied.</li><li>Non-volatile: data is added but not changed or deleted,</li><li>so the same report gives the same result whenever it is run.</li></ul> </details> </li><li class="is-hl"> <p class="bk-q"> <span>Explain the difference between partitioning and replication, giving one benefit of each.</span> <span class="bk-marks">[4]</span> <a href="/textbook/a3/a3-4/#a3-4-4" class="bk-ref">A3.4.4</a> </p> <details> <summary>Show the answer</summary> <ul><li>Partitioning splits data so that each computer holds a different part.</li><li>Benefit: work is shared, so the system can grow.</li><li>Replication keeps copies of the same data on several computers.</li><li>Benefit: if one fails, another can answer (and users can be served from nearby).</li></ul> </details> </li> </ol> </section> <section id="terms" class="tb-card"> <span class="tb-pill">Key terms</span> <h2 class="tb-h2">Words to know</h2> <dl class="bk-terms"> <div><dt>NoSQL</dt><dd>Databases that do not use the relational model, often with a flexible structure.</dd></div><div><dt>Spatial database</dt><dd>A database that stores locations and shapes, and can answer questions about distance and area.</dd></div><div><dt>In-memory database</dt><dd>A database that keeps its data in RAM for speed.</dd></div><div><dt>Data warehouse</dt><dd>A large store of historical data from many sources, organized for analysis.</dd></div><div><dt>OLAP</dt><dd>Online analytical processing: exploring large amounts of data along several dimensions.</dd></div><div><dt>Data mining</dt><dd>Finding useful patterns in large data sets.</dd></div><div><dt>Distributed database</dt><dd>One logical database stored on several computers, often in different places.</dd></div><div><dt>Partitioning</dt><dd>Dividing a database so that each computer holds part of the data.</dd></div><div><dt>Replication</dt><dd>Keeping copies of the same data on several computers.</dd></div><div><dt>Fault tolerance</dt><dd>Continuing to work when a part fails.</dd></div><div><dt>Transparency</dt><dd>Hiding from users where data is and how it is divided.</dd></div> </dl> </section> <nav class="bk-turn" aria-label="Previous and next section"> <a href="/textbook/a3/a3-3/"><span>← Previous</span><strong>A3.3 Database programming</strong></a> <a href="/textbook/a4/" class="is-next"><span>Next →</span><strong>A4 Machine learning</strong></a> </nav>   </div> <footer class="tb-foot"> <p> <a href="/">Pedagogical Tectonics</a> · a teaching portfolio by Tuğcan Yıldırım </p> <p class="tb-foot-small">Follows the numbering of the IB DP Computer Science syllabus, first assessment 2027. An independent resource, not produced or endorsed by the International Baccalaureate.</p> </footer> </main> </div> <aside class="tb-rail" data-rail aria-label="Think About It"> <button type="button" class="tb-rail-tab" aria-expanded="false" aria-controls="tb-rail-panel" data-rail-toggle> <span class="tb-rail-text">Think About It</span> <span class="tb-rail-arrow" aria-hidden="true">←</span> </button> <div id="tb-rail-panel" class="tb-rail-panel" hidden> <div class="tb-rail-head"> <p class="tb-rail-title">Think About It</p> <button type="button" class="tb-rail-close" aria-label="Close Think About It" data-rail-close>→</button> </div> <div data-think-for="a3-4-1" hidden> <p class="tb-rail-sub">A3.4.1 · Beyond the relational model</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>What would you give up to answer a request in one thousandth of a second?</span> </li> </ul> </div><div data-think-for="a3-4-2" hidden> <p class="tb-rail-sub">A3.4.2 · Data warehouses</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>Why would a company keep records that it is never allowed to change?</span> </li> </ul> </div><div data-think-for="a3-4-3" hidden> <p class="tb-rail-sub">A3.4.3 · OLAP and data mining</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>A shop knows what you will probably buy next. Is that useful, or uncomfortable?</span> </li> </ul> </div><div data-think-for="a3-4-4" hidden> <p class="tb-rail-sub">A3.4.4 · Distributed databases</p> <ul class="tb-rail-list"> <li class="tb-q"> <strong class="tb-q-label">Think.</strong> <span>Two copies of your bank balance disagree for one second. Does it matter?</span> </li> </ul> </div> <p class="tb-rail-foot">The questions follow the section you are reading.</p> </div> </aside> <script type="module">const u=[...document.querySelectorAll("[data-spy]")],a=u.map(t=>document.getElementById(t.dataset.spy??"")).filter(t=>!!t),l=[...document.querySelectorAll("[data-think-for]")];let f="";const c=()=>{if(!a.length)return;const t=window.innerHeight*.3;let i=a[0].id;for(const e of a)e.getBoundingClientRect().top<=t&&(i=e.id);if(i===f)return;f=i;for(const e of u)e.dataset.spy===i?e.setAttribute("aria-current","location"):e.removeAttribute("aria-current");let s=!1;for(const e of l)e.hidden=e.dataset.thinkFor!==i,s||=!e.hidden;if(!s&&l.length){const n=a.slice(0,a.findIndex(o=>o.id===i)+1).reverse().map(o=>l.find(g=>g.dataset.thinkFor===o.id)).find(Boolean);n&&(n.hidden=!1)}};let d=!1;window.addEventListener("scroll",()=>{d||(d=!0,requestAnimationFrame(()=>{d=!1,c()}))},{passive:!0});window.addEventListener("resize",c);c();const r=document.querySelector("[data-rail]");if(r){const t=r.querySelector("[data-rail-toggle]"),i=r.querySelector("#tb-rail-panel"),s=r.querySelector("[data-rail-close]"),e=n=>{r.classList.toggle("is-open",n),t.setAttribute("aria-expanded",String(n)),t.hidden=n,i.hidden=!n,(n?s:t).focus({preventScroll:!0})};t.addEventListener("click",()=>e(!0)),s.addEventListener("click",()=>e(!1)),r.addEventListener("keydown",n=>{n.key==="Escape"&&r.classList.contains("is-open")&&e(!1)})}</script> </body> </html> <script type="module" src="/_astro/TextbookLayout.astro_astro_type_script_index_0_lang.CGleacql.js"></script>
