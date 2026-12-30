@@ -43,6 +43,12 @@ The next document could have a video, or no photos, and nothing would need redes
 
 One system often uses several. An online shop may keep orders in a relational database, its product catalogue in a NoSQL one, and shopping carts in memory.
 
+<Note purple title="Across the sciences · Epidemiology, ecology and spatial databases">
+
+In 1854 physician **John Snow** ended a London cholera outbreak by plotting cases and water pumps on a street map—an early **spatial join** by hand. Modern **spatial databases** (GIS) store river polygons, satellite wildfire perimeters and hospital coordinates using 2D spatial indexes (R-trees), answering queries like *"Which clinics lie within 5 km downwind of an active smoke plume?"* in milliseconds where ordinary latitude/longitude columns would have to compute trigonometry on every row.
+
+</Note>
+
 </Topic>
 
 <Topic code="A3.4.2">
@@ -111,5 +117,14 @@ A **distributed database** looks like one database, but is stored on many comput
 **ACID across a network** is harder. A transaction may touch several computers, and all of them must commit or none. A common method has two phases: a coordinator first asks every site, "Are you ready?" Only if all say yes does it tell them to commit. This is safe, but the slowest site or a broken link holds everyone up.
 
 So designers choose. A bank waits for every copy to agree. A social network may show slightly old "likes" for a second or two, in exchange for speed and for staying available when a link fails.
+
+<Widget name="distributed" title="THREE CONTINENTS, ONE DATABASE" />
+
+<Inquiry
+  title="Speed of light, cable cuts and the CAP trade-off"
+  predict="Suppose a submarine fibre cable isolating Tokyo is cut cleanly in half. If a customer in Lima tries to withdraw 100 under strict Two-Phase Commit (ACID), must Lima allow the write or abort it?"
+  try="Run `Write in Lima` across all three strategies with healthy cables, then click `Cut cable to Tokyo` and test `Write in Lima` again under `2-Phase Commit`, `Async (Eventual)` and `Partitioned`."
+  explain="During a network partition, why is it logically impossible for a replicated database to guarantee **both** 100% immediate availability and zero stale reads?"
+/>
 
 </Topic>

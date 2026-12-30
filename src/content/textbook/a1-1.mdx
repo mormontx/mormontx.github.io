@@ -63,6 +63,23 @@ Three **buses** join the CPU to memory. The **address bus** says where, the **da
 
 A **single-core** processor has one set of these parts and works on one instruction stream at a time. A **multi-core** processor has several complete cores on one chip, so several programs, or several parts of one program, can truly run at once. A **co-processor** is a helper built for one kind of work, such as graphics, encryption or the matrix arithmetic of machine learning. It takes that work off the main CPU.
 
+<Note purple title="Across the sciences · Physics sets the clock and the layout">
+
+Light travels about **30 cm in one nanosecond**—and electrical signals in copper on a silicon chip travel slower still. At 3 GHz, one clock tick lasts only 0.33 ns, so a signal cannot even cross a large motherboard and return inside a single tick. Worse, moving 32 bits from off-chip DRAM across the bus burns roughly **140 times more electrical energy** than multiplying them inside the ALU. Almost every idea in this section—registers, caches, multi-core dies and GPUs—is an engineering answer to the speed of light and the thermodynamics of moving charge.
+
+</Note>
+
+<Worked title="Worked example · Tracing a read from address 0x1A3B">
+
+Suppose an instruction needs the value stored at hexadecimal memory address `0x1A3B`:
+
+1. The control unit places `0x1A3B` into the **MAR**, which drives that address onto the unidirectional **address bus**.
+2. The **CU** sends a `READ` pulse along the **control bus** to main memory.
+3. Memory locates cell `0x1A3B` and places its contents onto the bidirectional **data bus**.
+4. The arriving bits latch into the **MDR**, from where they can move into the **AC** or **ALU** on the next internal step.
+
+</Worked>
+
 </Topic>
 
 <Topic code="A1.1.2">
@@ -102,6 +119,21 @@ They work as a team. The CPU runs the program and **divides the work**, handing 
 
 Copying takes time. For a small job, moving the data to the GPU and back can cost more than the GPU saves.
 
+<Widget name="gpu" title="FOUR FAST CORES AGAINST A HUNDRED SIMPLE LANES" />
+
+<Inquiry
+  title="Latency, throughput and the bus tax"
+  predict="With 64 items of data-parallel work, will the 128-lane GPU beat the 4-core CPU? Commit to an answer before touching the sliders."
+  try="Slide N from 16 up to 16,384 and note where the winner flips. Next, at N = 4,096, raise Branching (`if/else` divergence) toward 100%, then switch the workload to a Dependent chain."
+  explain="Why does copying data across the bus make the GPU slower on small jobs, and why do divergent `if/else` branches hurt a GPU far more than a CPU?"
+/>
+
+<Note purple title="Across the sciences · Computational biology and climate physics">
+
+Human DNA holds **3.1 billion base pairs**, and modern atmospheric models divide Earth's air and oceans into millions of 3D grid cells governed by fluid-dynamics equations. Neither problem has deep chains of `if/else` logic: the exact same sequence-alignment score or pressure-gradient formula is applied to millions of independent cells at once. That mathematical symmetry is why GPUs—invented to shade triangles in video games—became the laboratory instrument behind protein folding (AlphaFold), genome assembly and climate forecasting.
+
+</Note>
+
 </Topic>
 
 <Topic code="A1.1.4">
@@ -119,9 +151,16 @@ The CPU can only work on what has reached its registers. **Primary memory** is e
 
 When the CPU needs a value it looks in L1, then L2, then L3, then RAM. Finding it in the cache is a **cache hit**. Not finding it is a **cache miss**, and the value is copied into the cache on its way in, in case it is wanted again.
 
-That gamble pays off because programs are repetitive. They use the same values again soon (loops and counters), and values stored next to each other (the items of an array). A high **hit rate** is what makes a fast processor feel fast.
+That gamble pays off because programs are repetitive. They use the same values again soon (**temporal locality**, such as loop variables and instructions), and values stored next to each other (**spatial locality**, such as consecutive elements of an array). Modern CPUs even **prefetch** nearby addresses before they are asked for. A high **hit rate** is what makes a fast processor feel fast.
 
 <Widget name="cache" title="HIT OR MISS" />
+
+<Inquiry
+  title="Working-set size and cache capacity"
+  predict="This cache holds 3 lines. Predict the exact hit rate when a program loops over addresses `0, 1, 2` four times (12 requests), and then when it loops over `0, 1, 2, 3` four times."
+  try="Press Reset, run `Loop over 0, 1, 2 four times`, and read the hit rate. Reset again and click `0, 1, 2, 3, 0, 1, 2, 3` by hand."
+  explain="Why did adding just one extra address beyond the cache's 3-line capacity collapse the hit rate from 75% to 0% (thrashing)?"
+/>
 
 </Topic>
 
@@ -136,6 +175,13 @@ Everything a computer does is this cycle, repeated billions of times a second.
 The program below adds two numbers. Step through it and watch which bus is used, and when.
 
 <Widget name="fde" title="FOUR INSTRUCTIONS, ONE MOVE AT A TIME" />
+
+<Inquiry
+  title="Instructions and data share one memory"
+  predict="Count how many times a single `ADD 6` instruction must use the address and data buses from the start of Fetch to the end of Execute."
+  try="Step through `LOAD 5` and `ADD 6` one move at a time, watching the MAR, MDR and the three buses light up."
+  explain="Both `ADD 6` (at address 1) and `30` (at address 6) arrive in the MDR over the data bus. How does the CPU know to route the first to the IR and the second to the ALU?"
+/>
 
 Notice that instructions and data sit in the same memory and look alike. Only the moment at which they are fetched tells them apart.
 
@@ -156,7 +202,16 @@ Four instructions take 7 ticks instead of 16. No single instruction is quicker, 
 
 The **write-back** stage puts each result into a register or the cache, so that later instructions can use it. If the very next instruction needs a result that has not been written yet, the pipeline has to wait or pass the value forward. A branch causes trouble too: until it is decided, the core does not know which instruction to fetch next.
 
-In a **multi-core** processor every core has its own pipeline and works **independently** on its own instructions. The cores also work **in parallel** on one job when a program is split into threads. They share the L3 cache and RAM, so the results written back by one core have to be kept consistent with what the others see.
+In a **multi-core** processor every core has its own pipeline and works **independently** on its own instructions. The cores also work **in parallel** on one job when a program is split into threads. They share the L3 cache and RAM, so the results written back by one core have to be kept consistent with what the others see (**cache coherence**).
+
+<Widget name="pipeline" title="INSIDE A FOUR-STAGE PIPELINE" />
+
+<Inquiry
+  title="Hazards, stalls and multi-core speedup"
+  predict="Four independent instructions take 16 ticks without pipelining and 7 ticks in a 4-stage pipeline. How many ticks will they take on a dual-core pipelined chip—and what happens when instruction 2 needs instruction 1's result?"
+  try="Compare `Independent`, `Data hazard` and `Branch jump` under `4-stage pipeline`, then switch to `Dual-core pipelined` on `Data hazard`."
+  explain="Why does a second core speed up independent instructions, yet barely reduce the clock ticks of a dependent data chain?"
+/>
 
 </Topic>
 
@@ -188,6 +243,19 @@ SSDs and HDDs can be **internal** or, in a case with a cable, **external**. When
 **Run-length encoding** (RLE) is a simple lossless method. It replaces a run of the same value with a count and one copy of the value.
 
 <Widget name="rle" title="RUN-LENGTH ENCODING" />
+
+<Inquiry
+  title="When lossless compression makes a file larger"
+  predict="What happens to the length of an RLE-encoded row if the pixels alternate `B W B W B W B W` with no long runs?"
+  try="Click alternating cells in the RLE figure to break up the runs and compare the encoded size against the raw pixel count."
+  explain="Why can no lossless algorithm shrink every possible input? Connect your answer to counting: if every n-bit file became shorter, could two different files still unpack to distinct originals?"
+/>
+
+<Note purple title="Across the sciences · Psychoacoustics, vision and transform coding">
+
+Lossy compression works because it models **human sensory biology**, not just bit patterns. The human retina has far more rod and cone cells sensitive to brightness (luminance) than to fine shifts in colour (chrominance), and the cochlea in the inner ear masks quiet high-frequency tones right next to a loud sound. Transform coding translates an image or sound wave from space or time into **frequencies** (via the Discrete Cosine or Fourier Transform), then quantizes away the frequencies human biology cannot detect.
+
+</Note>
 
 **Transform coding** is the idea behind JPEG and MP3. It works in steps:
 

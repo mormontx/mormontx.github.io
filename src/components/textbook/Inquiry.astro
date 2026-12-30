@@ -1,0 +1,40 @@
+---
+/**
+ * Scientific inquiry block around a live figure: commit to a hypothesis
+ * (Predict), run a controlled experiment (Try), and connect the observation
+ * back to first principles (Explain). Uses textbook.css's .tb-think styling.
+ */
+import { inline } from '../../lib/inline';
+
+interface Props {
+  title?: string;
+  predict: string;
+  try: string;
+  explain: string;
+}
+const { title = 'Predict · Try · Explain', predict, explain } = Astro.props;
+const tryIt = Astro.props.try;
+
+const SUB = '₀₁₂₃₄₅₆₇₈₉';
+const fmt = (s: string) =>
+  inline(s).replace(/[₀-₉]+/g, (run) => `<sub>${[...run].map((c) => SUB.indexOf(c)).join('')}</sub>`);
+
+const items = [
+  ['Predict', predict],
+  ['Try', tryIt],
+  ['Explain', explain],
+];
+---
+
+<div class="tb-think" role="group" aria-label={`Scientific inquiry: ${title}`}>
+  <p class="tb-think-head">Think Like a Scientist <span class="tb-think-sub">{title}</span></p>
+  <ul class="tb-think-list">
+    {
+      items.map(([label, text]) => (
+        <li class="tb-q">
+          <strong class="tb-q-label">{label}.</strong> <span set:html={fmt(text)} />
+        </li>
+      ))
+    }
+  </ul>
+</div>

@@ -125,6 +125,13 @@ The database below is real. Start with an example, change it, and run it again. 
 
 <Widget name="sql" title="ASK THE SCHOOL DATABASE" />
 
+<Inquiry
+  title="Declarative queries and why WHERE cannot filter aggregates"
+  predict="What happens if you replace `HAVING COUNT(*) >= 3` with `WHERE COUNT(*) >= 3` in the course-count query? Predict whether SQLite returns fewer rows or refuses to run."
+  try="Run the two-table `JOIN` and `GROUP BY` examples in the live SQLite console above, then test replacing `HAVING` with `WHERE`, and test `LIKE '%a%'`."
+  explain="Although you *write* `SELECT` first, the database engine logically evaluates `FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY`. Why does that execution order forbid aggregates inside `WHERE`?"
+/>
+
 SQL varies a little between systems. The figure runs SQLite.
 
 </Topic>
@@ -158,6 +165,12 @@ But each index must be kept in step with the data. When an indexed column change
 - Do not index columns that change constantly and are seldom searched.
 - After large changes, an index can become fragmented, with entries scattered and gaps left behind. **Rebuilding** or **reorganizing** it restores its speed.
 - When loading millions of rows, it is often faster to drop the indexes, load the data, and build them again once.
+
+<Note purple title="Across the sciences · Algorithmic complexity inside database indexes">
+
+An unindexed table of *n* = 1,000,000 patient records forces a full linear scan (O(*n*)—up to a million row reads, [B2.4.2](/textbook/b2/b2-4/#b2-4-2)). A database **B-tree index** keeps keys in a balanced branching tree so `SELECT` finds any record in O(log *n*) steps—roughly 3 to 4 disk pages! Every `INSERT`, `UPDATE` or `DELETE` on that indexed column must rebalance those tree pages too, turning a single write into several—a classic space-and-write trade for read scalability.
+
+</Note>
 
 </Topic>
 

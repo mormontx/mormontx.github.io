@@ -35,6 +35,13 @@ How long does an algorithm take? Seconds are a poor answer, because they depend 
 
 <Widget name="bigo" title="HOW FAST DOES IT GROW?" />
 
+<Inquiry
+  title="Asymptotic dominance when data scales a thousandfold"
+  predict="At `n = 20`, `O(n²)` takes only 400 steps. Without moving the slider yet, predict how long `O(n²)` and `O(log n)` will each take at `n = 1,000,000` on a computer doing 100 million steps a second."
+  try="Drag `Items, n` from `5` all the way to `1,000,000` and compare the rightmost time column across all six growth classes."
+  explain="Why do constants like `3n² + 50n` matter less than the growth class once `n` reaches millions—and why did astrophysicists have to invent `O(n log n)` tree algorithms to replace `O(n²)` pairwise gravity calculations when simulating millions of stars?"
+/>
+
 ### Working it out
 
 1. Count the steps in terms of *n*, the size of the input. Take the worst case unless told otherwise.
@@ -109,6 +116,13 @@ public class Main {
 **Linear search** looks at each item in turn. It works on any list. **Binary search** looks at the middle item and discards the half that cannot contain the target. It needs the data to be **sorted**.
 
 <Widget name="search" title="THE SAME LIST, SEARCHED TWICE" />
+
+<Inquiry
+  title="Information theory in twenty yes-or-no questions"
+  predict="When searching a sorted list of 15 items for a value that is **not present**, how many comparisons will linear search make, and at most how many will binary search make?"
+  try="Search for a value present near the end of the list, and then for a value missing from the list, comparing every discarded element."
+  explain="Each binary-search comparison answers one yes/no question that halves the remaining possibilities—delivering 1 bit of Shannon information! Explain why `k` comparisons can distinguish up to `2ᵏ` sorted positions (`k = 20` covers `1,048,576` items)."
+/>
 
 <Code>
 
@@ -300,6 +314,19 @@ A **recursive** function solves a problem by calling itself on a smaller version
 The factorial of 4 is 4 × 3 × 2 × 1. Put another way, it is 4 × the factorial of 3.
 
 <Widget name="recursion" title="THE CALL STACK" />
+
+<Inquiry
+  title="Winding and unwinding the call stack"
+  predict="In `factorial(4)`, how many stack frames exist in memory simultaneously at the deepest point—and in what order are the multiplications actually carried out?"
+  try="Step all the way down to the base case `factorial(1)` and watch the return values unwind back up the stack."
+  explain="Connect recursion to **mathematical induction**: why are both a reachable **base case** and a **strictly shrinking step** toward it necessary to prevent a stack overflow?"
+/>
+
+<Note purple title="Across the sciences · Self-similarity in biology and mathematics">
+
+Nature builds complex organs without storing a million separate coordinates in DNA: a small recursive rule—*grow a tube, split into two narrower tubes, repeat until diameter reaches alveoli scale*—generates the `23` branching levels of human bronchial airways, vascular trees, fern fronds and Romanesco broccoli. Recursive algorithms work well on trees, directory hierarchies and divide-and-conquer sorts for the exact same structural reason: every sub-part has the same shape as the whole.
+
+</Note>
 
 Each unfinished call waits on the **call stack**, with its own copy of its variables. That is what makes recursion work, and also what it costs.
 

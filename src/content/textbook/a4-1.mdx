@@ -42,6 +42,12 @@ These are not five separate boxes. Supervised, unsupervised and reinforcement le
 - The program must act, and finds out only later whether it did well: reinforcement.
 - The input is images, sound or free text: deep learning, probably starting from an existing model. **Natural language processing** is now mostly done this way.
 
+<Note purple title="Across the sciences · Induction, deduction and the scientific method">
+
+Traditional programming is **deductive**, like Euclidean geometry: you start from known rules (`tax = income * 0.2`) and deduce outputs from inputs. Machine learning is **inductive**, like experimental physics or biology: you start from empirical observations (*x*, *y*), propose a family of mathematical curves (the model architecture), fit its parameters to minimize prediction error on training observations, and test whether that hypothesis **generalizes** to unseen experiments rather than merely memorizing noise.
+
+</Note>
+
 <Note title="Build one yourself">
 
 The lab [From a node to a network](/lab/a4-neural-networks/) builds a small neural network from a single node, with every step live.
@@ -74,5 +80,14 @@ Three things decide what is suitable: how much **processing** it needs, how much
 - *A company training a language model on much of the public web:* thousands of GPUs or TPUs for weeks, with the storage and network to feed them.
 
 The [Hardware build](/lab/hardware-build/) lab explains why a chip like the TPU spends so much less energy on each calculation.
+
+<Widget name="mltypes" title="MATCHING PARADIGM, SCALE AND SILICON" />
+
+<Inquiry
+  title="Training versus inference, and why transfer learning saves megawatts"
+  predict="For `40,000 field crop-pest photos`, compare the hardware needed to **train** a CNN from scratch against running **one prediction** in the field—and predict what `Fine-tune pretrained` does to training energy."
+  try="Switch across all four scenarios, toggle `Training` vs `Inference`, and turn on `Fine-tune pretrained` for the pest camera and the 20B foundation model."
+  explain="Why does the 20B model refuse to load on an edge chip or a laptop (`OUT OF MEMORY`), even before a single multiplication happens?"
+/>
 
 </Topic>

@@ -59,6 +59,13 @@ A **linked list** is a chain of **nodes**. Each node holds a value and a **point
 
 <Widget name="linkedlist" title="CHANGE THE CHAIN" />
 
+<Inquiry
+  title="Pointer discipline and why order saves the chain"
+  predict="Suppose you insert a new node `X` right after `head`. What goes wrong if you execute `head.next = X` **before** setting `X.next = head.next`?"
+  try="Insert and delete nodes at the front, middle and end of the chain above, watching which pointers are rewired at each step."
+  explain="Compare an array with a linked list at the hardware level ([A1.1.4](/textbook/a1/a1-1/#a1-1-4)): even when both take `O(n)` steps to scan `n` items, why does following scattered pointers suffer far more CPU cache misses than walking contiguous array cells?"
+/>
+
 | Kind | Pointers | Good for |
 |---|---|---|
 | **Singly** linked | To the next node | Simple lists, stacks |
@@ -293,6 +300,13 @@ A **binary tree** is made of nodes with at most two children, left and right. A 
 
 <Widget name="bst" title="GROW A TREE" />
 
+<Inquiry
+  title="Balanced branching, sorted degeneration and the link to Quicksort"
+  predict="Insert `50, 30, 70, 20, 40, 60, 80` vs `1, 2, 3, 4, 5`. How many comparisons does searching for the largest item take in each tree—and how does a BST's root split mirror the pivot step of **Quicksort** ([B2.4.4](/textbook/b2/b2-4/#b2-4-4))?"
+  try="Test `Insert`, `Search`, `Delete` (especially deleting node `30` or `50`, which have two children!) and all three traversals, then click `Insert 1 to 5 in order`."
+  explain="Inserting items into a BST in random order makes the exact same sequence of `<` and `>` comparisons against earlier pivots as Quicksort! Explain why sorted input turns both unguarded Quicksort (`O(n²)`) and an unbalanced BST (`O(n)` search) into their worst cases."
+/>
+
 The top node is the **root**, and a node with no children is a **leaf**.
 
 - **Search.** Start at the root. If the value is smaller, go left. If it is larger, go right. Stop when you find it or run out of tree.
@@ -410,6 +424,13 @@ Use a set to remove duplicates, to remember what has been seen, or to compare gr
 Arrays find an item instantly *if you know its position*. A **hash table** makes that work for any key. A **hash function** calculates the position from the key itself.
 
 <Widget name="hashtable" title="NAMES INTO BUCKETS" />
+
+<Inquiry
+  title="The pigeonhole principle, anagram collisions and load factor"
+  predict="Type `'Ben'` and then `'Neb'` into the hash table above. Because this simple hash function sums ASCII character codes modulo bucket count, which bucket will `'Neb'` land in?"
+  try="Insert `'Ben'`, `'Neb'` and `'Bne'`, then keep adding names to push the load factor above `0.75` and compare `Chaining` with `Linear probing`."
+  explain="By the mathematical **pigeonhole principle**, mapping infinitely many possible strings into `m` buckets guarantees collisions. Why do industrial hash functions mix bit positions (so `'Ben'` and `'Neb'` scatter far apart) and rehash into a larger table once load factor `n / m` reaches `0.75`?"
+/>
 
 A good **hash function** always gives the same answer for the same key, is quick, and spreads keys evenly. The one in the figure is poor. It only adds up the character codes, so any two names made of the same letters, such as "Ben" and "Neb", always collide.
 

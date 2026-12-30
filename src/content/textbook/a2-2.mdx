@@ -32,6 +32,13 @@ A **topology** is the shape of a network. Break things in the figure and see who
 
 <Widget name="topology" title="BREAK THE NETWORK" />
 
+<Inquiry
+  title="Graph connectivity versus cabling cost"
+  predict="For 6 computers, how many cables does a star need compared with a full mesh—and what is the minimum number of failures needed to split each network?"
+  try="Click links and the central switch in the figure above to break them, comparing who can still reach whom in Star, Mesh and Hybrid."
+  explain="In graph theory, a full mesh of `n` nodes has `n(n − 1) / 2` edges—growing as `O(n²)`. Why does a campus combine local stars (`O(n)` cables) with a meshed core backbone?"
+/>
+
 | Factor | Star | Full mesh | Hybrid |
 |---|---|---|---|
 | Reliability | One cable fails: one device lost. Switch fails: all lost | Survives many failures | Depends on the design; key links can be doubled |
@@ -104,5 +111,24 @@ There are two common ways to do it.
 **Virtual LANs** (VLANs) group devices by configuration. The switch labels each frame with its VLAN, and keeps the groups apart even when they share the same switches and cables. A teacher's laptop is on the staff VLAN whichever classroom it is plugged into, and nobody has to move a cable.
 
 The two are often used together: one subnet for each VLAN, with a router or firewall deciding what may cross.
+
+<Widget name="subnet" title="BORROWING BITS TO BUILD WALLS" />
+
+<Inquiry
+  title="Bitwise masks and router boundaries"
+  predict="Set CIDR to `/26`. Can Device A at `192.168.1.25` talk directly through a switch to Device B at `192.168.1.62`? What if Device B is at `192.168.1.65`?"
+  try="Type `62` and then `65` for Device B at `/26`, then drag the CIDR slider from `/24` to `/28` and watch the `NET` and `HOST` bits trade places."
+  explain="Every extra bit borrowed for the network doubles the number of subnets, yet halves the block size and subtracts 2 more reserved addresses (network + broadcast). How does Device A test mathematically whether B is local?"
+/>
+
+<Worked title="Worked example · Solving a CIDR /22 exam question from first principles">
+
+Given `192.168.100.0/22`, find the subnet mask, total usable hosts, and address range:
+
+1. **Host bits:** an IPv4 address has `32` bits, so `/22` leaves `32 − 22 = 10` host bits (`11111111.11111111.11111100.00000000` → mask **`255.255.252.0`**).
+2. **Usable hosts:** `2¹⁰ − 2 = 1024 − 2 =` **`1,022` hosts** (subtracting network and broadcast addresses).
+3. **Block span in the third byte:** `256 − 252 = 4` `/24`-blocks (`100, 101, 102, 103`), so the network address is `192.168.100.0`, the broadcast address is `192.168.103.255`, and usable hosts run from **`192.168.100.1` to `192.168.103.254`**.
+
+</Worked>
 
 </Topic>

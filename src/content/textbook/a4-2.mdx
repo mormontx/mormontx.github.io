@@ -54,6 +54,15 @@ Many algorithms compare or add up features. If one runs from 0 to 1 and another 
 
 **Normalization** guarantees a fixed range, but one extreme outlier squashes everything else together. **Standardization** has no fixed range and copes better with outliers.
 
+<Widget name="preprocess" title="OUTLIERS, SCALING AND HIGH-DIMENSIONAL SPACE" />
+
+<Inquiry
+  title="One sensor typo and fifty dimensions"
+  predict="In `Scaling & outliers`, predict where six real heights (`152–188 cm`) land on the `[0, 1]` min–max line when one careless row enters `1700 cm`. Then switch to `Curse of dimensionality` and predict what happens to pairwise distances as `d` rises from `2` to `50`."
+  try="Toggle `Add typo: 1700 cm!` on the first tab, then switch to `Curse of dimensionality` and drag `d` smoothly from `1` to `50`."
+  explain="Why must data cleaning happen **before** normalization, and why does K-nearest neighbours lose accuracy when dozens of uninformative features are left in the dataset?"
+/>
+
 </Topic>
 
 <Topic code="A4.2.2">
@@ -69,6 +78,12 @@ A **feature** is one input to the model. More is not always better. A feature th
 To predict whether a student will pass, attendance and homework marks are informative, and shoe size is not. Eye colour and hair colour might both be useless, or worse, might match the answer by chance in a small class.
 
 Selection is also an ethical choice. Dropping a sensitive feature such as ethnicity does not make a model fair if another, such as a postcode, says nearly the same thing.
+
+<Note purple title="Across the sciences · Experimental controls and Occam's razor">
+
+In chemistry or clinical trials, measuring 200 irrelevant variables on 40 patients almost guarantees finding a spurious correlation purely by chance (*p*-hacking). Feature selection and dimensionality reduction enforce **Occam's razor** quantitatively: every extra parameter gives a model another degree of freedom to memorize random measurement noise instead of the underlying physical or biological law.
+
+</Note>
 
 </Topic>
 

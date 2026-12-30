@@ -4,6 +4,8 @@ import TextbookLayout from '../../../layouts/TextbookLayout.astro';
 import Topic from '../../../components/textbook/Topic.astro';
 import Code from '../../../components/textbook/Code.astro';
 import Note from '../../../components/textbook/Note.astro';
+import Inquiry from '../../../components/textbook/Inquiry.astro';
+import Worked from '../../../components/textbook/Worked.astro';
 import MdTable from '../../../components/textbook/MdTable.astro';
 import Widget from '../../../components/textbook/Widget.astro';
 import Diagram from '../../../components/textbook/Diagram.astro';
@@ -48,7 +50,7 @@ const think = Object.fromEntries(
     </aside>
   )}
 
-  <Content components={{ Topic, Code, Note, Widget, Diagram, Tex, table: MdTable }} />
+  <Content components={{ Topic, Code, Note, Inquiry, Worked, Widget, Diagram, Tex, table: MdTable }} />
 
   <Practice items={entry.data.practice} />
 

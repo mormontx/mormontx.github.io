@@ -49,6 +49,23 @@ So `0100 1101` is 64 + 8 + 4 + 1 = 77. **Hexadecimal** is base 16. It needs sixt
 
 Hexadecimal is there for people. `E5` is easier to read, copy and check than `11100101`, which is why it is used for colours, memory addresses and network hardware addresses.
 
+<Note purple title="Across the sciences · Why physics chose base 2">
+
+Early engineers experimented with base-10 voltage levels (0 V, 1 V, …, 9 V). Thermal noise—the random jiggling of electrons at room temperature—doomed those designs: a 0.6 V spike turns a `3` into a `4`. A **bistable** transistor switch uses only two states separated by a wide voltage gap (fully off vs saturated on), so small fluctuations are wiped clean at every gate. Reliability in noisy physical matter is the first principle behind all binary computing.
+
+</Note>
+
+<Worked title="Worked example · Remainder method for decimal to hexadecimal (398₁₀)">
+
+To convert `398` from decimal to hexadecimal systematically, divide by `16` until the quotient reaches `0` and read the remainders from bottom to top:
+
+1. `398 ÷ 16 = 24` remainder **`14`** (`E` in hex, the `16⁰` ones place).
+2. `24 ÷ 16 = 1` remainder **`8`** (`8` in hex, the `16¹` sixteens place).
+3. `1 ÷ 16 = 0` remainder **`1`** (`1` in hex, the `16²` two-fifty-sixes place).
+4. Reading upward gives **`18E`** (check: `1 × 256 + 8 × 16 + 14 × 1 = 256 + 128 + 14 = 398`). In binary, expand each nibble: `0001 1000 1110`.
+
+</Worked>
+
 </Topic>
 
 <Topic code="A1.2.2">
@@ -67,6 +84,25 @@ A pattern of bits means nothing on its own. Meaning comes from an agreed **encod
 A worked example: one minute of CD-quality stereo is 44,100 samples a second × 16 bits × 2 channels × 60 seconds = 84,672,000 bits. Divide by 8 for bytes: about **10.6 MB**.
 
 The encoding affects **storage and retrieval**. More bits for each pixel or sample give better quality, but bigger files that take longer to load and send. That is why images, sound and video are almost always compressed. If a file is read with the wrong encoding, the bits are intact but the text is nonsense.
+
+<Widget name="sampling" title="SAMPLING A SOUND WAVE" />
+
+<Inquiry
+  title="Digitizing a continuous physical wave"
+  predict="Set the sound frequency to 600 Hz. What is the lowest sampling rate that still captures every peak and trough without inventing a fake slower wave?"
+  try="Lower the sampling rate below `1,200 Hz` and watch the green reconstructed wave. Then restore `2,400 Hz` and toggle bit depth from `2-bit` up to `8-bit`."
+  explain="Distinguish what **sampling rate** controls (time resolution and the Nyquist limit `2f`) from what **bit depth** controls (amplitude resolution and quantization rounding noise)."
+/>
+
+<Worked title="Worked example · Uncompressed Full-HD video size">
+
+A 10-second scientific high-speed clip is recorded at `1920 × 1080` pixels, `24-bit` colour depth, and `30` frames per second (no audio):
+
+1. **Pixels per frame:** `1920 × 1080 = 2,073,600` pixels.
+2. **Bytes per frame:** `24 bits = 3 bytes` per pixel (1 byte each for Red, Green and Blue, matching the three cone-cell types in human colour vision), giving `2,073,600 × 3 = 6,220,800 bytes` (`6.22 MB`).
+3. **Total for 10 s (300 frames):** `6,220,800 × 300 = 1,866,240,000 bytes` — roughly **1.87 GB** for ten seconds! Now it is clear why streaming video without compression is physically impractical.
+
+</Worked>
 
 </Topic>
 
@@ -119,6 +155,13 @@ The map below starts with the greenhouse fan, with A = H, B = D and C = M. Click
 
 In the expressions here, letters side by side mean AND, + means OR, and a bar means NOT.
 
+<Inquiry
+  title="Why Karnaugh map columns run 00, 01, 11, 10"
+  predict="Look at the column headers `00, 01, 11, 10` (Gray code). What would go wrong if the columns were ordered in ordinary binary `00, 01, 10, 11` instead?"
+  try="Clear the map, turn on only two adjacent cells—say `(A=0, BC=01)` and `(A=0, BC=11)`—and read which variable vanishes from the simplified term. Now add the four corners."
+  explain="Why must physically adjacent (and wrap-around) cells differ in **exactly one bit** for grouping two `1`s to eliminate one variable via `X AND (Y OR NOT Y) = X`?"
+/>
+
 </Topic>
 
 <Topic code="A1.2.5">
@@ -157,5 +200,18 @@ An example, one law at a time:
 - `= A AND 1 = A` by the complement and identity laws
 
 Six gates have become none. Always check by comparing the truth tables of the first and last lines.
+
+### From gates to the ALU: building a binary adder
+
+How do switches that only know `AND`, `OR` and `XOR` add numbers inside the ALU of [A1.1.1](/textbook/a1/a1-1/#a1-1-1)? Start from one column of binary addition: `0 + 0 = 00`, `0 + 1 = 01`, `1 + 0 = 01`, `1 + 1 = 10`. Look at the two output bits: the ones bit is `A XOR B` and the carry bit is `A AND B` (a **half adder**). Chain four **full adders** (which also include the incoming carry `Cin`) and silicon performs arithmetic.
+
+<Widget name="adder" title="TWENTY GATES THAT ADD" />
+
+<Inquiry
+  title="Ripple carry and fixed-width overflow"
+  predict="Set `A = 0111` (7) and `B = 0001` (1). How many full-adder stages will flip their carry bit, and what will happen if you add `1111` (15) and `0001` (1)?"
+  try="Toggle the bits of A and B to test `7 + 1`, then `15 + 1`, clicking `FA0` through `FA3` to inspect the five gates inside each slice."
+  explain="Why is `FA3` unable to settle on its final sum bit until the carry signal has rippled through `FA0`, `FA1` and `FA2`?"
+/>
 
 </Topic>

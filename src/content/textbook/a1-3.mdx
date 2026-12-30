@@ -77,6 +77,13 @@ A computer usually has many more processes than cores. The **scheduler** decides
 
 **Starvation** can be prevented by **ageing**: raising the priority of a process the longer it waits.
 
+<Inquiry
+  title="Fairness versus context-switch overhead"
+  predict="Before switching methods in the scheduler above: will First-come first-served or Round robin finish the shortest jobs sooner, and what hidden price does Round robin pay when its time slice is tiny?"
+  try="Compare the waiting times of all four processes across First-come first-served, Round robin and Priority."
+  explain="Why is there no single 'best' scheduler for both an interactive laptop and an overnight weather simulation?"
+/>
+
 </Topic>
 
 <Topic code="A1.3.4">
@@ -99,6 +106,15 @@ A device needs the CPU's attention: a key is pressed, a packet arrives, a disk h
 
 To **evaluate**, weigh these against the scenario you are given and finish with a judgement. Neither is better in general.
 
+<Widget name="interrupts" title="POLLING AGAINST INTERRUPTS" />
+
+<Inquiry
+  title="Testing event rates from rare sensors to packet floods"
+  predict="Many students assume interrupts are always better than polling. Predict what happens to CPU overhead under `Interrupts` when the event pattern switches from `Rare sensor` to `Network packet flood`."
+  try="Compare `Polling` and `Interrupts` across all three event patterns, and drag the `Poll interval` slider from 2 ticks to 20 ticks."
+  explain="Why does a battery-powered rain gauge demand interrupts, whereas a 100 Gbit/s router card switches to polling under heavy load?"
+/>
+
 </Topic>
 
 <Topic code="A1.3.5">
@@ -116,6 +132,19 @@ Sharing brings three problems:
   edges={[['f1','p','held by P'],['p','f2','waits for','dash'],['f2','q','held by Q'],['q','f1','waits for','dash']]} />
 
 P will not let go of file 1 until it has file 2. Q will not let go of file 2 until it has file 1. An OS can **prevent** deadlock by making every process ask for resources in the same order, **detect** it and end one of the processes, or refuse a request that could lead to it.
+
+<Worked title="Worked example · Four conditions required for deadlock">
+
+Computer scientist Edward Coffman proved that deadlock can occur **only** when four conditions hold simultaneously:
+
+1. **Mutual exclusion:** at least one resource (such as a printer or a write-locked record) cannot be shared at the same instant.
+2. **Hold and wait:** a process keeps one resource locked while waiting to acquire another.
+3. **No preemption:** the OS cannot forcibly snatch the resource away mid-use without corrupting state.
+4. **Circular wait:** a closed ring of processes exists (`P → Q → P`), each waiting on the next.
+
+Breaking **any single condition** makes deadlock mathematically impossible. Numbering all resources (`1 = File 1`, `2 = File 2`) and requiring every process to lock lower numbers first makes a circular ring impossible!
+
+</Worked>
 
 </Topic>
 
@@ -136,7 +165,20 @@ In an **open loop** the controller follows its instructions and never checks the
 
 <Widget name="control" title="HEATING A ROOM FOR TWO HOURS" />
 
-The thermostat here switches on below 19.5° and off above 20.5°. Without that small gap, it would click on and off constantly.
+The thermostat here switches on below 19.5° and off above 20.5°. Without that small gap (**hysteresis**), tiny air currents at 20.0° would make the relay click on and off furiously and wear out.
+
+<Inquiry
+  title="Disturbance rejection in open and closed loops"
+  predict="At minute 60 the weather outside suddenly drops by 6 °C. Before changing anything, predict how the open-loop timer and the closed-loop thermostat will respond after minute 60."
+  try="Switch between `Closed loop` and `Open loop`, then drag the `Outside` temperature slider from `-5°` to `20°`."
+  explain="Why can an open-loop system never compensate for an unmeasured disturbance such as an open window or a cold front?"
+/>
+
+<Note purple title="Across the sciences · Cybernetics and biological homeostasis">
+
+In 1948 Norbert Wiener coined **cybernetics** after realizing that engineered control loops and living organisms obey the exact same mathematics. Your hypothalamus regulates core body temperature around `37 °C` using thermoreceptors (**sensors**), neural signalling (**controller**), and sweating or shivering (**actuators**); the pancreas regulates blood glucose through opposing insulin and glucagon negative-feedback loops (**homeostasis**). When feedback reverses sign from negative (stabilizing) to positive (amplifying), both biological and computational systems run away into instability.
+
+</Note>
 
 </Topic>
 

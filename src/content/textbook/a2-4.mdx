@@ -42,6 +42,13 @@ The order of the rules matters: the first match wins. Choose a packet, then try 
 
 <Widget name="firewall" title="FIRST MATCH WINS" />
 
+<Inquiry
+  title="Rule order and shadowed defences"
+  predict="If Rule 1 says `ALLOW any traffic on port 443` and Rule 2 below it says `BLOCK known malicious IP on port 443`, what will the firewall do when that malicious IP connects on port 443?"
+  try="Select a hostile packet and reorder the rules in the firewall figure so a broad `ALLOW` sits above a specific `BLOCK`, then swap them back."
+  explain="Why is a firewall rule table just like an `if / elif` chain in programming ([B2.3.2](/textbook/b2/b2-3/#b2-3-2)), where specific exceptions must precede general permissions?"
+/>
+
 **NAT helps too.** Devices behind it have private addresses. A stranger outside has no address to aim at, and a packet that answers no request is dropped. That is useful protection, but it was designed to save addresses, not to replace a firewall.
 
 | Strengths | Limitations |
@@ -112,6 +119,12 @@ SSL is the old name and the old version. Today's connections use its replacement
 
 **Wireless networks** need extra care because the signal leaves the building. Use strong encryption (WPA2 or WPA3) and change default passwords. **MAC address filtering** allows (whitelists) or blocks (blacklists) devices by their hardware address. It keeps out casual users, but a MAC address can be copied, so never rely on it alone.
 
+<Note purple title="Across the sciences · Immunology and defence in depth">
+
+Vertebrate biology does not stake survival on a single wall—and neither does network security. Your skin and mucous membranes act like a **perimeter firewall**, blocking most outsiders cheaply. Pathogens that slip inside face **innate immunity** (macrophages watching for abnormal behaviour, like an **anomaly-based IDS/IPS**) and **adaptive immunity** (antibodies matching exact molecular signatures, updated by vaccines much like **software patching** and threat signatures). And just as autoimmune disease harms the body when defences attack healthy cells, an overly aggressive IPS causes false-positive outages when it blocks legitimate traffic.
+
+</Note>
+
 </Topic>
 
 <Topic code="A2.4.4">
@@ -131,6 +144,13 @@ In **asymmetric** cryptography, the **public key** can be given to anyone and th
 The figure uses real RSA arithmetic with very small numbers. "mod" means the remainder after dividing.
 
 <Widget name="rsa" title="TWO KEYS, ONE SECRET" />
+
+<Inquiry
+  title="Trapdoor arithmetic in full view of an eavesdropper"
+  predict="Suppose an attacker intercepts the public key `(e, n)` and the encrypted ciphertext `c`. What stops them from simply running the encryption formula backwards?"
+  try="Encrypt a message in the RSA figure using the public key, observe the modular remainder `c`, and decrypt it with the private key `d`."
+  explain="With tiny numbers you can factor `n = p × q` in your head. Why does choosing two 1,024-bit primes turn multiplication into a microsecond forward step and factoring into a multi-millennia reverse barrier?"
+/>
 
 Used the other way round, the pair makes a **digital signature**. Something locked with your private key can be opened by anyone with your public key, which proves that it came from you.
 

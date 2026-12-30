@@ -56,6 +56,13 @@ practice:
 
 <Widget name="regression" title="DRAG THE POINTS" />
 
+<Inquiry
+  title="Least-squares leverage and extrapolation"
+  predict="Drag the rightmost point (`8 hours`) straight down to `35 marks`. Will the slope change more than when you drag a middle point (`4 hours`) by the same vertical amount?"
+  try="Test dragging an edge point versus a middle point, watching the dashed vertical residuals, the slope and `r²` update live."
+  explain="Because linear regression minimizes the **sum of squared vertical residuals**, one extreme point far from the mean exerts huge rotational leverage on the line—just like a force applied at the end of a long lever in physics."
+/>
+
 **r²** says how well the line fits. At 1, every point is on the line. At 0, the line is no better than always guessing the average.
 
 Be careful in three ways. The line shows that two things go together, not that one causes the other. Predicting far outside your data is guesswork. And a single outlier can swing the whole line, as you can see by dragging one.
@@ -104,6 +111,13 @@ A model must be judged on data it has **not** seen in training, or it could scor
 
 <Widget name="confusion" title="WHERE TO DRAW THE LINE" />
 
+<Inquiry
+  title="Why clinical screening and spam filters pick opposite thresholds"
+  predict="As you slide the classification threshold lower (more permissive), which metric rises—**precision** or **recall**—and which falls?"
+  try="Move the threshold from one extreme to the other in the figure above and track True Positives, False Positives, False Negatives, Precision, Recall and F1."
+  explain="Why does an early cancer screen sacrifice precision to maximize **recall** (minimize missed patients, FN), whereas an automated account-banning tool demands high **precision** (minimize innocent bans, FP)?"
+/>
+
 Accuracy misleads when one class is rare. If 1 person in 100 has a disease, a "test" that always says no is 99% accurate and useless. Then recall matters most. For a spam filter, precision matters more, because losing a real email is worse than seeing some spam.
 
 ### Tuning
@@ -150,6 +164,15 @@ Suppose that out of 10 baskets, 6 contain bread, 5 contain butter, and 4 contain
 | Lift | 67% ÷ 50% ≈ 1.33 | How much more likely is butter when there is bread? Over 1 means they go together |
 
 Lift matters. If 90% of all baskets contain milk, "bread → milk" has a high confidence but says nothing interesting.
+
+<Widget name="apriori" title="SUPPORT, CONFIDENCE AND THE LIFT TEST" />
+
+<Inquiry
+  title="Uncovering real associations versus ubiquitous items"
+  predict="In the table above, `Milk` (or `Stream` in the forest survey) appears in 7 of the 8 records. Predict whether `Bread → Milk` has higher Confidence than `Bread → Butter`, and which rule has the higher **Lift**."
+  try="Compare `Bread → Butter` against `Bread → Milk`, then switch to `Forest quadrat survey` and toggle cells to test ecological species co-occurrence."
+  explain="Why is `Confidence` alone misleading whenever item `B` is already common, and how does `Lift = P(B | A) / P(B)` reveal whether `A` truly makes `B` more likely?"
+/>
 
 **Interpreting results.** In crime analysis, a rule might show that areas with much vandalism also have many thefts, which could help police decide where to send officers. But the rule shows only what occurs together, not why. Recorded crime depends on where police were already looking, so acting on the rule can make the pattern stronger and treat some neighbourhoods unfairly. Rules need people to question them.
 
@@ -200,6 +223,12 @@ Without mutation, every route soon becomes the same and progress stops. With too
 
 A genetic algorithm finds a *good* answer, with no promise that it is the *best*. It is used for delivery routes, school timetables, and the shapes of aerials and wings.
 
+<Note purple title="Across the sciences · Darwinian selection on fitness landscapes">
+
+Genetic algorithms translate **evolutionary biology** directly into optimization math. Selection concentrates high-fitness traits, **crossover** recombines building blocks from two parents, and random **mutation** maintains genetic diversity so the population does not get trapped on a mediocre local peak of the fitness landscape. NASA engineers famously evolved an X-band spacecraft antenna this way: its bent, organic wire shape looked nothing like human textbook designs, yet outperformed them in radiation efficiency.
+
+</Note>
+
 </Topic>
 
 <Topic code="A4.3.8">
@@ -222,6 +251,21 @@ Each **input** is multiplied by a **weight**, which says how much it matters. Th
   notes={[[30,16,'input layer'],[366,34,'hidden layer'],[534,70,'output layer']]} />
 
 A single perceptron can only draw a straight line between two classes. **Hidden layers** combine many such lines into any shape, so the network can model complex patterns. During training, the network makes a prediction, measures its error, and adjusts every weight a little to reduce it, thousands of times over.
+
+<Widget name="perceptron" title="ONE LINE OR A HIDDEN LAYER" />
+
+<Inquiry
+  title="Why XOR halted neural networks—and how one hidden layer solved it"
+  predict="Verify that a single perceptron solves `AND` and `OR`, then switch the target to `XOR`. Can any straight line put `(0, 1)` and `(1, 0)` on one side while leaving `(0, 0)` and `(1, 1)` on the other?"
+  try="Try moving `w₁`, `w₂` and `b` on `XOR`, then switch `Network` from `Single perceptron` to `MLP (1 hidden layer)`."
+  explain="In the 1-hidden-layer MLP, what geometric role do hidden neurons `h₁` (`OR`) and `h₂` (`NAND`) each play so that the output neuron can isolate the diagonal band?"
+/>
+
+<Note purple title="Across the sciences · Computational neuroscience and real neurons">
+
+Warren McCulloch and Walter Pitts proposed the artificial neuron in 1943 as a simplified model of cortical cells, and in the 1960s neuroscientists David Hubel and Torsten Wiesel discovered layered simple and complex cells in the mammalian visual cortex that directly inspired **convolutional neural networks** (`A4.3.9`). Yet keep the abstraction clear: real biological neurons communicate via timed electrochemical action-potential spikes across ~20 watts of metabolic power and rewire synapses locally, whereas artificial networks run synchronous floating-point matrix calculus via global backpropagation.
+
+</Note>
 
 ANNs are used for **classification** (is this a cat?), **regression** (what will this house sell for?) and **pattern recognition** (whose voice is this?).
 

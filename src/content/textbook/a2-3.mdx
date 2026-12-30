@@ -50,7 +50,7 @@ Addresses also differ in who can see them and how long they last.
 | 192.168.1.11, port 51000 | 203.0.113.7, port 40002 |
 | 192.168.1.12, port 49822 | 203.0.113.7, port 40003 |
 
-So a whole school can share one public address. That kept IPv4 going for decades after it should have run out.
+So a whole school can share one public address. That kept IPv4 going for decades after it should have run out. One special IPv4 address never hits a wire at all: **`127.0.0.1`** (`localhost`), the **loopback** address, routes packets straight back inside your own operating system so you can test web servers locally without an internet connection.
 
 </Topic>
 
@@ -70,6 +70,21 @@ So a whole school can share one public address. That kept IPv4 going for decades
 
 They work together. A typical video reaches your phone over fibre between continents and cities, copper inside a building, and radio for the last few metres.
 
+<Widget name="media" title="LIGHT IN GLASS, ELECTRONS IN COPPER, WAVES IN AIR" />
+
+<Inquiry
+  title="Attenuation, noise and the Shannon limit"
+  predict="Stretch the distance to `500 m` and set `Walls & electrical noise` to `70%`. Which of the three media will keep a clean digital square wave, and which will start misreading bits?"
+  try="Test `Fibre optic`, `Twisted-pair copper` and `Wireless (Wi-Fi)` across short (`30 m`) and long (`1.5 km`) runs while raising interference."
+  explain="Why does twisting pairs of copper wires cancel out most magnetic interference over 80 m yet still fail at 500 m, while glass fibre ignores electrical machinery altogether?"
+/>
+
+<Note purple title="Across the sciences · Optics, electromagnetism and Shannon capacity">
+
+Three laws of physics govern this table. In **fibre**, a high-index glass core surrounded by lower-index cladding traps laser pulses by **total internal reflection** (Snell's law), losing under 5% of light per kilometre. In **twisted-pair copper**, Faraday's law says changing magnetic fields induce unwanted voltage in a wire loop—so engineers twist the two wires tightly so adjacent half-twists pick up *equal and opposite* noise that cancels at the receiver. And across *all* media, Claude Shannon proved in 1948 that maximum error-free data rate is bounded by bandwidth *B* and signal-to-noise ratio *S*/*N*: *C* = *B* log₂(1 + *S*/*N*).
+
+</Note>
+
 </Topic>
 
 <Topic code="A2.3.3">
@@ -77,6 +92,13 @@ They work together. A typical video reaches your phone over fibre between contin
 **Packet switching** cuts data into small packets. Each has a **header** holding the source address, the destination address and a sequence number. Packets are sent **independently**: they share the links with everyone else's, and may take different routes.
 
 <Widget name="packets" title="FOLLOW THE PACKETS" />
+
+<Inquiry
+  title="Out-of-order arrival and self-healing routes"
+  predict="When packets of one message take different paths around a busy or broken router, in what order do they reach the destination—and how does the receiver rebuild the original file?"
+  try="Send a message in the packet-switching figure, break or slow one link mid-flight, and watch the sequence numbers on arrival."
+  explain="Compare packet switching with an old telephone circuit that reserves a dedicated line even during silence: what does packet switching gain in link utilization, and what extra work does it demand in headers?"
+/>
 
 - A **router** reads each packet's destination IP address and forwards it to the next router on a good route. It makes that choice again for every packet, so traffic flows around congestion and broken links.
 - A **switch** does the last step inside a LAN. It reads the MAC address on the frame and sends it out of the one port that leads to that device.

@@ -51,6 +51,12 @@ Inheritance and polymorphism are studied in depth at HL, in [B3.2](/textbook/b3/
 
 **When does it fit?** A game with players, enemies and items, a booking system, or an app with windows and buttons: many kinds of thing, each with its own data and behaviour. A short script, or a calculation that turns one list into another, is usually clearer as a few functions.
 
+<Note purple title="Across the sciences · Alan Kay's biological-cell inspiration for OOP">
+
+Computer scientist **Alan Kay**, who coined the term *object-oriented programming*, studied molecular biology before computing. He noticed that a human body coordinates `37 trillion` cells without any master global variable: each cell hides its delicate internal biochemistry behind a **semi-permeable cell membrane** (**encapsulation & information hiding**) and cooperates solely by sending and recognizing chemical signals at surface receptors (**public methods**). Scaling software reliably follows the exact same biological architecture.
+
+</Note>
+
 </Topic>
 
 <Topic code="B3.1.2">
@@ -322,5 +328,14 @@ Java enforces this when it compiles. Python relies more on agreement: a name tha
 - **Freedom to change.** The balance could be stored in cents tomorrow. If the methods stay the same, no other code needs to change.
 
 Make attributes private unless you have a reason not to, and offer only the methods that others need. A class with a `get` and a `set` for everything is hardly hiding anything.
+
+<Widget name="encapsulation" title="ONE CLASS BLUEPRINT, MANY HEAP OBJECTS" />
+
+<Inquiry
+  title="Static class state, instance heap state and invariant guards"
+  predict="When you instantiate a third `Account` (`Cem`), which variable changes inside the single `class Account` blueprint box, and do `Ana` and `Ben`'s balances move? Then predict what happens if `balance` is switched to `public` and rogue code assigns `-500`."
+  try="Click `Instantiate Cem` and `acc1.withdraw(80)` with `private` enabled, then click `Direct hack: acc1.balance = -500`. Next toggle visibility to `public` and click the direct hack again."
+  explain="Distinguish **where** static variables live versus instance variables, and explain how `private` attributes plus validation inside mutator methods preserve an object's **class invariant** (`balance ≥ 0`)."
+/>
 
 </Topic>

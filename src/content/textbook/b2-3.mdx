@@ -74,6 +74,12 @@ The same three steps, in a different order, give a different price.
 
 Most programs follow the same outline: get input, check it, process it, output the result.
 
+<Note purple title="Across the sciences · The structured-programming theorem">
+
+In 1966 mathematicians Corrado Böhm and Giuseppe Jacopini proved a remarkable theorem: **every computable function in the universe**—from simulating galaxy collisions to decoding speech—can be built from just three control structures: **sequence** (`B2.3.1`), **selection** (`B2.3.2`) and **iteration** (`B2.3.3`). Functions and modules (`B2.3.4`) add no new mathematical power to the machine; they exist for *human cognition*, letting us tame million-line systems through abstraction and decomposition.
+
+</Note>
+
 </Topic>
 
 <Topic code="B2.3.2">
@@ -247,6 +253,15 @@ first fail at index 3
 ```
 
 In the second loop, the order of the two tests matters. Checking `i < len(marks)` first means that `marks[i]` is never read past the end.
+
+<Widget name="controlflow" title="BRANCH ORDER AND SHORT-CIRCUIT LOOP GUARDS" />
+
+<Inquiry
+  title="Dead elif branches and short-circuit boundary protection"
+  predict="In Experiment 1, if `if raining:` is placed above `elif raining and temp < 5:`, is there *any* temperature on Earth that can trigger `'Stay in'`? In Experiment 2, why does `marks = [6, 5, 7]` crash when `marks[i] >= 4` is tested before `i < len(marks)`?"
+  try="Test cold rain (`2 °C`, `Raining = True`) under both branch orders in Experiment 1, then switch to Experiment 2 and step `i` from `0` to `3` under both `while` conditions."
+  explain="Explain how **short-circuit evaluation** of `A and B` (skipping `B` whenever `A` is `False`) prevents out-of-bounds crashes at the end of arrays and lists."
+/>
 
 </Topic>
 

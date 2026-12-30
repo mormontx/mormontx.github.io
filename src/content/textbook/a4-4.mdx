@@ -44,6 +44,15 @@ A model has no opinions. It copies the patterns in its data. Bias gets in when:
 
 It can be reduced by collecting better data, testing results separately for each group, involving the people affected, and keeping a person in charge of important decisions. It is rarely removed completely.
 
+<Widget name="fairness" title="HISTORICAL BIAS, PROXIES AND THRESHOLDS" />
+
+<Inquiry
+  title="Why deleting a demographic column does not erase bias"
+  predict="In the figure above, Group A and Group B have the exact same underlying share of qualified applicants (`7 out of 12`). Predict what happens to the fairness gap when developers simply delete the group column (`2. Drop group (keep postcode)`) without auditing correlated features."
+  try="Compare Group A and Group B recall across all three pipelines (`1. Raw`, `2. Drop group`, `3. Remove proxies & rebalance`), and drag the `Decision threshold` from `30` to `80`."
+  explain="Why does overall accuracy (`75%+`) hide unfair harm to an underrepresented group, and how can an innocent-looking variable like `postcode` reconstruct a deleted demographic attribute?"
+/>
+
 ### Learning machines and online communication
 
 Recommendation systems choose what billions of people see. They are usually trained to keep people watching, and content that makes people angry or afraid does that well. This raises concerns about:
@@ -81,5 +90,22 @@ Look at each through four lenses:
 - **Equity.** Who can afford it? The **digital divide** means that new benefits often go first to those who already have most, while its costs, such as mining for materials or electronic waste, fall on others.
 
 Technology is not neutral, and it is not fate either. People choose what to build, buy, allow and ban. In your answers, say *who* could act, whether governments, companies, schools or you, and what each could do.
+
+<Note purple title="Across the sciences · Quantum physics, cryptography and planetary energy">
+
+Two physical realities anchor `A4.4.2` to the rest of science. First, **quantum computing** exploits superposition and interference of qubits: Peter Shor proved in 1994 that a sufficiently large, error-corrected quantum computer could factor huge integers efficiently, breaking RSA public-key encryption ([A2.4.4](/textbook/a2/a2-4/#a2-4-4)) and motivating today's global migration to **post-quantum lattice cryptography**—while also simulating molecular orbitals for new catalysts and medicines that no classical supercomputer can store. Second, **thermodynamics** reminds us that information is physical: hyperscale AI data centres draw hundreds of megawatts of electrical power and millions of litres of cooling water, linking software design directly to environmental science and climate policy.
+
+</Note>
+
+<Worked title="Worked example · Stakeholder framework for 6-mark ethics 'Discuss' questions">
+
+To earn top marks on an IB **Discuss** question in `A4.4`, avoid vague generalities and structure four crisp paragraphs:
+
+1. **Technical mechanism:** explain *how* the computing issue arises from first principles (e.g., proxy correlation in training data, engagement-maximizing reward loops, or unrevoked biometric templates in AR glasses).
+2. **Competing stakeholder impacts:** name at least two distinct groups (e.g., hospital patients vs clinicians vs insurer, or rural students vs platform owner) and give both a concrete benefit and a concrete risk.
+3. **Mitigation limits:** identify one technical safeguard (disaggregated fairness audits, differential privacy, encryption) *and* why technical fixes alone need legal or human governance.
+4. **Balanced conclusion:** state a defensible judgement under explicit conditions ("Acceptable as a clinician decision-aid when audited per demographic group, not as an unappealable automated gatekeeper").
+
+</Worked>
 
 </Topic>

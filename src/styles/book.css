@@ -240,6 +240,12 @@ body.sl-only .bk-sl-note {
   color: #1a0f2e;
   font-weight: 700;
 }
+.bk-md .tb-think strong {
+  color: #fff;
+}
+.bk-md .tb-think .tb-q-label {
+  color: var(--tb-neon);
+}
 .bk-md h3 {
   margin-top: 1.9rem;
   font-weight: 700;
@@ -287,7 +293,8 @@ body.sl-only .bk-sl-note {
   color: #3b1163;
   overflow-wrap: anywhere;
 }
-.tb-rail code {
+.tb-rail code,
+.tb-think code {
   background: #2d1b4e;
   color: #e0d0ff;
 }

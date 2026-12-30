@@ -44,6 +44,16 @@ practice:
 - The size is unknown or varies (messages, items in a basket): dynamic.
 - Memory is tight and timing must be predictable, as in a pacemaker: static.
 
+<Worked title="Worked example · First principles: why array index lookup is O(1)">
+
+How can a computer jump directly to `scores[50000]` in the exact same single step as `scores[0]`, without counting through the 49,999 elements in between?
+
+1. A static array stores elements of uniform size (say `4 bytes` per 32-bit `int`) **contiguously**—back-to-back with no gaps—starting at a known base RAM address (say `1000`).
+2. To reach index `i`, the CPU simply asks the ALU for one multiplication and one addition: `address = base + i × element_size` (`1000 + 50000 × 4 = 201000`). Notice why **0-based indexing** is natural: index `0` has offset `0`!
+3. Better still, when `scores[0]` is fetched from RAM, an entire 64-byte **cache line** (`scores[0]` through `scores[15]`) rides into L1 cache together ([A1.1.4](/textbook/a1/a1-1/#a1-1-4)), making sequential array traversal blazingly fast.
+
+</Worked>
+
 </Topic>
 
 <Topic code="B2.2.2">
@@ -148,6 +158,13 @@ A **stack** is like a pile of plates: you add to the top and take from the top. 
 | `isEmpty()` | Says whether there is anything there | O(1) |
 
 <Widget name="stackqueue" title="STACK OR QUEUE" />
+
+<Inquiry
+  title="Reversing order (LIFO) versus preserving arrival order (FIFO)"
+  predict="Push `A`, `B`, `C` onto a Stack and enqueue `A`, `B`, `C` into a Queue. Predict the exact order in which three removals return them from each structure."
+  try="Add three items and remove them one by one in `Stack` mode, then repeat in `Queue` mode—and test removing once more when empty."
+  explain="Why does reversing a sequence (Undo, backtracking, function return addresses) demand LIFO, while fair resource sharing (print spoolers, router packet buffers) demands FIFO?"
+/>
 
 Here is a problem that suits a stack exactly: do the brackets in a line of code match?
 

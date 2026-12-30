@@ -116,6 +116,16 @@ A private attribute is still *there* in the child object. The child simply has t
 
 Use inheritance only when "is a kind of" is really true. A car is not a kind of engine: it *has* one (see B3.2.4).
 
+<Worked title="Worked example · The Square–Rectangle trap (behavioural contracts)">
+
+In geometry, every square *is a* rectangle. Does `class Square extends Rectangle` work safely in OOP if `Rectangle` has mutable `setWidth(w)` and `setHeight(h)` methods?
+
+1. Code written for a `Rectangle` expects that calling `r.setWidth(5)` followed by `r.setHeight(4)` yields `r.area() == 20`.
+2. If `Square` overrides both setters to keep width and height equal, those exact two lines silently produce `r.area() == 16`, breaking callers that trusted `Rectangle`'s contract (Barbara Liskov's **Substitution Principle**)!
+3. **Lesson:** inheritance in OOP requires *"behaves like a"* under every public method, not just an English noun hierarchy. Making both `Square` and `Rectangle` immutable subclasses of an abstract `Shape` avoids the contradiction cleanly.
+
+</Worked>
+
 </Topic>
 
 <Topic code="B3.2.2">
@@ -500,5 +510,14 @@ Alert!
 ```
 
 **Why they are worth knowing.** They save you from solving the same problem again, they make designs easier to extend (a new observer needs no change to `Station`), and they give programmers a shared vocabulary. Used where there is no problem to solve, they only make simple code complicated. A singleton in particular is a global variable in disguise, so use it with care.
+
+<Widget name="polymorphism" title="ONE INTERFACE, MANY FORMS — AND LOOSELY COUPLED OBSERVERS" />
+
+<Inquiry
+  title="Polymorphic runtime dispatch and publish–subscribe decoupling"
+  predict="In the first tab, the caller's loop variable has type `Sensor`. How does the runtime decide which calibration formula to run on each iteration? In the `Observer` tab, if you unsubscribe `HeatAlert` and add `ArchiveLog`, how many lines of code inside `Station` need to be edited?"
+  try="Step through `s.read()` across `Thermometer`, `Anemometer` and `RainGauge`, then switch to `Observer Design Pattern`, trigger a `38 °C heatwave!`, and subscribe/unsubscribe observers live."
+  explain="How do **polymorphism** and the **Observer pattern** both allow an engineering team to add new scientific instruments or alert displays without modifying tested core code?"
+/>
 
 </Topic>

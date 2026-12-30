@@ -1,0 +1,21 @@
+---
+/**
+ * A foldable worked example, step-by-step derivation, or self-check scaffold.
+ * Uses textbook.css's existing .tb-teacher, .tb-toggle and .tb-callout rules.
+ */
+interface Props {
+  title: string;
+  purple?: boolean;
+}
+const { title, purple = false } = Astro.props;
+---
+
+<details class="tb-teacher bk-note">
+  <summary class="tb-toggle">
+    <span>{title}</span>
+    <span class="tb-toggle-arrow" aria-hidden="true">▼</span>
+  </summary>
+  <div class:list={['tb-callout', { 'is-purple': purple }]}>
+    <slot />
+  </div>
+</details>

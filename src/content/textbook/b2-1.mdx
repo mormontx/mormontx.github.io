@@ -126,6 +126,15 @@ The same call gave two answers, because something elsewhere changed `total`. Tha
 | `reset()` | 0 | | | |
 | `add_bonus(5)` | 0 | 5 | 10 | 10 |
 
+<Widget name="scope" title="STACK FRAMES AND THE DANGER OF MUTABLE GLOBALS" />
+
+<Inquiry
+  title="Local stack lifetimes and referential transparency"
+  predict="When `scale(5)` returns on line 4, what happens in RAM to its local variables `x` and `temp`? And in the `Mutable global` design, why do two identical calls `add_five(5)` produce two different numbers?"
+  try="Step through all six moves of `Local variables & parameters`, watching the local stack frame appear and vanish, then switch to `Mutable global variable` and step through again."
+  explain="In mathematics, `f(5)` always equals `f(5)`. Why does keeping variables local to their function frame protect both **memory efficiency** ([A1.1.4](/textbook/a1/a1-1/#a1-1-4)) and **debuggability**?"
+/>
+
 </Topic>
 
 <Topic code="B2.1.2">
@@ -133,6 +142,19 @@ The same call gave two answers, because something elsewhere changed `total`. Tha
 A **string** is a sequence of characters, each with an **index** that starts at 0. A **substring** is part of it, given by where it starts and where it stops. The character at the stopping index is *not* included.
 
 <Widget name="slicing" title="CUT A STRING" />
+
+<Inquiry
+  title="Zero-based indices and half-open slices [start : stop)"
+  predict="For a string of length 10, which index holds the last character—and how many characters are extracted by `code[3:7]` (Python) or `code.substring(3, 7)` (Java)?"
+  try="Drag the start and stop handles in the string slicer above and check `stop − start` against the length of every extracted substring."
+  explain="Computer scientist Edsger Dijkstra argued for half-open ranges `[start, stop)` (start included, stop excluded) because `length = stop − start` with no `+ 1`, and adjacent slices `s[0:3]` and `s[3:7]` join cleanly with no overlap or gap."
+/>
+
+<Note purple title="Across the sciences · Bioinformatics and genomic string processing">
+
+To a molecular biologist, a chromosome is a string up to `250,000,000` characters long over the four-letter alphabet `{"A", "C", "G", "T"}`. Finding a start codon (`"ATG"`), extracting three-letter codons via `dna[i : i + 3]`, or simulating CRISPR guide-RNA target matching uses the exact same `find`/`indexOf`, substring slicing and `replace` operations you write here!
+
+</Note>
 
 <Code>
 

@@ -89,6 +89,15 @@ Cem got 4
 
 Written data is often held in a **buffer** and reaches the drive only when the file is closed. A file left open may lose data, and may be locked so that other programs cannot use it. Both languages can close it for you, even if an error happens:
 
+<Widget name="filebuffer" title="RAM BUFFERS, CURSORS AND SAFE CLOSING" />
+
+<Inquiry
+  title="Write truncation, buffered I/O and power-loss safety"
+  predict="Look back at [A1.1.4](/textbook/a1/a1-1/#a1-1-4): RAM takes ~100 ns while secondary drives take microseconds to milliseconds. Why does the OS hold `write()` lines in a RAM buffer—and what happens to `marks.txt` if you open it with `'w'` instead of `'a'`?"
+  try="First click `open('r')` and `readline()` to watch the cursor reach `[EOF]`. Next click `open('a')`, add two lines with `write(...)`, and test `Crash before close()!` versus `close() & flush`. Finally click `open('w')`."
+  explain="Why are `with open(...)` in Python and `try (BufferedReader ...)` in Java safer than calling `.close()` manually at the bottom of a function?"
+/>
+
 <Code>
 
 ```python

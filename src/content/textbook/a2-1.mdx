@@ -64,6 +64,12 @@ A **VPN** is different in kind. It has no cables of its own. It makes an **encry
 - **Smart traffic lights** use edge computing. A box at the junction reacts to the queue at once, and sends only summaries to the city.
 - A **school** uses most of these together: a LAN on site, cloud documents, and mobile phones in every pocket.
 
+<Note purple title="Across the sciences · Relativity and the edge-computing budget">
+
+Light in optical fibre travels at roughly `200,000 km/s` (two-thirds of its speed in vacuum, because glass has a refractive index near `1.5`). A round trip of `4,000 km` to a distant cloud data centre therefore has an unbreakable **physical floor of 40 ms**, before any router queues or server code run. At `108 km/h` (`30 m/s`), an autonomous vehicle travels **1.2 metres** in 40 ms—the difference between stopping safely and a collision. Edge computing exists because engineers cannot negotiate with the speed of light.
+
+</Note>
+
 </Topic>
 
 <Topic code="A2.1.3">
@@ -104,7 +110,17 @@ A **protocol** is an agreement about how to communicate: what a message looks li
 
 - **HTTP** (hypertext transfer protocol) is how a browser asks a server for a page and gets a reply. It is sent as plain text, so anyone on the route can read it.
 - **HTTPS** is HTTP inside an encrypted TLS connection. It also proves, with a certificate, that the server is who it says it is.
-- **DHCP** (dynamic host configuration protocol) gives a device its settings when it joins a network. The device calls out, a server **offers** an address, the device **requests** it, and the server **acknowledges**. The device now has an IP address, a subnet mask, a gateway and a DNS server, on loan for a set time.
+- **DHCP** (dynamic host configuration protocol) gives a device its settings when it joins a network. The device calls out (**Discover**), a server **Offers** an address, the device **Requests** it, and the server **Acknowledges** (**DORA**). The device now has an IP address, a subnet mask, a gateway and a DNS server, on loan for a set time (a **lease**).
+
+<Worked title="Worked example · Why DHCP starts with UDP broadcast">
+
+A brand-new phone joining school Wi-Fi faces a chicken-and-egg puzzle: how do you send a packet asking for an IP address when you *have no IP address yet* and do not know the DHCP server's address?
+
+1. **UDP, not TCP:** TCP's three-way handshake (`SYN → SYN-ACK → ACK`) requires established endpoints, so DHCP uses connectionless **UDP**.
+2. **Broadcast (`255.255.255.255`):** the phone sends `DHCPDISCOVER` from `0.0.0.0` to every device on the local LAN segment.
+3. **Lease renewal:** once assigned (say `192.168.1.44` for 24 hours), the phone renews directly before expiry; if the student walks home, the lease expires and the address returns to the school's pool.
+
+</Worked>
 
 </Topic>
 
@@ -122,6 +138,13 @@ Sending data across the world is too big a problem to solve in one piece. The **
 On the way down, each layer adds its own header: this is **encapsulation**. On the way up, each layer removes the header written by its partner.
 
 <Widget name="tcpip" title="DOWN ONE SIDE, UP THE OTHER" />
+
+<Inquiry
+  title="Why layered abstraction saved the internet"
+  predict="As the HTTP request travels down the sending laptop, how many headers are wrapped around the original message—and which layer's header gets stripped off and replaced at every router along the way?"
+  try="Step through all eight moves from browser down to physical bits and back up to the web server."
+  explain="When schools switched from copper Ethernet cables to Wi-Fi, only the **Network interface** layer changed; browsers (HTTP) and TCP needed zero edits. Explain how encapsulation makes layers independent."
+/>
 
 The layers cooperate to make delivery **reliable**. The network interface layer discards damaged frames, the internet layer routes around broken links, and TCP notices gaps and asks for the missing pieces again.
 

@@ -36,6 +36,19 @@ This unit uses one small school database throughout:
 - A **composite key** is a primary key made of several fields. In Enrolment, neither `student_id` nor `course_id` is unique alone, but the pair is.
 - **Relationships** can be one-to-one, one-to-many or many-to-many. One teacher teaches many courses. Many students take many courses, which is why Enrolment exists.
 
+### From first principles: why one big spreadsheet breaks down
+
+In 1970 mathematician **Edgar Codd** noticed that storing linked facts in one flat table mixes independent entities together. Every repeated fact becomes a trap waiting to spring when data is inserted, edited or deleted. Test all four failure modes live below:
+
+<Widget name="relational" title="ONE SPREADSHEET AGAINST LINKED TABLES" />
+
+<Inquiry
+  title="Provoking anomalies and testing referential integrity"
+  predict="In the flat spreadsheet, Cem is the only student taking History (`HI`, taught by Mr Lind in Room A2). Predict what information vanishes beyond Cem's grade when Cem withdraws."
+  try="Click actions `1` through `4` in turn and compare the left spreadsheet against the linked `Course` and `Enrolment` tables on the right."
+  explain="How do separating entities into distinct tables and enforcing a **foreign key** rule together prevent contradictory rooms, lost courses and fake course codes?"
+/>
+
 ### Benefits
 
 | Benefit | What it means |
@@ -60,5 +73,11 @@ This unit uses one small school database throughout:
 | Hierarchical data | Family trees or nested folders fit awkwardly into flat tables |
 | Unstructured data | Images, video and free text have no natural columns |
 | Object-relational impedance mismatch | Programs work with objects, databases with tables, so code is needed to convert between them |
+
+<Note purple title="Across the sciences · Mathematical set theory and scientific repositories">
+
+Codd called a table a **relation** because it is literally a mathematical set of tuples drawn from attribute domains (*R* ⊆ *D*₁ × *D*₂ × … × *D*ₖ). Because a relation is a *set*, duplicate rows cannot exist and row order carries no hidden meaning. Global science depends on both halves of this topic: curated metadata in repositories like **GenBank** or clinical trials demands strict relational integrity, whereas raw radio-telescope images and particle-collider events arrive too fast and too unstructured for rigid rows and columns, pairing relational catalogues with object stores and alternative databases ([A3.4](/textbook/a3/a3-4/)).
+
+</Note>
 
 </Topic>

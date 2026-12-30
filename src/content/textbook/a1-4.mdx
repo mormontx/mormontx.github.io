@@ -1,45 +1,79 @@
 ---
 section: A1.4
-intro: "A processor understands only its own machine code. Something has to translate the Python or Java that you write, and when that translation happens changes how fast a program runs, where it runs and how soon you find your mistakes."
+intro: "A processor understands only its own binary machine code. Something has to translate the Python or Java that you write—and when, how and where that translation happens governs how fast a program runs, which computers can run it, and whether bugs are caught in the lab or in flight."
 terms:
-  - ["Machine code", "Binary instructions that a particular kind of processor can carry out directly."]
-  - ["Compiler", "A program that translates a whole program into another form before it runs."]
-  - ["Interpreter", "A program that translates and carries out code as it runs."]
-  - ["Bytecode", "Compact instructions for an imaginary computer, run by a virtual machine."]
-  - ["Virtual machine", "Software that behaves like a computer, for example to run bytecode."]
-  - ["JIT compilation", "Just-in-time compilation: turning the parts of a program that run most into machine code while it is running."]
+  - ["Machine code", "Binary instructions (opcodes and operands) that a specific processor architecture can execute directly."]
+  - ["Source code", "Human-readable program text written in a high-level language such as Python or Java."]
+  - ["Compiler", "A translator that analyses and converts an entire program into target code (usually machine code or bytecode) before execution."]
+  - ["Interpreter", "A translator that reads, analyses and executes high-level instructions step by step while the program is running."]
+  - ["Lexical and syntax analysis", "Breaking source text into tokens and checking that they form a valid grammatical tree (AST)."]
+  - ["Bytecode", "Compact, platform-independent instructions designed for a software virtual machine rather than a physical chip."]
+  - ["Virtual machine (VM)", "Software that emulates an abstract processor, translating bytecode into the host CPU's own machine instructions."]
+  - ["JIT compilation", "Just-in-time compilation: profiling running bytecode and compiling frequently executed ('hot') sections into native machine code on the fly."]
 think:
   A1.4.1: "Would you rather find a mistake before the program starts, or when it reaches that line? Does your answer change for a rocket?"
 practice:
-  - { code: "A1.4.1", marks: 6, q: "A company is choosing between a compiled language and an interpreted language for the software inside a heart-rate monitor. Evaluate the two approaches.", a: ["A compiler checks the whole program first, so many errors are found before the device is used.", "Compiled machine code runs faster and needs less memory, which suits a small processor and a battery.", "It must be compiled for that exact processor, but the device has only one.", "An interpreter makes testing quicker while developing.", "An interpreter would have to be on the device, using memory, and errors could appear while a patient is using it.", "Judgement: compiled, because safety, speed and power matter more here than quick changes."] }
-  - { code: "A1.4.1", marks: 3, q: "Explain how bytecode allows the same Java program to run on Windows, macOS and Linux.", a: ["The compiler translates the source code to bytecode, not to machine code for one processor.", "Each platform has its own virtual machine (JVM).", "The JVM translates the same bytecode into that machine's own instructions as it runs."] }
+  - { code: "A1.4.1", marks: 6, q: "A company is choosing between a compiled language and an interpreted language for the software inside a heart-rate monitor. Evaluate the two approaches.", a: ["A compiler analyses the whole program ahead of time, catching syntax and type errors before the device ships to patients.", "Compiled native machine code runs directly on the CPU with minimal memory and battery overhead—vital on a tiny embedded chip.", "Native binaries are tied to one CPU architecture, which is acceptable because the manufacturer controls the monitor's hardware.", "An interpreter speeds up edit–run–test cycles during early prototyping,", "but requires the interpreter runtime in memory on every device and can leave errors in rarely executed branches undetected until an emergency occurs.", "Judgement: ahead-of-time compilation is far better suited because clinical safety, predictable latency and battery life outweigh rapid on-device editing."] }
+  - { code: "A1.4.1", marks: 3, q: "Explain how bytecode allows the same Java program to run on Windows, macOS and Linux.", a: ["The Java compiler (`javac`) translates source code once into platform-neutral **bytecode** (`.class`), not native x86 or ARM instructions.", "Each operating system and CPU architecture has its own **Java Virtual Machine (JVM)** implementation.", "At runtime, that platform's JVM interprets or JIT-compiles the identical bytecode into the host processor's native machine code."] }
+  - { code: "A1.4.1", marks: 4, q: "Explain how a Just-In-Time (JIT) compiler combines advantages of compilation and interpretation.", a: ["The program is distributed as portable bytecode and starts running quickly through interpretation without a long platform-specific build.", "While running, the VM monitors execution counts to identify 'hot' loops and functions that consume most of the CPU time.", "The JIT compiler translates those hot sections into optimized native machine code in RAM,", "so repeated executions run near native compiled speed while preserving cross-platform portability."] }
 ---
 
 <Topic code="A1.4.1">
 
-There are four common routes from source code to a running program.
+### From first principles: bridging human thought and silicon opcodes
+
+In [A1.1.5](/textbook/a1/a1-1/#a1-1-5) we saw that a CPU fetches raw binary numbers such as `1110 0001`—its **instruction set architecture** (ISA). An ARM chip inside a phone and an x86 chip inside a laptop speak completely different binary dialects. High-level languages such as Python and Java exist so humans can reason about *algorithms* rather than register numbers. Every translator must cross that gap through four logical stages:
+
+1. **Lexical analysis:** slice characters such as `total = price * 2` into meaningful tokens (`IDENTIFIER`, `=`, `IDENTIFIER`, `*`, `NUMBER`).
+2. **Syntax analysis (parsing):** arrange tokens into an **abstract syntax tree** (AST) and reject grammatically broken code (`price * * 2`).
+3. **Semantic checking:** verify rules of meaning—for example, in Java, refusing to multiply a `String` by an `int` or call a method that does not exist.
+4. **Code generation & execution:** either emit native machine code ahead of time (**compiler**), walk the structure immediately (**interpreter**), or emit portable **bytecode** for a **virtual machine** (with or without **JIT**).
 
 <Diagram title="FOUR ROUTES TO THE PROCESSOR" alt="Source code can be compiled to machine code, interpreted line by line, compiled to bytecode and interpreted, or compiled to bytecode and then just in time" w={720} h={260}
   boxes={[['s1',10,10,120,44,'Source code'],['c1',190,10,130,44,'Compiler','night'],['m1',540,10,160,44,'Machine code','green'],['s2',10,74,120,44,'Source code'],['i2',540,74,160,44,'Interpreter','night'],['s3',10,138,120,44,'Source code'],['c3',190,138,130,44,'Compiler','night'],['b3',370,138,110,44,'Bytecode'],['v3',540,138,160,44,'Virtual machine\ninterprets it','night'],['s4',10,206,120,44,'Source code'],['c4',190,206,130,44,'Compiler','night'],['b4',370,206,110,44,'Bytecode'],['j4',540,206,160,44,'JIT compiler\nhot parts to machine code','green']]}
   edges={[['s1','c1'],['c1','m1','before running'],['s2','i2','translated while running'],['s3','c3'],['c3','b3'],['b3','v3'],['s4','c4'],['c4','b4'],['b4','j4']]} />
 
-| | Compiler | Interpreter | Bytecode interpreter | JIT compiler |
+| Criterion | Ahead-of-time compiler | Pure interpreter | Bytecode interpreter | Bytecode + JIT compiler |
 |---|---|---|---|---|
-| When it translates | All at once, before running | Line by line, while running | To bytecode first, then while running | Busiest parts, while running |
-| Error detection | Many errors reported before the program runs | Stops at the first faulty line it reaches | Syntax errors early, others while running | As for bytecode |
-| Translation time | Slow to build | Starts at once | Short build | Slow first minutes, then fast |
-| Running speed | Fastest | Slowest | In between | Close to compiled, once warmed up |
-| Portability | One build for each type of machine | Runs anywhere the interpreter exists | One bytecode file, any machine with the virtual machine | As for bytecode |
-| Examples | C, C++, Rust | Shell scripts | Python (standard version) | Java, JavaScript in browsers |
+| **When it translates** | Entire program once, before running | Statement by statement, every time it runs | To bytecode ahead of time; VM decodes at runtime | Bytecode first; hot loops compiled to native code mid-run |
+| **Error detection** | Syntax and static type errors caught across *all* branches before shipping | Halts only when execution actually reaches the faulty line | Syntax caught up front; dynamic errors surface at runtime | Static checks up front (Java) or syntax up front (JS), runtime checks during execution |
+| **Translation time** | Long build step; zero translation cost for the end user | Instant startup (`0` build wait) | Very brief bytecode step | Brief warm-up pause when hot code is compiled, then native speed |
+| **Running speed** | Fastest and most predictable | Slowest: re-decodes inside every loop | Moderate: compact opcodes, but still software-decoded | Approaches compiled native code once warmed up |
+| **Portability** | Low: must recompile a separate binary for Windows/macOS/ARM/x86 | High: source runs anywhere an interpreter exists | High: "write once, run anywhere" a VM exists | High: same bytecode; each platform's JIT emits local CPU instructions |
+| **Examples** | C, C++, Rust, Swift | Classic shell scripts (`sh`) | Standard CPython (`.pyc`) | Java HotSpot JVM, browser JavaScript (V8) |
 
-Real languages mix these. Java is compiled to bytecode and then JIT-compiled by the Java virtual machine. Standard Python compiles to bytecode without telling you, then interprets it.
+<Widget name="translation" title="COMPILER, INTERPRETER AND JIT AT SCALE" />
 
-### Choosing for a scenario
+<Inquiry
+  title="Warm-up cost, loop scale and hidden branch errors"
+  predict="At `N = 60` iterations, which engine finishes earliest (build + run combined)? What happens to the blue JIT curve right after `N = 150`, and which engine survives a type error hidden inside a rarely visited `if` branch?"
+  try="Drag `Loop iterations N` from `20` up to `3,000` and locate the crossover points. Then toggle `Inject an error` to `Rare-branch type error`."
+  explain="Why does paying a 380 ms compile tax lose for a quick 40-line test run, yet save hours in production—and why can an interpreter pass 100 casual tests while still harbouring a type crash?"
+/>
 
-- **Rapid development and testing.** An interpreter lets you change a line and run it straight away. A data scientist exploring a file wants that more than speed.
-- **Performance-critical applications.** A game engine, a video codec or a trading system is compiled, because every millisecond counts and the build happens once.
-- **Cross-platform development.** Bytecode or an interpreter lets one version run on many systems. That is why web pages use JavaScript and why Java was popular for business software on mixed machines.
+<Note purple title="Across the sciences · Formal linguistics and molecular translation">
 
-A **judgement** needs both sides. Compiled code is fast but tied to a platform. Interpreted code travels well but runs more slowly, and hides some errors until a user finds them.
+In the 1950s linguist **Noam Chomsky** classified the mathematical grammars of human language; computer scientists immediately discovered that his **context-free grammars** are the exact formalism needed for compilers to parse nested expressions unambiguously into trees. Biology uses a strikingly similar two-stage pipeline: **transcription** copies a gene from archival DNA into portable mRNA (analogous to portable bytecode), and ribosomes **translate** three-base codons one step at a time into amino-acid chains—halting immediately when they hit a `STOP` codon!
+
+</Note>
+
+### Choosing and evaluating for a real-world scenario
+
+The syllabus requires evaluating translation choices across three mandatory scenarios:
+
+- **Rapid development and testing.** Data scientists cleaning an ecological dataset or students prototyping an algorithm change code every thirty seconds. Waiting for a full ahead-of-time compile after every edit destroys focus; an **interpreter** or **bytecode VM** (like Python in a notebook) gives immediate feedback and interactive inspection.
+- **Performance-critical applications.** Game physics engines, 4K video codecs, operating-system kernels, pacemaker firmware and high-frequency simulations cannot afford software decoding or unpredictable JIT pauses. **Ahead-of-time compilers** optimize across functions, vectorize loops for CPU SIMD registers, and ship lean native machine code.
+- **Cross-platform development.** Web applications and enterprise tools must run identically on Windows x86 PCs, Apple Silicon Macs, Linux servers and Android phones without shipping ten separate binaries. **Bytecode + JIT** (Java's JVM or web browsers' JavaScript/WebAssembly engines) delivers a single portable artifact while still accelerating hot loops to near-native speed.
+
+<Worked title="Worked example · Structuring a 6-mark 'Evaluate' exam answer on translation">
+
+When an IB question asks you to **Evaluate** compilers versus interpreters for a scenario, hit all four examiner checkpoints:
+
+1. **Match mechanics to constraints:** name the device's physical limits (RAM, battery, CPU speed, update frequency) and connect them to *how* translation works (e.g., an interpreter must reside in RAM alongside source code; a compiler strips names and emits direct opcodes).
+2. **Weigh error-detection timing:** contrast finding type/syntax bugs across *unvisited* branches before deployment against discovering them in front of a user.
+3. **Weigh portability vs raw speed:** acknowledge whether the target hardware is fixed (one embedded microcontroller → portability irrelevant) or diverse (thousands of student laptops → bytecode/JIT shines).
+4. **Conclude with a justified synthesis:** state a clear recommendation *and* identify if a hybrid (such as CPython calling compiled C libraries like NumPy, or Java bytecode + JIT) gives the best of both worlds.
+
+</Worked>
 
 </Topic>

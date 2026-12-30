@@ -77,6 +77,21 @@ The same tools run through the whole course:
 
 No code was written, and the problem is solved.
 
+<Widget name="ctspec" title="DECOMPOSE THE BOTTLENECK, TEST THE SPECIFICATION" />
+
+<Inquiry
+  title="Bottlenecks, constraints and measurable evaluation criteria"
+  predict="With `12` students arriving per minute, suppose you spend your `+2` station budget on faster tray pickup (`Stage 1`) and faster cutlery (`Stage 3`), leaving `Stage 2` (payment till, `7/min`) at 1. Will peak wait time drop at all?"
+  try="Try adding stations to Stage 1 and Stage 3 first, then reset them to 1 and add one extra till to Stage 2. Finally raise arrivals to `18/min` and find a valid allocation within the `+2` constraint."
+  explain="Why does speeding up non-bottleneck stages produce zero system-wide gain, and why must evaluation criteria be numerical (`wait ≤ 45 s`) rather than vague (`'faster queue'`)?"
+/>
+
+<Note purple title="Across the sciences · Scientific modelling and what abstraction leaves out">
+
+Statistician George Box wrote: *"All models are wrong, but some are useful."* When a physicist models a pendulum as a point mass on a massless string, or Harry Beck draws the London Underground with 45° lines and distorted distances, both are practicing **abstraction**: discarding details irrelevant to the question at hand so the governing structure stands out clearly. Yet in socio-technical computing, always ask *for whom* a detail is irrelevant: abstracting a patient to an average weight or a citizen's name to ASCII characters turns a helpful simplification into a design flaw.
+
+</Note>
+
 </Topic>
 
 <Topic code="B1.1.4">
@@ -97,6 +112,13 @@ To **trace** a flowchart, follow the arrows and write down each variable every t
 This one adds the even numbers from 1 to *n*. Predict its output for *n* = 5 before you start.
 
 <Widget name="flowchart" title="TRACE THE FLOWCHART" />
+
+<Inquiry
+  title="Boundary values and termination guarantees"
+  predict="Before pressing Step: trace what this flowchart outputs for `n = 5`, and predict whether the loop body executes at all when `n = 0` or `n = 1`."
+  try="Step through `n = 5`, then reset and test extreme boundary inputs `n = 0` and `n = 1`."
+  explain="How can you prove from the decision diamond and the counter update that this loop is guaranteed to terminate for every finite non-negative integer `n`?"
+/>
 
 Try *n* = 0 and *n* = 1 as well. Extreme values like these are where algorithms most often go wrong.
 
