@@ -73,5 +73,29 @@ const near = new IntersectionObserver(
 );
 for (const f of document.querySelectorAll<HTMLElement>('[data-widget]')) near.observe(f);
 
+/* Open-ended live Python + graph workbenches: lazy-load once near viewport. */
+const labHosts = [...document.querySelectorAll<HTMLElement>('[data-lab]')];
+if (labHosts.length) {
+  let labsModPromise: Promise<typeof import('../textbook/labs/a1')> | null = null;
+  const loadLabs = () => (labsModPromise ??= import('../textbook/labs/a1'));
+  const mountLabEl = async (el: HTMLElement) => {
+    const mod = await loadLabs();
+    mod.mountLab(el, el.dataset.lab!);
+    el.dataset.ready = '';
+  };
+  const labObserver = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          labObserver.unobserve(e.target);
+          void mountLabEl(e.target as HTMLElement);
+        }
+      }
+    },
+    { rootMargin: '600px' },
+  );
+  for (const el of labHosts) labObserver.observe(el);
+}
+
 /* Keep the open unit in view in the left panel. */
 document.querySelector('.tb-side .is-open')?.scrollIntoView({ block: 'nearest' });

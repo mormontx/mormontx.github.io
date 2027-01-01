@@ -1,6 +1,6 @@
 ---
 section: B1.1
-intro: "Computational thinking is a way of working on a problem so that a person, a team or a computer could carry out the solution. You can do all of it with a pencil."
+intro: "Computational thinking is how engineers turn messy, high-stakes problems into clear systems a person, team, or computer can actually run—and test. You do not need a single line of code to start."
 terms:
   - ["Problem specification", "A precise statement of what a solution must do, from what inputs, within what limits."]
   - ["Constraint", "A limit that a solution has to respect, such as time, money or law."]
@@ -24,41 +24,57 @@ practice:
 
 <Topic code="B1.1.1">
 
-Many projects fail because people built a good answer to the wrong question. A **problem specification** says exactly what is needed, before anyone decides how to do it.
+**The "make it fast" trap.** A music-festival app promises *"fast mobile checkout"*. On launch night, the dashboard celebrates an **average latency of 2.6 s**—yet thousands of fans get timed out and double-charged right as the headline act starts. How can a system pass the "average" test and still melt down in front of real users?
 
-| Part | Asks | Example: a homework reminder |
+Because the team wrote down a *wish* instead of a **problem specification**. Before anyone designs an interface or writes a line of code, a specification pins down six exact parts:
+
+| Part | Asks | Example: Festival Express Pickup App |
 |---|---|---|
-| Problem statement | What is wrong, and for whom? | Year 12 students hand in work late because deadlines are scattered over six websites |
-| Objectives and goals | What will be better? | Every deadline in one place, with a reminder the day before |
-| Input specification | What goes in, in what form? | Subject, title, and a due date in the future |
-| Output specification | What comes out? | A list sorted by date; a message at 17:00 the day before |
-| Constraints and limitations | What must it respect? | No budget; works on old phones; stores no grades |
-| Evaluation criteria | How will we know that it worked? | Late work halves in one term; at least 60% of students still use it after a month |
+| Problem statement | What is broken, and for whom? | Concertgoers miss 25 minutes of the show waiting at food stalls with no live queue estimate |
+| Objectives and goals | What will improve? | Let fans order ahead, pick a live pickup slot, and walk straight to the counter |
+| Input specification | What goes in, in what format? | Stall ID, item IDs, allergy flags, verified ticket token, payment confirmation |
+| Output specification | What comes out? | Signed QR pickup code, 2-minute slot window, or sold-out alternatives |
+| Constraints and limitations | What limits must it respect? | Max \$250/month cloud budget; works on congested 4G; zero double-charged orders |
+| Evaluation criteria | How do we measure success? | 95th-percentile (`P95`) checkout ≤ `3000 ms`; ≥ 99.9% valid QR scans at peak surge |
 
-Good evaluation criteria can be **measured**. "Easy to use" cannot be tested. "A new user can add a deadline in under 20 seconds" can.
+Notice the difference: *"easy to use"* and *"fast"* cannot be tested in a lab. **A measurable criterion**—such as `P95 ≤ 3000 ms` within a `$250` budget—forces engineers to test the worst-case tails before launch day.
+
+<Challenge
+  lab="spec-sla-audit"
+  title="Why did the 'fast average' dashboard miss the checkout crash?"
+  predict="Suppose 88% of checkouts finish in `750 ms`, while 12% stall for `16,500 ms` during payment locks. Before running the code, estimate the **Mean** latency versus the **P95** latency—would an average-only SLA catch the meltdown?"
+  prompts={[
+    "Run **Mean Looks Fine (P95 Fails)** and compare the **Mean** bar against the **P95** bar and dashed `3000 ms` SLA line.",
+    "Switch to **Edge Cache Fix** and **Over-Budget Fix**: why does the fastest option still fail the specification?",
+    "Adjust `spike_share` until the baseline passes `P95 ≤ 3000 ms`—what does that tell you about vague words like 'fast'?"
+  ]}
+  evaluate="Averages hide **tail latency**: when only 12% of requests stall for 16.5 s, the mean stays around `2.6 s` while **P95 rockets past `16 s`**. A complete problem specification pairs measurable evaluation criteria (`P95 ≤ 3000 ms`) with hard constraints (`cost ≤ $250/mo`)—failing either one fails the specification."
+/>
 
 </Topic>
 
 <Topic code="B1.1.2">
 
-| Concept | The idea | Planning a class trip |
+**The map that lies on purpose.** Harry Beck's London Underground map bends rivers, stretches suburbs, and moves stations kilometres from where they actually sit. Meanwhile, music-ID apps throw away 99% of a song's waveform and keep only a handful of sharp frequency peaks. Both work *because* they leave almost everything out.
+
+That deliberate simplification is one of the four connected habits of **computational thinking**:
+
+| Concept | Core question | Example: 64-team esports tournament & stream |
 |---|---|---|
-| **Decomposition** | Break the problem into smaller ones | Transport, food, tickets, permission forms |
-| **Pattern recognition** | Spot what repeats, or what you have solved before | It is much like last year's trip: reuse the letter and the checklist |
-| **Abstraction** | Keep what matters and ignore the rest | For the bus, only the *number* of students matters, not their names |
-| **Algorithmic design** | Set out clear steps in order | Collect forms, count, book the bus, buy tickets, remind everyone |
+| **Decomposition** | How do we split one giant problem into independent pieces? | Separate brackets, server regions, anti-cheat checks, caster overlays, and replay storage |
+| **Pattern recognition** | What repeats, or mirrors a problem already solved? | Every round uses the same double-elimination bracket logic and post-match JSON stats schema |
+| **Abstraction** | What details can we ignore so the real structure stands out? | For matchmaking, keep only ping, MMR rating, and role—ignore player skins, avatars, and emotes |
+| **Algorithmic design** | What exact ordered steps guarantee the result? | Check readiness → assign lowest-ping host → lock roster → start tick loop → record result |
 
-They are not stages to be done once in order. You break a problem up, see a pattern in one part, simplify it, and find that it needs breaking up again.
-
-A **map of a metro** is a famous abstraction. It leaves out real distances, streets and bends, because a passenger needs only the lines, the stations and where to change.
+These four habits are **not** a one-way checklist. You decompose a tournament into subsystems, spot a matching pattern in the scheduler, abstract away cosmetic noise, and discover that one piece—like tie-breaker rules—needs decomposing again.
 
 </Topic>
 
 <Topic code="B1.1.3">
 
-Computational thinking is a **toolkit for solving problems**. It does not have to involve programming, or even a computer. A chef writing a recipe that others can follow is designing an algorithm. A doctor working through possible causes is decomposing.
+Computational thinking is a **problem-solving toolkit**, not a coding language. A paramedic triaging a crash site decomposes injuries; a chemist spotting periodic trends recognizes patterns; a physicist treating a falling apple as a point mass applies abstraction.
 
-The same tools run through the whole course:
+The same toolkit powers every branch of computer science:
 
 | Field | Decomposition | Abstraction | Patterns and algorithms |
 |---|---|---|---|
@@ -68,22 +84,29 @@ The same tools run through the whole course:
 | Database design | One table for each kind of thing | An ERD shows structure and leaves out the data | The same normalization steps every time |
 | Network security | Protect each layer separately | Treat traffic as addresses and ports | Recognize the signature of an attack |
 
-**A worked example.** *Why is the canteen queue so long?*
+### The 18:00 stadium ticket-drop crash
 
-1. **Decompose:** arriving, choosing, paying, collecting cutlery.
-2. **Abstract:** ignore what people eat. For each step, record only how long it takes.
-3. **Recognize a pattern:** paying takes 40 seconds and everything else under 10. The queue forms behind the slowest step, as it does in a processor pipeline or a network.
-4. **Design:** open a second till for the busiest fifteen minutes, then measure again.
+Fifty thousand fans hit **Buy** the second a world tour opens. Within 40 seconds the site freezes—even though the team bought extra web servers. Use computational thinking to diagnose the crash:
 
-No code was written, and the problem is solved.
+1. **Decompose** the checkout pipeline into four independent stages: `CDN Gate → Bot Check → Pay & Lock → QR Mint`.
+2. **Abstract** away tour poster art, card icon colours, and dark-mode CSS. Model each stage by one number: its **processing rate**.
+3. **Recognize the bottleneck pattern:** every stage handles `18–24 fans/s` *except* `Pay & Lock` (`7 fans/s`). Just like a stalled CPU pipeline stage or a congested router link, queues explode behind the slowest step.
+4. **Design within constraints:** spend the limited `+3` node budget on the bottleneck—not on stages that are already idle—then stress-test against a **+50% flash spike**.
 
-<Widget name="ctspec" title="DECOMPOSE THE BOTTLENECK, TEST THE SPECIFICATION" />
+Test all three real-world systems below—**Concert Drop**, **60 Hz Game Server**, and **Storm-Island Drone Dispatch**—and toggle **Raw World Noise** vs **Abstracted Rates** to feel abstraction in action.
 
-<Inquiry
-  title="Bottlenecks, constraints and measurable evaluation criteria"
-  predict="With `12` students arriving per minute, suppose you spend your `+2` station budget on faster tray pickup (`Stage 1`) and faster cutlery (`Stage 3`), leaving `Stage 2` (payment till, `7/min`) at 1. Will peak wait time drop at all?"
-  try="Try adding stations to Stage 1 and Stage 3 first, then reset them to 1 and add one extra till to Stage 2. Finally raise arrivals to `18/min` and find a valid allocation within the `+2` constraint."
-  explain="Why does speeding up non-bottleneck stages produce zero system-wide gain, and why must evaluation criteria be numerical (`wait ≤ 45 s`) rather than vague (`'faster queue'`)?"
+<Widget name="ctspec" title="MISSION CONTROL: DECOMPOSE THE CRASH, PASS THE SPEC" />
+
+<Challenge
+  lab="bottleneck-queue"
+  title="Why did adding two faster front-end servers save zero seconds?"
+  predict="With `16 fans/s` arriving and `Pay & Lock` capped at `7/s`, predict what happens to `peak_wait_60s` if you spend `+2` nodes on **CDN Gate** instead of **Pay & Lock**."
+  prompts={[
+    "Compare **Wasted Budget (+2 CDN Nodes)** against **Baseline Crash**—why are the two curves practically glued together?",
+    "Switch to **Target Bottleneck (+2 Pay Nodes)**: which stage becomes the new bottleneck (`μ_min`), and does the queue slope hit zero?",
+    "Raise `demand_per_s` to `22` in the Python editor: find an allocation using at most `+3` total extra nodes, or prove why the current stage rates cannot meet `4.0 s`."
+  ]}
+  evaluate="Queue growth rate equals `max(0, λ − μ_min)`, where `μ_min` is the **slowest stage** in the pipeline. Adding capacity to `CDN Gate` raises an already-idle stage while `Pay & Lock` stays stuck at `7/s`, leaving the backlog climbing at `9 fans/s`. Only raising `μ_min` cuts system-wide wait time."
 />
 
 <Note purple title="Across the sciences · Scientific modelling and what abstraction leaves out">
@@ -96,7 +119,9 @@ Statistician George Box wrote: *"All models are wrong, but some are useful."* Wh
 
 <Topic code="B1.1.4">
 
-A **flowchart** draws an algorithm. The shape of each symbol tells you what kind of step it is.
+**The one-character freeze.** A single off-by-one condition or wrong loop update can lock an automated insulin pump, a payment retry script, or a spacecraft valve in an endless spin. Before trusting code to real hardware, engineers **draw** the logic and **trace** every boundary input by hand.
+
+A **flowchart** uses six standard symbols:
 
 | Symbol | Shape | Meaning |
 |---|---|---|
@@ -107,19 +132,31 @@ A **flowchart** draws an algorithm. The shape of each symbol tells you what kind
 | Flowline | Arrow | The order of the steps |
 | Connector | Small circle | Joins parts of a chart that cannot be linked by a line |
 
-To **trace** a flowchart, follow the arrows and write down each variable every time it changes. A loop appears as an arrow that goes back up.
+To **trace** a flowchart, follow the arrows and write down every variable each time it changes in a **trace table**. A loop appears as an arrow that bends back upward.
 
-This one adds the even numbers from 1 to *n*. Predict its output for *n* = 5 before you start.
+This flowchart adds the even numbers from 1 to *n*. Predict its output for *n* = 5—and for the boundary values *n* = 0 and *n* = 1—before stepping through.
 
 <Widget name="flowchart" title="TRACE THE FLOWCHART" />
 
-<Inquiry
-  title="Boundary values and termination guarantees"
-  predict="Before pressing Step: trace what this flowchart outputs for `n = 5`, and predict whether the loop body executes at all when `n = 0` or `n = 1`."
-  try="Step through `n = 5`, then reset and test extreme boundary inputs `n = 0` and `n = 1`."
-  explain="How can you prove from the decision diamond and the counter update that this loop is guaranteed to terminate for every finite non-negative integer `n`?"
+<Challenge
+  lab="flowchart-trace-cost"
+  title="How do boundary values and stride patterns govern loop safety and speed?"
+  predict="Before running the Python model, predict what the loop outputs for `n = 0`, and how many decision diamonds it evaluates compared with jumping straight to `start_i = 2, step_stride = 2`."
+  prompts={[
+    "Click **Boundary n = 0** and inspect the trace table: does the loop body execute even once?",
+    "Click **Pattern Optimization (start=2, stride=2)** and read the graph: roughly how much does the decision count drop as `n` grows to `24`?",
+    "Set `step_stride = 0` in the editor and re-run: what invariant breaks, and how would a trace table expose an infinite loop immediately?"
+  ]}
+  evaluate="When `n = 0`, the very first decision (`1 <= 0?`) is **No**, so the algorithm exits safely and outputs `0`—proving boundary inputs work. Starting at `2` with stride `2` guarantees every `i` is even, eliminating the inner parity diamond and slashing decision work from roughly `2n + 1` down to `n/2 + 1`. A loop is guaranteed to terminate only when `i` strictly approaches and passes `n` on every pass."
 />
 
-Try *n* = 0 and *n* = 1 as well. Extreme values like these are where algorithms most often go wrong.
+<Worked title="Worked example · Boundary trace check (n = 5 vs n = 0)">
+
+Compare the state progression for a normal input (`n = 5`) against a boundary input (`n = 0`):
+
+- **`n = 5`:** `(i=1, total=0)` → odd (skip) → `(i=2, total=2)` → `(i=3, total=2)` → `(i=4, total=6)` → `(i=5, total=6)` → `i=6 > 5` stops → outputs **`6`**.
+- **`n = 0`:** `(i=1, total=0)` → first diamond checks `1 ≤ 0?` → **No** immediately → loop body runs **0 times** → outputs **`0`**.
+
+</Worked>
 
 </Topic>

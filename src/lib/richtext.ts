@@ -7,15 +7,14 @@ const SUB = '₀₁₂₃₄₅₆₇₈₉';
 
 export function richText(s: string): string {
   const esc = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return esc
-    .split(/(`[^`]+`)/)
-    .map((part) =>
-      part.startsWith('`') && part.length > 2
-        ? `<code>${part.slice(1, -1)}</code>`
-        : part
-            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-            .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-            .replace(/[₀-₉]+/g, (run) => `<sub>${[...run].map((c) => SUB.indexOf(c)).join('')}</sub>`),
-    )
-    .join('');
+  const codes: string[] = [];
+  const withPlaceholders = esc.replace(/`([^`]+)`/g, (_m, inner: string) => {
+    codes.push(`<code>${inner}</code>`);
+    return `\u0000CODE${codes.length - 1}\u0000`;
+  });
+  const formatted = withPlaceholders
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
+    .replace(/[₀-₉]+/g, (run) => `<sub>${[...run].map((c) => SUB.indexOf(c)).join('')}</sub>`);
+  return formatted.replace(/\u0000CODE(\d+)\u0000/g, (_m, idx: string) => codes[Number(idx)]);
 }

@@ -1,6 +1,6 @@
 ---
 section: A1.2
-intro: "A chip can tell apart only two states, on and off. This section shows how numbers, words, pictures and sound are all built from that one difference, and how switches wired together can add, compare and decide."
+intro: "A silicon transistor can barely tell apart two voltages: off and on. This section solves five puzzles that show how numbers, sound, logic circuits, simplified algebra, and full binary addition all emerge from that single two-state switch."
 terms:
   - ["Bit", "One binary digit: 0 or 1."]
   - ["Byte", "Eight bits."]
@@ -29,40 +29,47 @@ practice:
 
 <Topic code="A1.2.1">
 
-We count in **decimal**, base 10, where each column is worth ten times the one to its right. **Binary** is base 2: each column is worth twice the one to its right.
-
-| Column value | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
-|---|---|---|---|---|---|---|---|---|
-| 0100 1101 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 1 |
-
-So `0100 1101` is 64 + 8 + 4 + 1 = 77. **Hexadecimal** is base 16. It needs sixteen digits, so after 9 come A (10), B (11), C (12), D (13), E (14) and F (15).
+**The base-16 riddle.** Inside a real processor, there is **no such thing as hexadecimal**—only high and low voltages (`1` and `0`). Yet open any crash log, CSS colour (`#39FF14`), or Wi-Fi MAC address and hexadecimal is everywhere! Why would engineers invent a base-16 alphabet (`0–9, A–F`) that the CPU itself cannot even understand?
 
 <Widget name="binary" title="ONE BYTE, FOUR WAYS TO WRITE IT" />
 
-### Converting
+<Challenge
+  lab="base-growth"
+  title="Test voltage noise margins from Base 2 up to Base 16"
+  predict="If a chip runs on `3.3 V` with random `0.4 V` thermal spikes, predict which number bases stay safely above the dashed `2× noise` line — and test what happens at modern low-power `1.2 V`!"
+  prompts={[
+    "Run **3.3V Chip (E5)** then **Low-Power 1.2V**: which bases fail the noise margin check first?",
+    "Edit `value = 182` and `value = 398` (with `bits = 12`) to verify binary nibble ↔ hexadecimal grouping.",
+    "Explain why base 16 is used by *humans* even though silicon physics forces *base 2*."
+  ]}
+  evaluate="Splitting `3.3 V` into `10` decimal levels leaves only `0.37 V` between states — smaller than a `0.4 V` noise spike! **Binary** keeps the widest possible gap (`3.3 V` in this model), and **hexadecimal** groups exactly 4 bits per digit (`16 = 2⁴`) so humans can read long binary bytes effortlessly."
+/>
 
-- **Binary to decimal:** add up the column values that hold a 1.
-- **Decimal to binary:** take away the largest column value that fits, write a 1, and carry on with what is left. For 77: 77 − 64 = 13, 13 − 8 = 5, 5 − 4 = 1, 1 − 1 = 0.
-- **Binary to hexadecimal:** split into groups of four bits from the right, and write one digit for each group. `1110 0101` is `E5`.
-- **Hexadecimal to binary:** write four bits for each digit.
-- **Hexadecimal to decimal:** `E5` is 14 × 16 + 5 = 229.
+### Column values and quick conversion rules
 
-Hexadecimal is there for people. `E5` is easier to read, copy and check than `11100101`, which is why it is used for colours, memory addresses and network hardware addresses.
+| Column value | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| `0100 1101` | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 1 |
+
+- **Binary → decimal:** sum columns holding `1` (`64 + 8 + 4 + 1 = 77`).
+- **Decimal → binary:** subtract the largest fitting power of 2 repeatedly.
+- **Binary ↔ hex:** split from the right into 4-bit nibbles (`A=10, B=11, C=12, D=13, E=14, F=15`).
+- **Hex → decimal:** `E5 = 14 × 16 + 5 = 229`.
 
 <Note purple title="Across the sciences · Why physics chose base 2">
 
-Early engineers experimented with base-10 voltage levels (0 V, 1 V, …, 9 V). Thermal noise—the random jiggling of electrons at room temperature—doomed those designs: a 0.6 V spike turns a `3` into a `4`. A **bistable** transistor switch uses only two states separated by a wide voltage gap (fully off vs saturated on), so small fluctuations are wiped clean at every gate. Reliability in noisy physical matter is the first principle behind all binary computing.
+Early engineers experimented with base-10 voltage levels (`0 V`…`9 V`). Thermal noise doomed them: a tiny `0.6 V` spike turns a `3` into a `4`. A **bistable** transistor switch keeps two states separated by a wide voltage gap, wiping small fluctuations clean at every gate. Reliability in noisy matter is the first principle behind binary computing.
 
 </Note>
 
 <Worked title="Worked example · Remainder method for decimal to hexadecimal (398₁₀)">
 
-To convert `398` from decimal to hexadecimal systematically, divide by `16` until the quotient reaches `0` and read the remainders from bottom to top:
+Divide by `16` until the quotient hits `0`, then read remainders upward:
 
-1. `398 ÷ 16 = 24` remainder **`14`** (`E` in hex, the `16⁰` ones place).
-2. `24 ÷ 16 = 1` remainder **`8`** (`8` in hex, the `16¹` sixteens place).
-3. `1 ÷ 16 = 0` remainder **`1`** (`1` in hex, the `16²` two-fifty-sixes place).
-4. Reading upward gives **`18E`** (check: `1 × 256 + 8 × 16 + 14 × 1 = 256 + 128 + 14 = 398`). In binary, expand each nibble: `0001 1000 1110`.
+1. `398 ÷ 16 = 24` remainder **`14`** (`E`, the `16⁰` place).
+2. `24 ÷ 16 = 1` remainder **`8`** (`8`, the `16¹` place).
+3. `1 ÷ 16 = 0` remainder **`1`** (`1`, the `16²` place).
+4. Result: **`18E₁₆`** (check: `1 × 256 + 8 × 16 + 14 = 398`). In binary: `0001 1000 1110`.
 
 </Worked>
 
@@ -70,37 +77,35 @@ To convert `398` from decimal to hexadecimal systematically, divide by `16` unti
 
 <Topic code="A1.2.2">
 
-A pattern of bits means nothing on its own. Meaning comes from an agreed **encoding**. With *n* bits there are 2ⁿ different patterns, so every extra bit doubles what can be told apart.
-
-| Data | How it becomes binary | What decides its size |
-|---|---|---|
-| Integers | Place value in base 2, in a fixed number of bits | 8 bits give 0 to 255; 32 bits give over 4 billion values |
-| Characters | A code number for each character. ASCII uses 7 bits; Unicode covers every writing system and emoji | UTF-8 uses 1 to 4 bytes for each character |
-| Strings | Character codes one after another, with a length or an end marker | Number of characters |
-| Images | A grid of pixels, each stored as amounts of red, green and blue | Width × height × colour depth |
-| Audio | The height of the sound wave, measured many times a second | Sampling rate × bit depth × channels × seconds |
-| Video | A series of images plus sound | Frames per second × frame size, plus the audio |
-
-A worked example: one minute of CD-quality stereo is 44,100 samples a second × 16 bits × 2 channels × 60 seconds = 84,672,000 bits. Divide by 8 for bytes: about **10.6 MB**.
-
-The encoding affects **storage and retrieval**. More bits for each pixel or sample give better quality, but bigger files that take longer to load and send. That is why images, sound and video are almost always compressed. If a file is read with the wrong encoding, the bits are intact but the text is nonsense.
+**The mystery byte.** A forensic investigator pulls a single byte out of RAM: **`01000001`**. Is that byte the number **65**, the capital letter **`A`**, a dark shade of **grey**, or a **CPU opcode**? Answer honestly before reading the table—there is a trap in the question!
 
 <Widget name="sampling" title="SAMPLING A SOUND WAVE" />
 
-<Inquiry
-  title="Digitizing a continuous physical wave"
-  predict="Set the sound frequency to 600 Hz. What is the lowest sampling rate that still captures every peak and trough without inventing a fake slower wave?"
-  try="Lower the sampling rate below `1,200 Hz` and watch the green reconstructed wave. Then restore `2,400 Hz` and toggle bit depth from `2-bit` up to `8-bit`."
-  explain="Distinguish what **sampling rate** controls (time resolution and the Nyquist limit `2f`) from what **bit depth** controls (amplitude resolution and quantization rounding noise)."
+<Challenge
+  lab="nyquist-snr"
+  title="Induce live aliasing & quantization error on a 600 Hz wave"
+  predict="Predict the shape of the sampled curve when `sample_rate_hz = 800` for a `600 Hz` tone. Separately, predict what changes when you drop `bit_depth` from `8` down to `2` while keeping `sample_rate_hz = 4000`."
+  prompts={[
+    "Click **Aliasing! (800 Hz)** and compare the fake reconstructed frequency to `|600 − 800| = 200 Hz`.",
+    "Click **Coarse 2-bit Audio**: describe the difference between **time errors** (sampling rate) and **amplitude stair-step errors** (bit depth).",
+    "Connect this to `01000001`: why do bits carry zero meaning without an agreed **encoding**?"
+  ]}
+  evaluate="By the **Nyquist–Shannon theorem**, sampling below `2f` (`1,200 Hz` for `600 Hz`) folds high tones into phantom low-frequency aliases. **Bit depth** sets `2ᵇ` amplitude levels (~6 dB SNR per bit), trading file size against quantization noise."
 />
 
-<Worked title="Worked example · Uncompressed Full-HD video size">
+| Data | How it becomes binary | What decides its size |
+|---|---|---|
+| Integers | Base-2 place value in fixed bits | 8 bits: 0–255; 32 bits: 4+ billion |
+| Characters | Code number (ASCII 7-bit; Unicode covers all scripts & emoji) | UTF-8 uses 1–4 bytes/char |
+| Strings | Sequence of character codes + length/end marker | Character count |
+| Images | Grid of RGB pixels | Width × height × colour depth |
+| Audio | Wave height measured regularly | Sampling rate × bit depth × channels × seconds |
+| Video | Sequence of image frames + audio | fps × frame size + audio |
 
-A 10-second scientific high-speed clip is recorded at `1920 × 1080` pixels, `24-bit` colour depth, and `30` frames per second (no audio):
+<Worked title="Worked example · Uncompressed CD audio & Full-HD video">
 
-1. **Pixels per frame:** `1920 × 1080 = 2,073,600` pixels.
-2. **Bytes per frame:** `24 bits = 3 bytes` per pixel (1 byte each for Red, Green and Blue, matching the three cone-cell types in human colour vision), giving `2,073,600 × 3 = 6,220,800 bytes` (`6.22 MB`).
-3. **Total for 10 s (300 frames):** `6,220,800 × 300 = 1,866,240,000 bytes` — roughly **1.87 GB** for ten seconds! Now it is clear why streaming video without compression is physically impractical.
+- **1 min CD stereo audio:** `44,100 samples/s × 16 bits × 2 channels × 60 s = 84,672,000 bits ≈ 10.6 MB`.
+- **10 s Full-HD video (30 fps, 24-bit):** `1920 × 1080 × 3 bytes = 6.22 MB/frame × 300 frames ≈ 1.87 GB` (no audio!).
 
 </Worked>
 
@@ -108,24 +113,43 @@ A 10-second scientific high-speed clip is recorded at `1920 × 1080` pixels, `24
 
 <Topic code="A1.2.3">
 
-A **logic gate** is a small circuit of transistors that takes one or two binary inputs and gives one binary output. Its rule never changes. Choose a gate and flip its inputs.
+**The sealed-chip detective lab.** Someone drops six unmarked black silicon chips on your bench. You cannot crack them open—you can only wire `0` or `1` onto inputs `A` and `B` and watch the lamp `Q`. **Scientific trap:** if you only test `(0,0) → 0` and `(1,0) → 1`, have you *proven* it's an `OR` gate? Test the mystery chips and then wire a binary **half adder** yourself!
+
+<Widget name="mysterygate" title="BLACK-BOX CHIP DETECTIVE & HALF-ADDER PUZZLE" />
+
+<Challenge
+  lab="nand-universality"
+  title="Prove NAND universality by writing live Boolean expressions"
+  predict="Can you build `NOT`, `AND`, `OR`, and even `XOR` using **only** `NAND(x, y)` calls? Jot down your attempt for `A OR B` before clicking the preset."
+  prompts={[
+    "Test all 3 presets (`AND`, `OR`, `XOR`) and verify the console reports `equivalent? YES | NAND-only? YES`.",
+    "Now edit `expr_a = \"NOT A\"` and write a `NAND`-only replacement — test that all 4 truth-table bars match.",
+    "Why does **falsifying lookalikes** (`OR` vs `XOR` at `(1,1)`) matter in the Mystery Chip Detective above?"
+  ]}
+  evaluate="Every combinational Boolean function can be built solely from **NAND** gates (or solely from NOR). Factories love universal gates because one optimized transistor cell can stamp out an entire processor, and comparing *all* `2ⁿ` rows proves equivalence rather than guessing from two tests."
+/>
 
 <Widget name="gates" title="SEVEN GATES" />
-
-Gates are where **Boolean logic** meets physical hardware: high voltage stands for 1 (true) and low voltage for 0 (false). Wired together they do everything a processor does.
-
-- **Arithmetic.** An XOR gate and an AND gate together add two bits: XOR gives the sum and AND gives the carry. This is called a half adder.
-- **Comparison.** An XNOR gate for each pair of bits tests whether two numbers are equal.
-- **Control.** An AND gate acts as a tap: data passes only while the control input is 1.
-- **Memory.** Two NOR gates that feed each other can remember one bit.
 
 </Topic>
 
 <Topic code="A1.2.4">
 
-A **truth table** lists the output for every combination of inputs. With *n* inputs there are 2ⁿ rows. Count up in binary so that you miss none.
+**The twisted-column riddle.** Open a Karnaugh map and look at the column headers across the top: `00`, `01`, **`11`**, **`10`**! Why on earth did the inventor put **`11` before `10`**—breaking ordinary binary counting?
 
-**From a problem to a table.** A greenhouse fan (F) runs when it is hot (H) and dry (D), or whenever the manual switch (M) is on. Add a column for each step:
+<Widget name="kmap" title="KARNAUGH MAP" />
+
+<Challenge
+  lab="kmap-cost"
+  title="Measure how many gates a Karnaugh map eliminates"
+  predict="Compare a smooth block of four `1`s (`[0, 1, 2, 3]`) against a checkerboard pattern (`[1, 2, 4, 7]`). Predict which one simplifies drastically and which refuses to shrink."
+  prompts={[
+    "Run **Greenhouse Fan**, **Checkerboard (XOR)**, and **Single Block of 4** and record `gates_saved` for each.",
+    "Edit `ones = [0, 2, 4, 6]` (every even row) and explain which single variable survives.",
+    "Why must Karnaugh map columns run in **Gray code (`00, 01, 11, 10`)** for adjacent rectangles to cancel variables?"
+  ]}
+  evaluate="Because adjacent Gray-code cells differ in **exactly one bit** (Hamming distance 1), grouping `2, 4, 8` adjacent `1`s eliminates variables via `X·(Y + ¬Y) = X`. Isolated checkerboards like `XOR` have no adjacent `1`s, so K-maps yield zero simplification."
+/>
 
 | H | D | M | H AND D | F = (H AND D) OR M |
 |---|---|---|---|---|
@@ -138,49 +162,35 @@ A **truth table** lists the output for every combination of inputs. With *n* inp
 | 1 | 1 | 0 | 1 | 1 |
 | 1 | 1 | 1 | 1 | 1 |
 
-**From a table to an expression.** Write one AND term for each row whose output is 1, and join them with OR. Here there are five such rows. That is correct but clumsy, and it can be simplified.
-
-### Karnaugh maps
-
-A **Karnaugh map** arranges the same outputs so that neighbouring cells differ in just one input. That is why the columns run 00, 01, **11, 10**.
-
-1. Put a 1 in each cell where the output is 1.
-2. Draw rectangles around the 1s holding 1, 2, 4 or 8 cells. Make them as large as possible. They may overlap, and they may wrap around the edges.
-3. For each rectangle, keep only the inputs that stay the same throughout it.
-4. Join the results with OR.
-
-The map below starts with the greenhouse fan, with A = H, B = D and C = M. Click any cell to change it.
-
-<Widget name="kmap" title="KARNAUGH MAP" />
-
-In the expressions here, letters side by side mean AND, + means OR, and a bar means NOT.
-
-<Inquiry
-  title="Why Karnaugh map columns run 00, 01, 11, 10"
-  predict="Look at the column headers `00, 01, 11, 10` (Gray code). What would go wrong if the columns were ordered in ordinary binary `00, 01, 10, 11` instead?"
-  try="Clear the map, turn on only two adjacent cells—say `(A=0, BC=01)` and `(A=0, BC=11)`—and read which variable vanishes from the simplified term. Now add the four corners."
-  explain="Why must physically adjacent (and wrap-around) cells differ in **exactly one bit** for grouping two `1`s to eliminate one variable via `X AND (Y OR NOT Y) = X`?"
-/>
+*Notation reminder:* adjacent letters mean `AND`, `+` means `OR`, and a bar means `NOT`.
 
 </Topic>
 
 <Topic code="A1.2.5">
 
-A **logic diagram** shows how gates are connected. Inputs come in on the left, and signals flow to the output on the right. Use the standard symbols from A1.2.3.
+**The disappearing-gates puzzle.** A factory spends millions etching **six logic gates** onto a tiny sensor chip to compute `NOT (NOT A OR NOT B) OR (A AND NOT B)`. Then an engineer stares at the blueprint for ten seconds, deletes **all six gates**, and solders a **single piece of copper wire** straight from `A` to the output! Is she a genius—or did she just break the product?
 
-To draw one from an expression, work from the brackets outwards. For `F = (H AND D) OR M`:
+<Widget name="adder" title="TWENTY GATES THAT ADD" />
 
-1. `H` and `D` go into an AND gate.
-2. The output of that gate and `M` go into an OR gate.
-3. The output of the OR gate is `F`.
+<Challenge
+  lab="adder-delay"
+  title="Verify Boolean equivalence & race a 64-bit ripple-carry adder against a 3 GHz clock"
+  predict="If each logic gate takes `18 ps`, will a **64-bit ripple-carry adder** finish inside one `3 GHz` clock tick (`333 ps`)?"
+  prompts={[
+    "Test **6 Gates → 1 Wire** and **De Morgan Check** — then invent your own **Absorption law** pair in `expr_raw` / `expr_simple` to verify `4/4 rows match`.",
+    "Read the graph at `64 bits`: how many `3 GHz` ticks would a naive ripple-carry chain need?",
+    "Compare the `O(n)` orange ripple curve against the `O(log n)` green carry-lookahead curve and explain why fast CPUs spend extra gates to jump carries ahead."
+  ]}
+  evaluate="Boolean laws shrink gate counts *without* altering truth tables — saving power, area, and delay across billions of chips. Because each full adder waits on the previous carry (`O(n)`), a 64-bit ripple chain blows past a `333 ps` clock tick unless replaced by **carry-lookahead** logic (`O(log n)`)."
+/>
+
+### Drawing logic diagrams & simplifying algebra
+
+For `F = (H AND D) OR M`, draw from the brackets outward:
 
 <Diagram title="F = (H AND D) OR M" alt="H and D feed an AND gate; its output and M feed an OR gate, giving F" w={620} h={190}
   boxes={[['h',10,20,54,36,'H','round'],['d',10,80,54,36,'D','round'],['m',10,140,54,36,'M','round'],['and',190,38,110,60,'AND','night'],['or',390,80,110,60,'OR','night'],['f',560,92,54,36,'F','green']]}
   edges={[['h','and'],['d','and'],['m','or'],['and','or','H AND D'],['or','f']]} />
-
-### Simplifying with Boolean algebra
-
-Fewer gates mean a circuit that is cheaper, faster and uses less power. These laws let you rewrite an expression without changing its truth table.
 
 | Law | With AND | With OR |
 |---|---|---|
@@ -192,26 +202,7 @@ Fewer gates mean a circuit that is cheaper, faster and uses less power. These la
 | Distributive | A AND (B OR C) = (A AND B) OR (A AND C) | A OR (B AND C) = (A OR B) AND (A OR C) |
 | De Morgan | NOT (A AND B) = NOT A OR NOT B | NOT (A OR B) = NOT A AND NOT B |
 
-An example, one law at a time:
-
-- `NOT (NOT A OR NOT B) OR (A AND NOT B)`
-- `= (A AND B) OR (A AND NOT B)` by De Morgan
-- `= A AND (B OR NOT B)` by the distributive law
-- `= A AND 1 = A` by the complement and identity laws
-
-Six gates have become none. Always check by comparing the truth tables of the first and last lines.
-
-### From gates to the ALU: building a binary adder
-
-How do switches that only know `AND`, `OR` and `XOR` add numbers inside the ALU of [A1.1.1](/textbook/a1/a1-1/#a1-1-1)? Start from one column of binary addition: `0 + 0 = 00`, `0 + 1 = 01`, `1 + 0 = 01`, `1 + 1 = 10`. Look at the two output bits: the ones bit is `A XOR B` and the carry bit is `A AND B` (a **half adder**). Chain four **full adders** (which also include the incoming carry `Cin`) and silicon performs arithmetic.
-
-<Widget name="adder" title="TWENTY GATES THAT ADD" />
-
-<Inquiry
-  title="Ripple carry and fixed-width overflow"
-  predict="Set `A = 0111` (7) and `B = 0001` (1). How many full-adder stages will flip their carry bit, and what will happen if you add `1111` (15) and `0001` (1)?"
-  try="Toggle the bits of A and B to test `7 + 1`, then `15 + 1`, clicking `FA0` through `FA3` to inspect the five gates inside each slice."
-  explain="Why is `FA3` unable to settle on its final sum bit until the carry signal has rippled through `FA0`, `FA1` and `FA2`?"
-/>
+*Checking the disappearing-gates proof:*
+`NOT (NOT A OR NOT B) OR (A AND NOT B)` → `(A AND B) OR (A AND NOT B)` *(De Morgan)* → `A AND (B OR NOT B)` *(Distributive)* → `A AND 1 = A` *(Complement + Identity)*. **Six gates truly become one wire!**
 
 </Topic>

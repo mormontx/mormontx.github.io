@@ -1,6 +1,6 @@
 ---
 section: A1.1
-intro: "Every program you run ends up as a stream of tiny instructions. This section opens the machine that carries them out: the processor, the memory that feeds it, the drives that keep things when the power is off, and the rented computers we call the cloud."
+intro: "Think like a physicist opening a sealed black box: before memorizing a single register name, you will solve nine engineering mysteries—from why signals cannot cross a motherboard in one tick to why cloud outages still land on your desk."
 terms:
   - ["ALU", "Arithmetic logic unit: the part of the CPU that calculates and compares."]
   - ["Control unit (CU)", "The part of the CPU that decodes instructions and signals the other parts to act."]
@@ -40,11 +40,31 @@ practice:
 
 <Topic code="A1.1.1">
 
-The **central processing unit** (CPU) carries out instructions, one tiny step at a time. It has two working parts and a handful of registers.
+**The speed-of-light riddle.** At 3 GHz, one CPU clock tick lasts **0.33 nanoseconds**. Light in a vacuum travels only **10 cm** in that time—and electricity in copper travels even slower. Yet inside a silicon chip, the processor must find an address in memory, pull a value back, and add it to a running total billions of times a second. How do engineers route signals between the CPU and RAM without losing addresses, clobbering data, or waiting forever?
 
-- The **arithmetic logic unit** (ALU) does the arithmetic and the comparisons.
-- The **control unit** (CU) decodes each instruction and sends signals telling the other parts what to do and when.
-- **Registers** are the CPU's own storage. Each holds a single value and can be reached almost instantly.
+Play **Silicon Post Office** below to discover the rules by routing signals yourself.
+
+<Widget name="cpubus" title="SILICON POST OFFICE: ROUTE THE SIGNAL" />
+
+<Challenge
+  lab="cpu-clock-wall"
+  title="How far can one electrical signal travel inside a single CPU tick?"
+  predict="At 3 GHz, a signal in copper moves ~15 cm per nanosecond. Before running the code, estimate how far a pulse can travel inside one tick, and whether it can reach off-chip RAM and return."
+  prompts={[
+    "Use the graph to identify the exact clock frequency where a signal can no longer cross the `12 cm` motherboard trace in one tick.",
+    "Compare the **6 GHz Overclock** preset against **3 GHz Desktop**: why did chipmakers stop doubling clock speed every year?",
+    "Using the console energy ratio (`bus_pj / alu_pj`), explain why registers and on-chip caches are physically essential."
+  ]}
+  evaluate="Because a `3 GHz` tick lasts only `0.33 ns`, an electrical pulse covers roughly `5 cm` in copper — less than half a motherboard trace. Moving 32 bits off-chip also burns ~140× more energy than computing in the ALU. Separating `MAR → Address Bus`, `MDR ↔ Data Bus`, and keeping hot values on-chip are direct consequences of physics."
+/>
+
+### From your observations: inside the CPU
+
+Every move you just made maps directly onto the CPU's two working engines, five core registers, and three buses:
+
+- The **arithmetic logic unit** (ALU) does the arithmetic and comparisons.
+- The **control unit** (CU) decodes each instruction and sends timing pulses telling every other part what to do and when.
+- **Registers** are the CPU's ultra-fast internal pockets—each holds one value right next to the ALU, avoiding the off-chip wire delay.
 
 | Register | Holds |
 |---|---|
@@ -54,18 +74,16 @@ The **central processing unit** (CPU) carries out instructions, one tiny step at
 | Instruction register (IR) | The instruction being carried out now |
 | Accumulator (AC) | The result the ALU is working on |
 
-Three **buses** join the CPU to memory. The **address bus** says where, the **data bus** carries what, and the **control bus** says whether to read or write. Addresses travel one way, from the CPU outwards. Data travels both ways.
-
 <Diagram title="THE CPU AND ITS BUSES" alt="A CPU containing a control unit, an ALU and five registers, joined to main memory by the address, data and control buses" w={700} h={290}
   boxes={[['cpu',10,10,390,270,'','ghost'],['cu',30,40,150,54,'Control unit\ndecodes and directs','night'],['alu',30,170,150,54,'ALU\ncalculates, compares','night'],['pc',220,30,70,38,'PC'],['ir',310,30,70,38,'IR'],['ac',220,178,70,38,'AC'],['mar',310,96,70,38,'MAR','green'],['mdr',310,178,70,38,'MDR','green'],['mem',560,30,130,230,'Main memory\ninstructions\nand data']]}
   edges={[['alu','ac','','both'],['mar','mem','address bus'],['mdr','mem','data bus','both'],['cu','pc','','dash'],['cu','alu','control','dash']]}
   notes={[[24,270,'CPU'],[424,52,'control bus: read or write']]} />
 
-A **single-core** processor has one set of these parts and works on one instruction stream at a time. A **multi-core** processor has several complete cores on one chip, so several programs, or several parts of one program, can truly run at once. A **co-processor** is a helper built for one kind of work, such as graphics, encryption or the matrix arithmetic of machine learning. It takes that work off the main CPU.
+A **single-core** processor has one set of these parts. A **multi-core** processor puts several complete cores on one die so multiple instruction streams run truly simultaneously. A **co-processor** is a specialist helper (for graphics, encryption or matrix math) that lifts repetitive work off the main CPU.
 
 <Note purple title="Across the sciences · Physics sets the clock and the layout">
 
-Light travels about **30 cm in one nanosecond**—and electrical signals in copper on a silicon chip travel slower still. At 3 GHz, one clock tick lasts only 0.33 ns, so a signal cannot even cross a large motherboard and return inside a single tick. Worse, moving 32 bits from off-chip DRAM across the bus burns roughly **140 times more electrical energy** than multiplying them inside the ALU. Almost every idea in this section—registers, caches, multi-core dies and GPUs—is an engineering answer to the speed of light and the thermodynamics of moving charge.
+Light travels about **30 cm in one nanosecond**—and moving 32 bits from off-chip DRAM across the bus burns roughly **140× more electrical energy** than multiplying them inside the ALU. Almost every idea in A1.1—registers, caches, multi-core dies and GPUs—is an engineering answer to the speed of light and the thermodynamics of moving charge.
 
 </Note>
 
@@ -73,10 +91,10 @@ Light travels about **30 cm in one nanosecond**—and electrical signals in copp
 
 Suppose an instruction needs the value stored at hexadecimal memory address `0x1A3B`:
 
-1. The control unit places `0x1A3B` into the **MAR**, which drives that address onto the unidirectional **address bus**.
+1. The control unit places `0x1A3B` into the **MAR**, driving that address onto the unidirectional **address bus**.
 2. The **CU** sends a `READ` pulse along the **control bus** to main memory.
 3. Memory locates cell `0x1A3B` and places its contents onto the bidirectional **data bus**.
-4. The arriving bits latch into the **MDR**, from where they can move into the **AC** or **ALU** on the next internal step.
+4. The arriving bits latch into the **MDR**, from where they move into the **AC** or **ALU** on the next internal step.
 
 </Worked>
 
@@ -84,20 +102,32 @@ Suppose an instruction needs the value stored at hexadecimal memory address `0x1
 
 <Topic code="A1.1.2">
 
-A **graphics processing unit** (GPU) was designed to colour millions of pixels sixty times a second. Each pixel needs the same small calculation, and no pixel has to wait for another. So a GPU has **thousands of small cores**, grouped so that many carry out the same instruction on different data at the same time, and fast memory of its own to keep them all supplied.
+**The 2-million-pixel puzzle.** To draw one frame of a 1080p video game at 60 frames per second, your computer must calculate the colour of **124 million pixels every second**. If you hand that job to a single super-fast CPU core, it spends all day walking pixel by pixel—yet a graphics chip made of **weaker, slower cores** finishes effortlessly. What mathematical property lets a crowd of weak workers beat a genius working alone?
 
-That turned out to suit far more than graphics:
+<Challenge
+  lab="pixel-throughput"
+  title="When does a crowd of slower GPU lanes leave a fast CPU core behind?"
+  predict="Before running the model, sketch how FPS changes as resolution rises from `0.5 MP` to `8.5 MP` for 1 fast CPU core versus 2,048 slower GPU lanes."
+  prompts={[
+    "Click **1080p Gaming**, then **4K Ray-Trace**. Which chip stays above the dashed `60 FPS` threshold?",
+    "Double `ops_per_pixel` in the Python editor and re-run: how does that reshape the required `gpu_lanes`?",
+    "What mathematical condition must hold between pixels for thousands of simple lanes to keep working simultaneously?"
+  ]}
+  evaluate="Pixel shading, matrix multiplication, and grid physics are **data-parallel**: worker #500 does not wait for worker #499. Even with lower per-core clock speed, multiplying thousands of lanes together produces massive aggregate throughput that clears `60 FPS` at 1080p and 4K."
+/>
 
-- **Video games** draw and light a whole scene many times a second.
-- **Artificial intelligence** multiplies very large matrices of numbers, over and over.
-- **Simulations** of weather, proteins or crowds apply the same rules to millions of points.
-- **Video editing and 3D rendering** repeat one operation on every frame or every ray of light.
+### Where data parallelism dominates the real world
 
-What these share is **data parallelism**: one operation, many independent pieces of data. Where a job is a single chain of decisions, each depending on the last, a GPU has nothing to offer.
+Because colouring pixels turned out to look identical to large matrix math and grid physics, GPUs moved far beyond gaming:
+
+- **Video games** transform and shade millions of triangles every 16 milliseconds.
+- **Artificial intelligence** multiplies giant weight and activation matrices repeatedly during training and inference.
+- **Scientific simulations** update millions of weather cells, fluid particles, or protein atoms using the same physical laws each step.
+- **Video editing and 3D rendering** trace millions of light rays or compress every frame in parallel.
 
 <Note title="See it at work">
 
-The [Hardware build](/lab/hardware-build/) lab shows why feeding numbers to thousands of cores is the hard part, and how some chips solve it.
+The [Hardware build](/lab/hardware-build/) lab shows why feeding numbers to thousands of cores is the hardest part of chip design, and how systolic arrays solve it.
 
 </Note>
 
@@ -105,32 +135,37 @@ The [Hardware build](/lab/hardware-build/) lab shows why feeding numbers to thou
 
 <Topic code="A1.1.3">
 
-A CPU is built to finish **one task quickly**. A GPU is built to finish **a great many similar tasks together**. Almost every difference between them follows from that.
+**The GPU slowdown paradox.** A student rewrites a small Python loop of **32 numbers** to run on a massive **128-lane GPU**—and is shocked when the GPU finishes **slower** than the humble 4-core CPU! Even stranger, on a huge array of 4,096 items, turning up `if/else` branching suddenly makes the GPU crawl. Test both mysteries directly below.
+
+<Widget name="gpu" title="FOUR FAST CORES AGAINST A HUNDRED SIMPLE LANES" />
+
+<Challenge
+  lab="pcie-crossover"
+  title="Locate the PCIe bus-tax crossover & measure branch divergence"
+  predict="Suppose sending data to a GPU costs `120 µs` of fixed transfer overhead. Roughly how large must `N` become before the 128-lane GPU beats a 4-core CPU? What happens when `branch_divergence = 0.8`?"
+  prompts={[
+    "Run **Pure Data-Parallel** and record the crossover `N*` marked on the graph.",
+    "Switch to **Heavy if/else (0.8)** and **Fast Unified RAM**: explain why each moves `N*` in opposite directions.",
+    "Design a rule of thumb explaining when a team should keep a workload on the CPU instead of offloading it to a GPU."
+  ]}
+  evaluate="Total GPU time equals **fixed bus-copy overhead + parallel compute**. On small `N`, travel time dominates so the CPU wins. When `branch_divergence` rises, lockstep GPU lanes sit masked off waiting for other branches, flattening throughput and pushing the crossover `N*` sharply rightward."
+/>
+
+### CPU and GPU side by side (and how they team up)
 
 | | CPU | GPU |
 |---|---|---|
 | Design aim | Low latency: finish each instruction soon | High throughput: finish as many as possible per second |
 | Cores | A few, each powerful and flexible | Hundreds to thousands, each simple |
-| Good at | Branching, varied work: the operating system, a browser, business logic | The same arithmetic on large blocks of data |
+| Good at | Branching, varied work: OS, browser, business logic | The same arithmetic on large blocks of data |
 | Memory access | Large caches keep delays short | Very high bandwidth to its own memory; smaller caches |
-| Power | Less in total, but more for each calculation in parallel work | High in total, but efficient per calculation when kept busy |
+| Power | Less in total; more per calculation on parallel work | High in total; efficient per calculation when kept busy |
 
-They work as a team. The CPU runs the program and **divides the work**, handing the parallel parts to the GPU. Data is **shared** by copying it from main memory to the GPU's memory, or by letting both use one pool of memory. The two then **coordinate**: the CPU queues up jobs, carries on with something else, and collects the results when the GPU signals that it has finished.
-
-Copying takes time. For a small job, moving the data to the GPU and back can cost more than the GPU saves.
-
-<Widget name="gpu" title="FOUR FAST CORES AGAINST A HUNDRED SIMPLE LANES" />
-
-<Inquiry
-  title="Latency, throughput and the bus tax"
-  predict="With 64 items of data-parallel work, will the 128-lane GPU beat the 4-core CPU? Commit to an answer before touching the sliders."
-  try="Slide N from 16 up to 16,384 and note where the winner flips. Next, at N = 4,096, raise Branching (`if/else` divergence) toward 100%, then switch the workload to a Dependent chain."
-  explain="Why does copying data across the bus make the GPU slower on small jobs, and why do divergent `if/else` branches hurt a GPU far more than a CPU?"
-/>
+In real machines they cooperate: the **CPU divides the work**, copies or shares data into a pool both can read, queues parallel kernels onto the **GPU**, carries on with other logic, and collects the results when the GPU signals completion.
 
 <Note purple title="Across the sciences · Computational biology and climate physics">
 
-Human DNA holds **3.1 billion base pairs**, and modern atmospheric models divide Earth's air and oceans into millions of 3D grid cells governed by fluid-dynamics equations. Neither problem has deep chains of `if/else` logic: the exact same sequence-alignment score or pressure-gradient formula is applied to millions of independent cells at once. That mathematical symmetry is why GPUs—invented to shade triangles in video games—became the laboratory instrument behind protein folding (AlphaFold), genome assembly and climate forecasting.
+Human DNA holds **3.1 billion base pairs**, and climate models split Earth's atmosphere into millions of 3D grid cells governed by fluid dynamics. Neither problem is a tangled chain of branches—the same equation runs on millions of independent cells at once, turning gaming chips into instruments for protein folding and weather forecasting.
 
 </Note>
 
@@ -138,7 +173,25 @@ Human DNA holds **3.1 billion base pairs**, and modern atmospheric models divide
 
 <Topic code="A1.1.4">
 
-The CPU can only work on what has reached its registers. **Primary memory** is everything the CPU can reach directly, and it comes in layers: the faster the layer, the smaller and more expensive it is.
+**The 1-extra-item cliff.** Suppose a super-fast cache can hold **3 items**, and your program loops over `[0, 1, 2]` four times. Once warmed up, every repeat hits the cache. Now add **just one more item**—`[0, 1, 2, 3]`! You might guess the hit rate drops politely from 75% to 56%. **Run the experiment before trusting your intuition.**
+
+<Widget name="cache" title="HIT OR MISS" />
+
+<Challenge
+  lab="lru-working-set"
+  title="Trigger the LRU cache thrashing cliff in Python"
+  predict="With `cache_size = 3`, write down your predicted hit rate for looping over `[0, 1, 2]` versus looping over `[0, 1, 2, 3]` before clicking any preset."
+  prompts={[
+    "Compare **Fits Cache (0,1,2)** against **Thrashing (0,1,2,3)**: explain why adding just *one* extra item collapses the hit rate to `0%` instead of `56%`.",
+    "Edit `cache_size = 4` (or click the preset) and also test your own custom `trace = [...]` with repeated elements — watch average access time jump between `1 ns` and `100 ns`.",
+    "Connect your observation to **temporal locality** and **spatial locality** in real loops and arrays."
+  ]}
+  evaluate="Under LRU replacement, a loop of `W = cache_size + 1` distinct items evicts the exact line needed next, causing **0% hits (cache thrashing)**. Even a small increase in cache capacity past `W` snaps average access latency back toward `hit_ns`."
+/>
+
+### The primary memory hierarchy
+
+Because physics forbids building memory that is simultaneously huge, dirt-cheap, and sub-nanosecond fast, primary memory stacks into layers:
 
 | Memory | Purpose | Typical size | Typical delay | Kept when off? |
 |---|---|---|---|---|
@@ -149,47 +202,47 @@ The CPU can only work on what has reached its registers. **Primary memory** is e
 | RAM | Running programs and their data | 8 to 64 GB | About 100 ns | No |
 | ROM | The first instructions at start-up | A few MB | Slower than RAM | Yes |
 
-When the CPU needs a value it looks in L1, then L2, then L3, then RAM. Finding it in the cache is a **cache hit**. Not finding it is a **cache miss**, and the value is copied into the cache on its way in, in case it is wanted again.
-
-That gamble pays off because programs are repetitive. They use the same values again soon (**temporal locality**, such as loop variables and instructions), and values stored next to each other (**spatial locality**, such as consecutive elements of an array). Modern CPUs even **prefetch** nearby addresses before they are asked for. A high **hit rate** is what makes a fast processor feel fast.
-
-<Widget name="cache" title="HIT OR MISS" />
-
-<Inquiry
-  title="Working-set size and cache capacity"
-  predict="This cache holds 3 lines. Predict the exact hit rate when a program loops over addresses `0, 1, 2` four times (12 requests), and then when it loops over `0, 1, 2, 3` four times."
-  try="Press Reset, run `Loop over 0, 1, 2 four times`, and read the hit rate. Reset again and click `0, 1, 2, 3, 0, 1, 2, 3` by hand."
-  explain="Why did adding just one extra address beyond the cache's 3-line capacity collapse the hit rate from 75% to 0% (thrashing)?"
-/>
+The CPU checks L1 → L2 → L3 → RAM. Finding the value is a **cache hit**; missing it is a **cache miss**, which copies the value upward on its way in so future loops hit locally.
 
 </Topic>
 
 <Topic code="A1.1.5">
 
-Everything a computer does is this cycle, repeated billions of times a second.
-
-1. **Fetch.** Copy the address in the PC to the MAR. Read that address: the instruction comes back along the data bus into the MDR, then moves to the IR. Add 1 to the PC.
-2. **Decode.** The control unit splits the instruction into an operation and, usually, an address.
-3. **Execute.** The control unit directs the work. That may mean reading data from memory, calculating in the ALU, writing a result, or changing the PC so that the program jumps.
-
-The program below adds two numbers. Step through it and watch which bus is used, and when.
+**The identity-crisis riddle.** Look inside main memory at cell 1: `ADD 6` is stored as a binary number. Look at cell 6: the number `30` is stored in the **exact same binary format**. There is no tag saying *"I am an instruction"* or *"I am data"*. So how does a mindless silicon chip avoid accidentally trying to *execute* the number `30` as a command?
 
 <Widget name="fde" title="FOUR INSTRUCTIONS, ONE MOVE AT A TIME" />
 
-<Inquiry
-  title="Instructions and data share one memory"
-  predict="Count how many times a single `ADD 6` instruction must use the address and data buses from the start of Fetch to the end of Execute."
-  try="Step through `LOAD 5` and `ADD 6` one move at a time, watching the MAR, MDR and the three buses light up."
-  explain="Both `ADD 6` (at address 1) and `30` (at address 6) arrive in the MDR over the data bus. How does the CPU know to route the first to the IR and the second to the ALU?"
+<Challenge
+  lab="fde-bus-traffic"
+  title="Quantify the von Neumann bottleneck inside Fetch–Decode–Execute"
+  predict="If the ALU completes an operation in `1` tick while a RAM bus trip takes `6` ticks, estimate what percentage of total execution time the CPU spends just waiting on the bus."
+  prompts={[
+    "Compare the **Typical Loop** preset with **Fast Cache (`bus_ticks = 1`)** and **Memory-Heavy (`mem_op_ratio = 0.90`)**.",
+    "Why is the blue Fetch-bus curve already far above the dashed orange ALU line even when `mem_op_ratio = 0`?",
+    "In **Inside the CPU** and the widget above, connect *when* a byte arrives on the Data Bus to whether the CPU treats it as an instruction or a number."
+  ]}
+  evaluate="Every instruction must be **fetched** over the bus before decoding, and memory operands travel over the exact same bus during **Execute**. Meaning comes solely from *timing* (`PC → IR` during Fetch; `MDR → ALU/AC` during Execute), and bus wait quickly exceeds ALU time — the **von Neumann bottleneck**."
 />
-
-Notice that instructions and data sit in the same memory and look alike. Only the moment at which they are fetched tells them apart.
 
 </Topic>
 
 <Topic code="A1.1.6">
 
-Fetching, decoding, executing and **writing back** the result use different parts of the core. Without pipelining, three of those parts stand idle while the fourth works. **Pipelining** starts the next instruction as soon as the first stage is free.
+**The laundry paradox.** Washing takes 1 hour, drying takes 1 hour, folding takes 1 hour. One load takes 3 hours. Surely four loads take 12 hours? No—you start load 2 washing the instant load 1 enters the dryer! Four loads finish in **6 hours**. CPUs play the exact same trick (**pipelining**)—until one tricky instruction ruins the rhythm.
+
+<Widget name="pipeline" title="INSIDE A FOUR-STAGE PIPELINE" />
+
+<Challenge
+  lab="amdahl-pipeline"
+  title="Probe Amdahl’s speedup ceiling & pipeline hazards"
+  predict="Suppose `30%` of a program is a dependent serial chain (`serial_fraction = 0.30`). Sketch what happens to speedup if you double cores from `1 → 2 → 4 → 8 → 16` — does it keep climbing linearly?"
+  prompts={[
+    "Edit `serial_fraction` from `0.30` down to `0.10`, click **▶ Run & Plot**, and note how the dashed orange **Amdahl ceiling (`1 / s`)** shifts.",
+    "Now try **Strictly Serial (`0.90`)**: explain why buying 16 cores barely moves the curve above `1.1×`.",
+    "In the pipeline console output, explain how increasing `hazard_rate` eats away the `k + (n − 1)` advantage."
+  ]}
+  evaluate="Amdahl's Law caps speedup at `1 / s`, where `s` is the serial fraction. Dependent data hazards prevent instructions from overlapping across either pipeline stages or extra cores — proving why algorithmic independence matters more than throwing extra silicon at a serial chain."
+/>
 
 | Clock tick | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -198,91 +251,90 @@ Fetching, decoding, executing and **writing back** the result use different part
 | Instruction 3 | | | Fetch | Decode | Execute | Write back | |
 | Instruction 4 | | | | Fetch | Decode | Execute | Write back |
 
-Four instructions take 7 ticks instead of 16. No single instruction is quicker, but once the pipeline is full, one finishes on every tick. In general, *n* instructions through *k* stages take *k* + (*n* − 1) ticks.
-
-The **write-back** stage puts each result into a register or the cache, so that later instructions can use it. If the very next instruction needs a result that has not been written yet, the pipeline has to wait or pass the value forward. A branch causes trouble too: until it is decided, the core does not know which instruction to fetch next.
-
-In a **multi-core** processor every core has its own pipeline and works **independently** on its own instructions. The cores also work **in parallel** on one job when a program is split into threads. They share the L3 cache and RAM, so the results written back by one core have to be kept consistent with what the others see (**cache coherence**).
-
-<Widget name="pipeline" title="INSIDE A FOUR-STAGE PIPELINE" />
-
-<Inquiry
-  title="Hazards, stalls and multi-core speedup"
-  predict="Four independent instructions take 16 ticks without pipelining and 7 ticks in a 4-stage pipeline. How many ticks will they take on a dual-core pipelined chip—and what happens when instruction 2 needs instruction 1's result?"
-  try="Compare `Independent`, `Data hazard` and `Branch jump` under `4-stage pipeline`, then switch to `Dual-core pipelined` on `Data hazard`."
-  explain="Why does a second core speed up independent instructions, yet barely reduce the clock ticks of a dependent data chain?"
-/>
-
 </Topic>
 
 <Topic code="A1.1.7">
 
-**Secondary storage** keeps data when the power is off. It is far larger and cheaper than RAM, and far slower. The CPU cannot run a program from it directly: the program is copied into RAM first.
+**The impossible drive riddle.** If you built a secondary drive from spinning glass platters, it would be cheap for 120 TB—and shatter the first time a drone bumped a tree. If you built it from fast flash chips, it would shrug off drops—and blow your hospital archive budget. There is **no single "best" drive**: every storage device is a physical trade-off between atoms, cost, speed, and endurance.
 
-| Device | How it stores | Strengths | Weaknesses | A good use |
+Step into the role of **Storage Architect** and survive all five engineering missions.
+
+<Widget name="storagelab" title="STORAGE ARCHITECT: SURVIVE THE CONSTRAINTS" />
+
+<Challenge
+  lab="storage-tco"
+  title="Model total storage cost ($) versus seek latency"
+  predict="Estimate how much money a hospital saves on `120 TB` of cold archives by choosing spinning HDDs (`$18/TB`) instead of NVMe SSDs (`$85/TB`). At what SSD price would HDDs lose their cost advantage?"
+  prompts={[
+    "Compare **120 TB Archive** against **1 TB Laptop** (`50,000` random seeks/day) — why does the optimal choice invert completely?",
+    "Test **Cheap SSD Future (`ssd_per_tb = 22`)** and evaluate whether HDDs still win on cost or whether RAID NAS redundancy changes the recommendation.",
+    "Justify why a CPU can never execute programs straight out of secondary storage."
+  ]}
+  evaluate="Engineering recommendations balance **capacity, access speed, portability/shock resistance, redundancy/sharing, and cost per GB**. Cold bulk racks favour HDDs; laptops and databases requiring low-latency random seeks favour SSDs; multi-user studios favour RAID NAS."
+/>
+
+| Device | How it stores | Strengths | Weaknesses | Good use |
 |---|---|---|---|---|
-| Solid state drive (SSD) | Charge trapped in flash memory chips | Very fast, silent, survives knocks | Costs more per GB; cells wear out after many writes | The main drive of a laptop |
-| Hard disk drive (HDD) | Magnetized spots on spinning platters | Cheapest per GB, large | Slow to seek, moving parts break if dropped | Backups, video archives |
-| Embedded multimedia card (eMMC) | Flash soldered to the main board | Small, cheap, low power | Slower than an SSD, cannot be replaced | Phones, basic tablets |
-| Optical disc | Marks read by a laser | Cheap to copy, hard to alter | Small, slow, needs a drive | Films, long-term copies |
-| USB flash drive | Flash memory | Pocket-sized | Easily lost, limited life | Carrying files |
-| Memory card | Flash memory | Tiny | Easily lost | Cameras |
-| Network attached storage (NAS) | Several drives shared over a network | Many users at once, can survive a failed drive | Needs setting up; as fast as the network allows | A school or family file store |
-
-SSDs and HDDs can be **internal** or, in a case with a cable, **external**. When you recommend one, match it to the scenario: how much data, how often it is read or written, whether it moves about, who needs access, and the budget.
+| Solid state drive (SSD) | Charge trapped in flash chips | Very fast, silent, shockproof | Higher cost/GB; cells wear after many writes | Laptop main drive |
+| Hard disk drive (HDD) | Magnetized spinning platters | Cheapest/GB, massive capacity | Slow seek; fragile moving parts | Cold archives, backups |
+| Embedded MMC (eMMC) | Flash soldered on board | Small, cheap, low power | Slower than SSD; cannot replace | Phones, budget tablets |
+| Optical disc | Marks read by laser | Cheap to mass-copy, read-only | Small, slow, needs a drive | Handouts, films, archives |
+| USB flash drive | Portable flash | Pocket-sized | Easily lost, modest life | Carrying files |
+| Memory card (SD) | Removable flash card | Tiny, rugged | Easily lost | Cameras, drones |
+| RAID NAS | Multi-drive network box | Shared, survives failed drive | Needs setup; network-bound | School or studio file store |
 
 </Topic>
 
 <Topic code="A1.1.8">
 
-**Compression** makes data smaller, so it takes less space and less time to send.
-
-- **Lossless** methods remove repetition, not information. The original can be rebuilt exactly. Use them for text, code, spreadsheets and medical images. ZIP and PNG are lossless.
-- **Lossy** methods throw away detail that people are unlikely to notice. Files are far smaller, but the original is gone for good. JPEG, MP3 and most video are lossy.
-
-**Run-length encoding** (RLE) is a simple lossless method. It replaces a run of the same value with a count and one copy of the value.
+**The pigeonhole paradox.** A friend claims they invented a **lossless** ZIP tool that shrinks *every single* 1-MB file down to at least 999 KB—no exceptions! Sounds amazing… until a mathematician proves it is **logically impossible** in two lines. Why can't lossless compression shrink *everything*?
 
 <Widget name="rle" title="RUN-LENGTH ENCODING" />
 
-<Inquiry
-  title="When lossless compression makes a file larger"
-  predict="What happens to the length of an RLE-encoded row if the pixels alternate `B W B W B W B W` with no long runs?"
-  try="Click alternating cells in the RLE figure to break up the runs and compare the encoded size against the raw pixel count."
-  explain="Why can no lossless algorithm shrink every possible input? Connect your answer to counting: if every n-bit file became shorter, could two different files still unpack to distinct originals?"
+<Challenge
+  lab="rle-entropy"
+  title="Find the exact break-even point where lossless RLE starts expanding data"
+  predict="Type your own alternating string in your head (like `BWBWBWBW...`). Predict whether its RLE size ratio will be `0.5×`, `1.0×`, or `2.0×`, and estimate the repetition probability `p` where RLE breaks even."
+  prompts={[
+    "Run **Long Runs**, **Alternating Trap**, and **Random Coin Flip** — record each `ratio` from the Python output.",
+    "Edit `pixels` to invent the *worst possible* string and the *best possible* string of length 20.",
+    "Prove with the **pigeonhole principle** why no lossless compressor can shrink every possible *n*-bit file."
+  ]}
+  evaluate="Every run in basic RLE costs 2 characters (`count + symbol`), so expected ratio is `2(1 − p)`. Whenever repetition drops below `p = 0.50`, lossless RLE **expands** the file instead of compressing it — proving that lossless compression only removes redundancy, never arbitrary entropy."
 />
 
 <Note purple title="Across the sciences · Psychoacoustics, vision and transform coding">
 
-Lossy compression works because it models **human sensory biology**, not just bit patterns. The human retina has far more rod and cone cells sensitive to brightness (luminance) than to fine shifts in colour (chrominance), and the cochlea in the inner ear masks quiet high-frequency tones right next to a loud sound. Transform coding translates an image or sound wave from space or time into **frequencies** (via the Discrete Cosine or Fourier Transform), then quantizes away the frequencies human biology cannot detect.
+Your retina has far more cells sensitive to brightness (luminance) than fine colour shifts (chrominance), and your inner ear masks quiet high tones sitting beside a loud sound. **Transform coding** (behind JPEG and MP3) works in three steps: **(1) Transform** a block of pixels or sound into waves of slow-to-fast frequencies (nothing lost yet), **(2) Quantize** by rounding fine high frequencies down to `0` (**the lossy step**), and **(3) Encode** those long runs of zeros losslessly!
 
 </Note>
-
-**Transform coding** is the idea behind JPEG and MP3. It works in steps:
-
-1. **Transform.** Rewrite a small block of the image, or a short slice of sound, as a mixture of waves, from slow and smooth to fast and detailed. Nothing is lost yet.
-2. **Quantize.** Round the numbers, and round the fine detail hardest, because eyes and ears notice it least. Many become 0. This is the lossy step.
-3. **Encode.** Compress the result losslessly. All those zeros in a row are ideal for run-length encoding.
-
-Compress a JPEG too hard and you can see the blocks. Save it again and again, and it loses a little more each time.
 
 </Topic>
 
 <Topic code="A1.1.9">
 
-**Cloud computing** means using someone else's computers over the internet and paying for what you use. The three service models differ in how much you manage yourself.
+**The 3:00 AM pager riddle.** You move your school app to "the cloud" so you never have to worry about servers again. At 3:00 AM on Tuesday, a critical operating-system security patch drops—and by 9:00 AM, the cloud provider suffers an outage. **Whose phone rings at 3:00 AM, and who do angry users blame at 9:00 AM?**
+
+<Widget name="cloudstack" title="3:00 AM CLOUD CRISIS: WHO GETS PAGED?" />
+
+<Challenge
+  lab="cloud-scaling-cost"
+  title="Quantify dropped traffic vs idle rack waste during a surge"
+  predict="Suppose your app serves `40 req/s` normally and spikes `6×` (`240 req/s`) at 2 PM. If you own fixed hardware capped at `120 req/s`, what happens during the spike — and what happens at 3 AM if you buy `260 req/s` of racks?"
+  prompts={[
+    "Run **Viral 6× Spike** and **Over-provisioned Rack**: record both `dropped_reqs` and `idle_waste`.",
+    "Connect this trade-off to **IaaS vs PaaS vs SaaS**: who configures auto-scaling, and who patches the OS at 3:00 AM?",
+    "If a cloud provider region fails for a day, explain why accountability still lands on *your organization*."
+  ]}
+  evaluate="Fixed on-premise hardware forces an uncomfortable choice between **dropping peak users** or **paying for idle off-peak servers**. Moving from `IaaS → PaaS → SaaS` shifts scaling and maintenance responsibility to the provider — trading **control** for **elasticity**, never transferring user accountability."
+/>
 
 | You manage | IaaS | PaaS | SaaS |
 |---|---|---|---|
 | The application | You | You | Provider |
-| Data | You | You | You choose what goes in; the provider stores it |
+| Data | You | You | Your content; provider stores it |
 | Operating system, updates | You | Provider | Provider |
 | Servers, storage, network | Provider | Provider | Provider |
-| Example | A rented virtual machine | A service that runs the code you upload | Online email or documents |
-
-- **Software as a service** (SaaS) is ready to use in a browser. A school that wants shared documents needs nothing else. It has the least control: you get the features the provider offers.
-- **Platform as a service** (PaaS) suits a small team that has written an app and wants it online without looking after servers.
-- **Infrastructure as a service** (IaaS) suits a company that needs a particular operating system or unusual software, and has the staff to run it.
-
-More control means more work. It also decides who has to act when demand suddenly rises. A SaaS or PaaS provider usually adds resources automatically; with IaaS, you have to plan for it.
+| Example | Rented virtual machine | Code-hosting platform | Online email / docs |
 
 </Topic>

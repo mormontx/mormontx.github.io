@@ -1,7 +1,4 @@
-@import '@fontsource/opendyslexic/400.css';
-@import '@fontsource/opendyslexic/400-italic.css';
-@import '@fontsource/opendyslexic/700.css';
-@import '@fontsource/opendyslexic/700-italic.css';
+@import './opendyslexic.css';
 
 @tailwind base;
 @tailwind components;

@@ -13,24 +13,24 @@ export default function (host: HTMLElement) {
     ['Pure interpreter', C.purple, (n) => 5 + n * 1.45],
   ];
 
-  const pic = svg(680, 250, 'Total time (translation plus execution) against number of loop iterations for four translation approaches', 480);
+  const pic = svg(740, 250, 'Total time (translation plus execution) against number of loop iterations for four translation approaches', 500);
   const r = readouts('Fastest at this N', 'Compiler total', 'JIT VM total', 'Interpreter total');
   const n = note();
 
   const draw = () => {
-    const W = 680;
+    const W = 740;
     const H = 250;
     const maxN = Math.max(runs, 100);
     const maxY = Math.max(...ENGINES.map(([, , f]) => f(maxN)), 500);
-    const X = (v: number) => 58 + (v / maxN) * (W - 210);
+    const X = (v: number) => 58 + (v / maxN) * (W - 266);
     const Y = (t: number) => H - 36 - (t / maxY) * (H - 56);
 
-    let o = `<path d="M58,16 V${H - 36} H${W - 148}" fill="none" stroke="${C.line}" stroke-width="1.5"/>`;
-    o += text(64, 14, 'total time (ms) = build + run', 'small', 'start') + text(W - 150, H - 10, `iterations N (0 to ${maxN.toLocaleString('en')}) →`, 'small', 'end');
+    let o = `<path d="M58,16 V${H - 36} H${W - 204}" fill="none" stroke="${C.line}" stroke-width="1.5"/>`;
+    o += text(64, 14, 'total time (ms) = build + run', 'small', 'start') + text(W - 206, H - 10, `iterations N (0 to ${maxN.toLocaleString('en')}) →`, 'small', 'end');
 
     [0, 0.5, 1].forEach((frac) => {
       const val = Math.round(maxY * frac);
-      o += line(58, Y(val), W - 152, Y(val), '#f0eaf7', 1) + text(50, Y(val) + 4, `${val}`, 'small', 'end');
+      o += line(58, Y(val), W - 206, Y(val), '#f0eaf7', 1) + text(50, Y(val) + 4, `${val}`, 'small', 'end');
     });
 
     ENGINES.forEach(([name, col, fn], idx) => {
@@ -38,14 +38,16 @@ export default function (host: HTMLElement) {
         // Syntax error stops before loop! Pure interpreter might fail on parse or line 1
         const failT = idx === 0 ? 180 : idx === 3 ? 4 : 30;
         o += `<circle cx="${X(0)}" cy="${Y(failT)}" r="6" fill="${col}"/>`;
-        o += text(W - 140, 44 + idx * 34, `${name}: halted at ${failT} ms`, 'small', 'start');
+        o += text(W - 196, 42 + idx * 36, name, 'small', 'start');
+        o += text(W - 196, 56 + idx * 36, `halted at ${failT} ms`, 'mono small', 'start');
         return;
       }
       const limitN = bug === 'late' && idx > 0 ? Math.min(maxN, Math.floor(maxN * 0.7)) : bug === 'late' && idx === 0 ? 0 : maxN;
       if (bug === 'late' && idx === 0) {
         // Static compiler catches type error before running!
         o += `<circle cx="${X(0)}" cy="${Y(220)}" r="6" fill="${col}"/>`;
-        o += text(W - 140, 44, 'Compiler: caught before run!', 'small', 'start');
+        o += text(W - 196, 42, 'Compiler (C / Rust)', 'small', 'start');
+        o += text(W - 196, 56, 'caught before run!', 'mono small', 'start');
         return;
       }
       const pts: string[] = [];
@@ -56,9 +58,9 @@ export default function (host: HTMLElement) {
       o += `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.8"/>`;
       const endY = Y(fn(limitN));
       o += `<circle cx="${X(limitN).toFixed(1)}" cy="${endY.toFixed(1)}" r="4.5" fill="${col}"/>`;
-      o += `<rect x="${W - 142}" y="${33 + idx * 34}" width="10" height="10" rx="2" fill="${col}"/>`;
-      o += text(W - 126, 42 + idx * 34, name, 'small', 'start');
-      o += text(W - 126, 56 + idx * 34, bug === 'late' ? `crashed at i=${limitN}` : `${Math.round(fn(runs))} ms`, 'mono small', 'start');
+      o += `<rect x="${W - 198}" y="${33 + idx * 36}" width="10" height="10" rx="2" fill="${col}"/>`;
+      o += text(W - 182, 42 + idx * 36, name, 'small', 'start');
+      o += text(W - 182, 56 + idx * 36, bug === 'late' ? `crashed at i=${limitN}` : `${Math.round(fn(runs))} ms`, 'mono small', 'start');
     });
 
     // Vertical marker at current runs

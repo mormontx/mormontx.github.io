@@ -1,0 +1,62 @@
+---
+/**
+ * Open-ended Scientific Inquiry Workbench (no purple background, no MCQs):
+ * 1 · Predict — student hypothesis scratchpad
+ * 2 · Test — editable live Python experiment model + real-time SVG graph
+ * 3 · Evaluate — open-ended prompts + foldable first-principles lab notes
+ */
+import { richText } from '../../lib/richtext';
+
+interface Props {
+  lab: string;
+  title: string;
+  predict: string;
+  prompts: string[];
+  evaluate: string;
+}
+
+const { lab, title, predict, prompts, evaluate } = Astro.props;
+
+const fmt = richText;
+---
+
+<div class="bk-chal" role="group" aria-label={`Scientific investigation: ${title}`}>
+  <div class="bk-chal-head">
+    <span class="tb-pill">Investigate Like a Scientist</span>
+    <p class="bk-chal-title">{title}</p>
+  </div>
+
+  <div class="bk-chal-step">
+    <span class="bk-chal-badge">1 · Predict</span>
+    <p class="bk-chal-q" set:html={fmt(predict)} />
+    <textarea
+      class="bk-chal-notes"
+      rows="2"
+      placeholder="Write your hypothesis & reasoning before running the experiment..."
+      aria-label={`Hypothesis for ${title}`}
+    ></textarea>
+  </div>
+
+  <div class="bk-chal-step">
+    <span class="bk-chal-badge">2 · Test — Live Python Model &amp; Graph</span>
+    <div class="wb-host" data-lab={lab}>
+      <p class="lab-note">Loading interactive Python lab…</p>
+    </div>
+  </div>
+
+  <div class="bk-chal-step bk-chal-eval-box">
+    <span class="bk-chal-badge">3 · Evaluate</span>
+    <ul class="bk-chal-prompts">
+      {prompts.map((p) => <li set:html={fmt(p)} />)}
+    </ul>
+    <details class="bk-chal-notes-reveal">
+      <summary class="tb-toggle">
+        <span>Compare with First-Principles Lab Notes</span>
+        <span class="tb-toggle-arrow" aria-hidden="true">▼</span>
+      </summary>
+      <div class="tb-callout">
+        <p set:html={fmt(evaluate)} />
+      </div>
+    </details>
+  </div>
+</div>

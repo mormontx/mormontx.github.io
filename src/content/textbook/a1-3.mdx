@@ -1,6 +1,6 @@
 ---
 section: A1.3
-intro: "The operating system stands between your programs and the hardware, and decides who gets what and when. Control systems use the same ideas to run things in the physical world, from a thermostat to a lift."
+intro: "Put ten hungry programs on one bare-metal computer and chaos breaks out in milliseconds: corrupted files, frozen deadlocks, and wasted battery. This section investigates how the operating system keeps peace—and how control systems handle messy physics when sensors lie."
 terms:
   - ["Operating system (OS)", "Software that manages the hardware and gives programs a simple, shared way to use it."]
   - ["Process", "A program that is running, with its own memory and state."]
@@ -33,116 +33,146 @@ practice:
 
 <Topic code="A1.3.1">
 
-Hardware is complicated and varied. A program that wants to save a file should not need to know whether the drive is an SSD or a spinning disk, or which company made it. The **operating system** (OS) hides those details behind simple requests such as "open this file". Hiding detail behind something simpler is called **abstraction**.
+**The bare-metal nightmare.** Imagine buying a brand-new laptop with **zero operating system**. If you write a note-taking app, you must personally know which exact brand of SSD is plugged in, keep your own driver code for 200 printers, *and* trust that no buggy calculator app accidentally writes zeroes over your essay in RAM! How does one piece of software solve both complexity and chaos at once?
+
+Test the boundary yourself below.
+
+<Widget name="osprotect" title="CHAOS WITHOUT AN OS: PROTECTION & VIRTUAL MEMORY" />
+
+<Challenge
+  lab="syscall-overhead"
+  title="Measure the cost of OS buffering vs tiny raw hardware writes"
+  predict="Suppose saving a `1 MB` essay sends data either in tiny `64-byte` writes or buffered `4 KB` blocks. How many times slower do you predict the unbuffered tiny writes will be?"
+  prompts={[
+    "Compare **Tiny 64 B Writes**, **Buffered 4 KB**, and **Huge 16 KB** — record `calls_needed` and `syscall_tax` for each.",
+    "Why does increasing the chunk size beyond `4 KB` stop giving dramatic speedups?",
+    "Using **Chaos Without an OS** above, explain why crossing the OS boundary (`user mode → kernel mode`) is worth paying for **protection and abstraction**."
+  ]}
+  evaluate="Every system call checks permissions and switches CPU privilege modes so one buggy app cannot overwrite another's RAM or disk blocks. Buffering small writes into `4 KB` OS pages amortizes that trap overhead while preserving strict isolation and hardware abstraction."
+/>
 
 <Diagram title="LAYERS OF ABSTRACTION" alt="People use applications, applications ask the operating system, and the operating system controls the hardware" w={600} h={230}
   boxes={[['u',150,8,300,40,'People','round'],['a',60,66,480,44,'Applications: browser, editor, game','plain'],['o',60,122,480,44,'Operating system: one simple way to ask','night'],['h',60,178,480,44,'Hardware: CPU, memory, drives, devices','green']]} />
-
-The OS is also a **resource manager**. CPU time, memory, storage and devices are limited, and every running program wants them. The OS shares them out, and stops programs from interfering with each other.
 
 </Topic>
 
 <Topic code="A1.3.2">
 
-While you work, the OS is running dozens of jobs in the background and keeping the system stable.
+**The out-of-RAM puzzle.** Your laptop has only **8 GB of physical RAM**, yet right now you have a browser, an essay editor, a music player, and a massive 4K video editor open simultaneously — using **11 GB** total! Why didn't the machine crash the moment you passed 8 GB, and what hidden price do you suddenly pay when switching back to an old browser tab?
+
+<Challenge
+  lab="vm-thrashing"
+  title="Plot the virtual memory thrashing cliff as active apps exceed RAM"
+  predict="With `ram_gb = 8`, sketch what happens to effective computer speed as you open more apps from `2 GB` up to `16 GB`."
+  prompts={[
+    "Run **Fits in RAM (6 GB)**, **Thrashing (11 GB)**, and **Upgrade to 16 GB** — record `effective_spd` for each.",
+    "Why does crossing `8 GB` drop throughput *dramatically* rather than gently?",
+    "In **ssd_ns = 50000** (`50 µs`), test replacing the SSD with a slow spinning HDD (`ssd_ns = 5000000`) and observe what happens to system responsiveness."
+  ]}
+  evaluate="Virtual memory prevents out-of-memory crashes by paging cold memory blocks to secondary storage. However, because SSD reads are ~500× slower than DRAM (and HDDs ~50,000× slower), even a tiny page-fault rate crushes throughput (**thrashing**)."
+/>
 
 | Function | What the OS does |
 |---|---|
-| Memory management | Gives each process its own area of RAM, protects it from the others, and moves pages to **virtual memory** on the drive when RAM is short |
-| File system | Organizes files and folders, and records where each one is stored |
-| Device management | Talks to printers, keyboards and screens through **drivers** |
-| Scheduling | Decides which process uses the CPU next |
-| Security | Checks who you are and what you are allowed to open |
-| Accounting | Records which users and processes use how much of what |
-| Graphical user interface | Provides windows, icons and menus |
-| Virtualization | Lets one physical machine act as several separate ones |
-| Networking | Handles connections, so that programs can send and receive data |
-
-These protect the **integrity** of the system. A crash in one program should not damage another program's data or bring the machine down.
+| Memory management | Assigns protected RAM areas and pages cold data to **virtual memory** when RAM fills |
+| File system | Organizes files/folders and maps names to physical drive blocks |
+| Device management | Translates generic requests into hardware commands via **drivers** |
+| Scheduling | Decides which process gets the CPU next and for how long |
+| Security | Authenticates users and enforces access permissions |
+| Accounting | Tracks which users/processes consume CPU, storage, or bandwidth |
+| Graphical user interface | Renders windows, icons, menus and pointers |
+| Virtualization | Lets one physical server run several isolated virtual machines |
+| Networking | Manages sockets, packets, and connections across processes |
 
 </Topic>
 
 <Topic code="A1.3.3">
 
-A computer usually has many more processes than cores. The **scheduler** decides who runs, aiming to keep the CPU busy, keep waiting times short, and be fair. Four processes arrive below. Predict which method gives the shortest average wait, then try them.
+**The grocery-checkout dilemma.** One customer arrives with **400 items**; three people behind them hold just **1 bottle of milk** each. If the cashier serves strictly first-come first-served, everyone with milk stares at the wall while 400 items scan slowly. Yet if the cashier swaps customers every **2 items**, she wastes half her time greeting people and clearing the belt! How should a CPU share its single core fairly *and* quickly?
 
 <Widget name="scheduler" title="WHO GETS THE CPU?" />
 
+<Challenge
+  lab="rr-quantum"
+  title="Optimize the Round Robin time quantum against context-switch overhead"
+  predict="Predict the shape of the two curves as `quantum` rises from `1 ms` to `20 ms`: **Average first response time** and **Context-switch overhead %**. Where should the sweet spot sit?"
+  prompts={[
+    "Click **Too Tiny (q=1)**, **Balanced (q=4)**, and **Huge Slice (q=20)** and record both `overhead` and `avg_first_resp`.",
+    "Edit `bursts = [30, 2, 2, 2, 2]` to model one giant batch job mixed with four tiny interactive tasks — what happens to the best `quantum`?",
+    "Explain why **Priority** scheduling needs **ageing** to prevent **starvation**."
+  ]}
+  evaluate="Tiny slices waste CPU time on constant **context switches** (saving/loading registers, flushing caches); huge slices degenerate into **First-come first-served**, making short interactive jobs wait behind long ones (the **convoy effect**). Real OSes tune the quantum (or use multilevel feedback queues) right between the two extremes."
+/>
+
 | Method | How it chooses | Good for | Drawback |
 |---|---|---|---|
-| First-come first-served | In order of arrival, each to the end | Simple batch jobs | One long job delays everyone |
-| Round robin | A short time slice each, in turn | Interactive systems with many users | Many context switches; long jobs finish late |
-| Priority | The most important first | Systems where some tasks really matter more | Low-priority tasks may starve |
-| Multilevel queue | Separate queues for kinds of process, each with its own rule | General-purpose systems | More complex; lower queues can starve |
-
-**Starvation** can be prevented by **ageing**: raising the priority of a process the longer it waits.
-
-<Inquiry
-  title="Fairness versus context-switch overhead"
-  predict="Before switching methods in the scheduler above: will First-come first-served or Round robin finish the shortest jobs sooner, and what hidden price does Round robin pay when its time slice is tiny?"
-  try="Compare the waiting times of all four processes across First-come first-served, Round robin and Priority."
-  explain="Why is there no single 'best' scheduler for both an interactive laptop and an overnight weather simulation?"
-/>
+| First-come first-served | Order of arrival, each to the end | Simple batch jobs | One long job delays everyone |
+| Round robin | Short time slice each, in turn | Interactive multi-user systems | Many context switches; long jobs finish late |
+| Priority | Most important first | Urgent tasks matter most | Low-priority tasks may starve |
+| Multilevel queue | Separate queues with own rules | General-purpose OSes | Complex; lower queues can starve |
 
 </Topic>
 
 <Topic code="A1.3.4">
 
-A device needs the CPU's attention: a key is pressed, a packet arrives, a disk has finished reading. There are two ways for the CPU to find out.
-
-- **Polling:** the CPU asks each device, again and again, whether anything has happened.
-- **Interrupts:** the device sends a signal. The CPU finishes its current instruction, saves its place, runs an **interrupt handler**, then carries on where it was.
-
-| Consider | Polling | Interrupts |
-|---|---|---|
-| Event frequency | Efficient when events are constant, since most checks find something | Efficient when events are rare; a flood of them can swamp the CPU |
-| CPU overhead | Wasted on every empty check | Only when something happens, but each one costs a context switch |
-| Power source | Keeps the CPU awake: poor for batteries | Lets the CPU sleep until needed |
-| Predictability | Suits regular, expected events | Suits events that could come at any time |
-| Controlled latency | The delay is known: at most one polling interval | Usually very fast, but varies if several arrive together |
-| Security | The CPU decides when to look, so it is harder to flood | A faulty or hostile device can overload the system with signals |
-
-**In practice.** Keyboards and mice use interrupts, because key presses are rare by a computer's standards. Disk drives interrupt when a read is complete. A very busy network card may switch to polling, because an interrupt for every one of a million packets a second would leave no time for anything else. Real-time systems, such as an engine controller, sometimes poll on a fixed timer so that the delay is always the same.
-
-To **evaluate**, weigh these against the scenario you are given and finish with a judgement. Neither is better in general.
+**The rain-gauge paradox.** Many students memorize *"interrupts are always better than polling"*. Good rule for a battery-powered desert weather station that sees rain twice a month—but put that exact same rule inside a **100 Gbit/s internet router card** receiving a million packets a second, and the CPU **freezes solid**! Test why below.
 
 <Widget name="interrupts" title="POLLING AGAINST INTERRUPTS" />
 
-<Inquiry
-  title="Testing event rates from rare sensors to packet floods"
-  predict="Many students assume interrupts are always better than polling. Predict what happens to CPU overhead under `Interrupts` when the event pattern switches from `Rare sensor` to `Network packet flood`."
-  try="Compare `Polling` and `Interrupts` across all three event patterns, and drag the `Poll interval` slider from 2 ticks to 20 ticks."
-  explain="Why does a battery-powered rain gauge demand interrupts, whereas a 100 Gbit/s router card switches to polling under heavy load?"
+<Challenge
+  lab="poll-vs-irq"
+  title="Solve for the exact Polling vs Interrupts crossover event rate"
+  predict="Suppose polling burns a constant `poll_hz × poll_cost` cycles/sec while each interrupt burns `irq_cost` cycles. Predict which event rate flips the winner from **Interrupts** to **Polling**."
+  prompts={[
+    "Run **Rain Sensor (5 Hz)**, **Crossover Hunt**, and **Packet Flood (2000 Hz)** — check whether your hand calculation matches `crossover_rate`.",
+    "Double `irq_cost` in the editor and re-run: why does a costlier context switch push the crossover rate *downward*?",
+    "Justify why a high-speed 100 Gbit/s router card uses **polling under flood** while a battery weather station uses **interrupts**."
+  ]}
+  evaluate="Interrupts scale linearly with event rate (`events × irq_cost`), whereas polling stays flat (`poll_hz × poll_cost`). Below the crossover `(poll_hz × poll_cost) / irq_cost`, interrupts save power and CPU; above it, constant interrupts cause a **storm/livelock** and polling wins."
 />
+
+| Consider | Polling | Interrupts |
+|---|---|---|
+| Event frequency | Efficient when constant | Efficient when rare; floods swamp CPU |
+| CPU overhead | Wasted on empty checks | Only when needed, plus context-switch cost |
+| Power source | Keeps CPU awake (poor for batteries) | Lets CPU sleep until signalled |
+| Predictability | Suits regular, fixed intervals | Suits unpredictable arrival times |
+| Controlled latency | Bounded (at most one poll interval) | Fast normally; varies under bursts |
+| Security | Harder to flood (CPU chooses when) | Faulty/hostile device can trigger storm |
 
 </Topic>
 
 <Topic code="A1.3.5">
 
-**Multitasking** gives the impression that everything runs at once. On each core the OS switches between processes many times a second. Each switch means saving one process's registers and loading another's, so switching too often wastes time.
+**The corridor standoff.** Two polite robots meet in a one-robot hallway. Robot P holds **File 1** and won't drop it until it gets **File 2**. Robot Q holds **File 2** and won't drop it until it gets **File 1**. Now take away locks completely instead—and watch **$50 vanish into thin air**! Trigger both bugs yourself below.
 
-Sharing brings three problems:
+<Widget name="deadlock" title="CONTENTION, RACE CONDITIONS & DEADLOCK BREAKER" />
 
-- **Task scheduling.** An urgent task must not wait behind an unimportant one, but the unimportant one must run eventually.
-- **Resource contention.** Two processes want the same thing at the same moment: a file, a printer, a piece of memory. If both change it together, the result can be wrong, so the OS lets a process **lock** a resource while it is using it.
-- **Deadlock.** Locks can trap everyone.
+<Challenge
+  lab="contention-throughput"
+  title="Model lock contention & Coffman deadlock risk as concurrency grows"
+  predict="When `lock_fraction = 0.25` (processes spend 25% of their time holding a shared lock), what happens to total system throughput as you scale from `1` up to `12` concurrent processes?"
+  prompts={[
+    "Toggle between **Ordered Locks**, **Unordered (Risk!)**, and **Low Contention (0.05)** — record `contention_loss`.",
+    "Explain why the orange **unordered** curve drops when `processes > 2` — connect to **Circular Wait** in the **Deadlock Breaker** above.",
+    "Identify which of **Coffman's 4 conditions** each remedy breaks: ordered locks vs timeout/rollback."
+  ]}
+  evaluate="Shared locks protect data integrity against race conditions, yet excessive contention turns parallel processes into a queue (**retrograde throughput**). Ordering lock acquisitions breaks **Circular Wait**; timeouts/rollbacks break **No Preemption** — making deadlock impossible."
+/>
 
 <Diagram title="DEADLOCK" alt="Process P holds file 1 and waits for file 2; process Q holds file 2 and waits for file 1" w={600} h={210}
   boxes={[['p',30,20,150,54,'Process P','night'],['q',420,140,150,54,'Process Q','night'],['f1',420,20,150,54,'File 1','green'],['f2',30,140,150,54,'File 2','green']]}
   edges={[['f1','p','held by P'],['p','f2','waits for','dash'],['f2','q','held by Q'],['q','f1','waits for','dash']]} />
 
-P will not let go of file 1 until it has file 2. Q will not let go of file 2 until it has file 1. An OS can **prevent** deadlock by making every process ask for resources in the same order, **detect** it and end one of the processes, or refuse a request that could lead to it.
+<Worked title="Worked example · Edward Coffman's four necessary conditions">
 
-<Worked title="Worked example · Four conditions required for deadlock">
+Deadlock occurs **only** when all four hold simultaneously:
+1. **Mutual exclusion:** at least one resource cannot be shared mid-write.
+2. **Hold and wait:** a process keeps one lock while waiting for another.
+3. **No preemption:** the OS cannot snatch the resource mid-operation without corrupting state.
+4. **Circular wait:** a closed wait ring (`P → Q → P`) forms.
 
-Computer scientist Edward Coffman proved that deadlock can occur **only** when four conditions hold simultaneously:
-
-1. **Mutual exclusion:** at least one resource (such as a printer or a write-locked record) cannot be shared at the same instant.
-2. **Hold and wait:** a process keeps one resource locked while waiting to acquire another.
-3. **No preemption:** the OS cannot forcibly snatch the resource away mid-use without corrupting state.
-4. **Circular wait:** a closed ring of processes exists (`P → Q → P`), each waiting on the next.
-
-Breaking **any single condition** makes deadlock mathematically impossible. Numbering all resources (`1 = File 1`, `2 = File 2`) and requiring every process to lock lower numbers first makes a circular ring impossible!
+Break **any single condition** and deadlock becomes impossible.
 
 </Worked>
 
@@ -150,33 +180,29 @@ Breaking **any single condition** makes deadlock mathematically impossible. Numb
 
 <Topic code="A1.3.6">
 
-A **control system** measures something, decides, and acts, usually for ever.
+**The clicking-relay mystery.** A homeowner builds a clever room thermostat with a strict rule: *"If temp < 20.0 °C, turn heater ON. If temp ≥ 20.0 °C, turn heater OFF."* The very first night, it clicks **`ON-OFF-ON-OFF`** twenty times a minute and burns out the switch! Meanwhile, an old blind **open-loop** timer keeps baking the room even on a sunny afternoon. Why does real control engineering add a tiny dead zone?
+
+<Widget name="control" title="HEATING A ROOM FOR TWO HOURS" />
+
+<Challenge
+  lab="thermostat-pid"
+  title="Tune thermostat hysteresis & test cold-front disturbance rejection"
+  predict="Sketch the room temperature curve after minute `60` (when outside temperature drops by `6 °C`) for `closed_loop = True` vs `closed_loop = False`. Also predict what happens to `relay_clicks` if `hysteresis = 0.0`."
+  prompts={[
+    "Click **Closed + 0.5°C Gap**, **Relay Chatter (0.0°C)**, and **Blind Open-Loop** — compare `relay_clicks` and `final_temp` error.",
+    "Increase `hysteresis = 2.0` in the editor: what new comfort problem appears if you widen the dead zone *too* far?",
+    "Link this curve to **biological homeostasis** (body temperature around `37 °C`)."
+  ]}
+  evaluate="**Closed-loop feedback** rejects unmeasured disturbances like a cold front or open window. A moderate **hysteresis** dead zone (`±0.5 °C`) prevents violent relay chatter without making the room swing uncomfortably warm and cold."
+/>
 
 <Diagram title="A CLOSED LOOP" alt="Input goes to a controller, then an actuator, then the process; a sensor measures the output and feeds it back to the controller" w={700} h={190}
   boxes={[['in',10,30,100,50,'Set point\n20 °C','round'],['c',160,30,140,50,'Controller\ncontrol algorithm','night'],['a',350,30,120,50,'Actuator\nheater'],['p',520,30,160,50,'Process\nthe room','green'],['s',350,130,120,50,'Sensor\nthermometer']]}
   edges={[['in','c'],['c','a','signal'],['a','p'],['p','s','output'],['s','c','feedback']]} />
 
-- **Sensors** measure: temperature, light, distance, pressure.
-- **Transducers** convert one form of energy or signal into another. A microphone turns sound into voltage. Many sensors contain one.
-- The **controller** runs a **control algorithm**, which compares the measurement with the target.
-- **Actuators** act: motors, valves, heaters, brakes.
-
-In an **open loop** the controller follows its instructions and never checks the result. In a **closed loop** the output is measured and fed back, so errors are corrected.
-
-<Widget name="control" title="HEATING A ROOM FOR TWO HOURS" />
-
-The thermostat here switches on below 19.5° and off above 20.5°. Without that small gap (**hysteresis**), tiny air currents at 20.0° would make the relay click on and off furiously and wear out.
-
-<Inquiry
-  title="Disturbance rejection in open and closed loops"
-  predict="At minute 60 the weather outside suddenly drops by 6 °C. Before changing anything, predict how the open-loop timer and the closed-loop thermostat will respond after minute 60."
-  try="Switch between `Closed loop` and `Open loop`, then drag the `Outside` temperature slider from `-5°` to `20°`."
-  explain="Why can an open-loop system never compensate for an unmeasured disturbance such as an open window or a cold front?"
-/>
-
 <Note purple title="Across the sciences · Cybernetics and biological homeostasis">
 
-In 1948 Norbert Wiener coined **cybernetics** after realizing that engineered control loops and living organisms obey the exact same mathematics. Your hypothalamus regulates core body temperature around `37 °C` using thermoreceptors (**sensors**), neural signalling (**controller**), and sweating or shivering (**actuators**); the pancreas regulates blood glucose through opposing insulin and glucagon negative-feedback loops (**homeostasis**). When feedback reverses sign from negative (stabilizing) to positive (amplifying), both biological and computational systems run away into instability.
+In 1948 Norbert Wiener coined **cybernetics** when he noticed engineered control loops and living bodies obey the same mathematics: your hypothalamus holds body temperature near `37 °C` using thermoreceptors (**sensors**), neural signalling (**controller**), and sweating or shivering (**actuators**). Flip negative feedback into positive feedback and both machines and organisms run away into instability.
 
 </Note>
 
@@ -184,19 +210,31 @@ In 1948 Norbert Wiener coined **cybernetics** after realizing that engineered co
 
 <Topic code="A1.3.7">
 
-Take any control system apart with the same four questions: what goes in, what is decided, what comes out, and how is the result fed back?
+**The blind-sensor trap.** Even a smart closed-loop controller has an Achilles' heel: what happens when **mud coats the car's camera**, a **soil probe corrodes**, or **the building's electricity cuts out completely**? If safety depended solely on software running inside a powered CPU, a blacked-out passenger lift would plunge! Test every failure mode below.
+
+<Widget name="controlloop" title="WHEN SENSORS LIE: REAL-WORLD CONTROL & FAIL-SAFES" />
+
+<Challenge
+  lab="sensor-fusion"
+  title="Simulate autonomous braking when one sensor lies"
+  predict="Three sensors watch a stopped truck `60 m` ahead: radar reads `58 m`, lidar reads `60 m`, and a mud-coated camera reads `150 m`. Predict the braking outcome when the controller trusts only the camera versus taking the **median vote**."
+  prompts={[
+    "Compare **Median Fusion (Safe)** against **Trust Lying Camera** — read `outcome` and the velocity-vs-distance plot.",
+    "Now click **Speeding 108 km/h**: why can even *perfect* sensor fusion fail if physics (`v² / 2a`) exceeds the obstacle gap?",
+    "Give one example of a **zero-power mechanical fail-safe** (e.g., lift brakes) when electricity cuts out completely."
+  ]}
+  evaluate="A single corrupted sensor defeats naive closed-loop feedback (*garbage in, garbage out*). Safety-critical systems pair **redundant sensor fusion** (median/voting rejects outliers), **software watchdogs**, and **independent zero-power mechanical fail-safes**."
+/>
 
 | System | Senses | Decides | Acts | Loop |
 |---|---|---|---|---|
-| Home thermostat | Air temperature | Too cold? | Heater on or off | Closed |
-| Autonomous vehicle | Cameras, radar, lidar, GPS | Where is it safe to go, and how fast? | Steering, brakes, motor | Closed, many times a second |
-| Automatic lift | Buttons, floor position, load, doors | Which floor next? | Motor, brake, doors | Closed |
-| Washing machine | Water level, temperature, drum speed | Is this stage finished? | Valves, heater, motor | Closed within a fixed sequence |
-| Traffic signals | Vehicle detectors, buttons, time | Who goes next, and for how long? | Lights | Closed with detectors; open on a fixed timer |
-| Irrigation | Soil moisture, rain | Dry enough to water? | Valves, pumps | Closed; open if only a timer |
-| Home security | Door contacts, motion, glass break | Is this an intruder? | Siren, message, locks | Mostly event-driven |
-| Automatic doors | Motion, obstruction | Is someone there? | Door motor | Closed: reopens if blocked |
-
-**Benefits** are speed, consistency, and working day and night where people should not or cannot. **Risks** are failed sensors, situations nobody planned for, and unclear responsibility when something goes wrong. That is why lifts have mechanical brakes that work without the software, and why critical systems fail to a safe state.
+| Home thermostat | Air temperature | Too cold? | Heater on/off | Closed |
+| Autonomous vehicle | Cameras, radar, lidar, GPS | Safe speed & path | Steering, brakes, motor | Closed (high rate) |
+| Automatic lift | Buttons, floor, load, doors | Next floor | Motor, brake, doors | Closed + mechanical brake |
+| Washing machine | Water level, temp, drum speed | Stage done? | Valves, heater, motor | Closed in fixed sequence |
+| Traffic signals | Induction loops, buttons, timer | Next green phase | Signal lamps | Closed w/ sensors; open on timer |
+| Irrigation | Soil moisture, rain | Dry enough? | Valves, pumps | Closed; open if timer only |
+| Home security | Door contacts, motion, glass break | Intruder? | Siren, alert, locks | Event-driven |
+| Automatic doors | Motion, obstruction | Someone there? | Door motor | Closed (reopens if blocked) |
 
 </Topic>

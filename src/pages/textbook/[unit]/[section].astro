@@ -6,6 +6,7 @@ import Code from '../../../components/textbook/Code.astro';
 import Note from '../../../components/textbook/Note.astro';
 import Inquiry from '../../../components/textbook/Inquiry.astro';
 import Worked from '../../../components/textbook/Worked.astro';
+import Challenge from '../../../components/textbook/Challenge.astro';
 import MdTable from '../../../components/textbook/MdTable.astro';
 import Widget from '../../../components/textbook/Widget.astro';
 import Diagram from '../../../components/textbook/Diagram.astro';
@@ -45,7 +46,7 @@ const think = buildSectionThink(s.code, s.topics, entry.data.think);
     </aside>
   )}
 
-  <Content components={{ Topic, Code, Note, Inquiry, Worked, Widget, Diagram, Tex, table: MdTable }} />
+  <Content components={{ Topic, Code, Note, Inquiry, Worked, Challenge, Widget, Diagram, Tex, table: MdTable }} />
 
   <Practice items={entry.data.practice} />
 

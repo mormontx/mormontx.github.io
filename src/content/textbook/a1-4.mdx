@@ -1,6 +1,6 @@
 ---
 section: A1.4
-intro: "A processor understands only its own binary machine code. Something has to translate the Python or Java that you write—and when, how and where that translation happens governs how fast a program runs, which computers can run it, and whether bugs are caught in the lab or in flight."
+intro: "A processor reads only binary machine code—and ARM and x86 don’t even speak the same binary dialect. Solve the translator’s paradox: how do we write one program that starts fast, catches bugs before launch, runs near bare-metal speed, and works on every laptop on Earth?"
 terms:
   - ["Machine code", "Binary instructions (opcodes and operands) that a specific processor architecture can execute directly."]
   - ["Source code", "Human-readable program text written in a high-level language such as Python or Java."]
@@ -20,14 +20,23 @@ practice:
 
 <Topic code="A1.4.1">
 
-### From first principles: bridging human thought and silicon opcodes
+**The silent-bug paradox.** Suppose your rocket flight-control program passes **100 straight test launches** in simulation. On launch #101, an unusual solar storm enters a rare `if` branch you never hit during testing—and the software instantly crashes with `TypeError: can't multiply string by int`! Meanwhile, a rival engineer waited 380 ms to run a compiler before launch #1 and **caught the exact bug on the ground**. Which translator wins when you balance **startup time**, **loop speed**, **portability**, and **safety**?
 
-In [A1.1.5](/textbook/a1/a1-1/#a1-1-5) we saw that a CPU fetches raw binary numbers such as `1110 0001`—its **instruction set architecture** (ISA). An ARM chip inside a phone and an x86 chip inside a laptop speak completely different binary dialects. High-level languages such as Python and Java exist so humans can reason about *algorithms* rather than register numbers. Every translator must cross that gap through four logical stages:
+Test all three engines head-to-head below!
 
-1. **Lexical analysis:** slice characters such as `total = price * 2` into meaningful tokens (`IDENTIFIER`, `=`, `IDENTIFIER`, `*`, `NUMBER`).
-2. **Syntax analysis (parsing):** arrange tokens into an **abstract syntax tree** (AST) and reject grammatically broken code (`price * * 2`).
-3. **Semantic checking:** verify rules of meaning—for example, in Java, refusing to multiply a `String` by an `int` or call a method that does not exist.
-4. **Code generation & execution:** either emit native machine code ahead of time (**compiler**), walk the structure immediately (**interpreter**), or emit portable **bytecode** for a **virtual machine** (with or without **JIT**).
+<Widget name="translation" title="COMPILER, INTERPRETER AND JIT AT SCALE" />
+
+<Challenge
+  lab="jit-crossover"
+  title="Plot & solve the AOT Compiler vs Interpreter vs JIT crossover"
+  predict="Sketch the three total-time curves (`build + run`) against loop iterations `N` from `0` to `2,000`. Estimate the rough iteration count where **Bytecode + JIT** overtakes the **Interpreter**, and where **AOT Compiler** overtakes **JIT**."
+  prompts={[
+    "Run **Quick Script (N=60)**, **Medium Loop (N=500)**, and **Massive Scale (N=2500)** — verify which engine wins at each scale.",
+    "Cut `compile_ms` in half (`190`) and re-run: how does faster compilation shift the trade-off between rapid prototyping and production builds?",
+    "In **Compiler, Interpreter and JIT at Scale** above, trigger a **Rare-branch type error** and evaluate why a rocket or heart-rate monitor prioritizes static pre-flight checking over startup speed."
+  ]}
+  evaluate="Translation trades **startup/build time**, **steady-state speed**, **portability**, and **error-detection timing**. Interpreters win quick interactive tests; AOT compilers dominate performance- and safety-critical native builds; bytecode + JIT delivers portable single-artifact software that warms up to near-native speed."
+/>
 
 <Diagram title="FOUR ROUTES TO THE PROCESSOR" alt="Source code can be compiled to machine code, interpreted line by line, compiled to bytecode and interpreted, or compiled to bytecode and then just in time" w={720} h={260}
   boxes={[['s1',10,10,120,44,'Source code'],['c1',190,10,130,44,'Compiler','night'],['m1',540,10,160,44,'Machine code','green'],['s2',10,74,120,44,'Source code'],['i2',540,74,160,44,'Interpreter','night'],['s3',10,138,120,44,'Source code'],['c3',190,138,130,44,'Compiler','night'],['b3',370,138,110,44,'Bytecode'],['v3',540,138,160,44,'Virtual machine\ninterprets it','night'],['s4',10,206,120,44,'Source code'],['c4',190,206,130,44,'Compiler','night'],['b4',370,206,110,44,'Bytecode'],['j4',540,206,160,44,'JIT compiler\nhot parts to machine code','green']]}
@@ -35,44 +44,32 @@ In [A1.1.5](/textbook/a1/a1-1/#a1-1-5) we saw that a CPU fetches raw binary numb
 
 | Criterion | Ahead-of-time compiler | Pure interpreter | Bytecode interpreter | Bytecode + JIT compiler |
 |---|---|---|---|---|
-| **When it translates** | Entire program once, before running | Statement by statement, every time it runs | To bytecode ahead of time; VM decodes at runtime | Bytecode first; hot loops compiled to native code mid-run |
-| **Error detection** | Syntax and static type errors caught across *all* branches before shipping | Halts only when execution actually reaches the faulty line | Syntax caught up front; dynamic errors surface at runtime | Static checks up front (Java) or syntax up front (JS), runtime checks during execution |
-| **Translation time** | Long build step; zero translation cost for the end user | Instant startup (`0` build wait) | Very brief bytecode step | Brief warm-up pause when hot code is compiled, then native speed |
-| **Running speed** | Fastest and most predictable | Slowest: re-decodes inside every loop | Moderate: compact opcodes, but still software-decoded | Approaches compiled native code once warmed up |
-| **Portability** | Low: must recompile a separate binary for Windows/macOS/ARM/x86 | High: source runs anywhere an interpreter exists | High: "write once, run anywhere" a VM exists | High: same bytecode; each platform's JIT emits local CPU instructions |
-| **Examples** | C, C++, Rust, Swift | Classic shell scripts (`sh`) | Standard CPython (`.pyc`) | Java HotSpot JVM, browser JavaScript (V8) |
-
-<Widget name="translation" title="COMPILER, INTERPRETER AND JIT AT SCALE" />
-
-<Inquiry
-  title="Warm-up cost, loop scale and hidden branch errors"
-  predict="At `N = 60` iterations, which engine finishes earliest (build + run combined)? What happens to the blue JIT curve right after `N = 150`, and which engine survives a type error hidden inside a rarely visited `if` branch?"
-  try="Drag `Loop iterations N` from `20` up to `3,000` and locate the crossover points. Then toggle `Inject an error` to `Rare-branch type error`."
-  explain="Why does paying a 380 ms compile tax lose for a quick 40-line test run, yet save hours in production—and why can an interpreter pass 100 casual tests while still harbouring a type crash?"
-/>
+| **When it translates** | Entire program once, before running | Statement by statement, every run | Bytecode ahead of time; VM decodes at runtime | Bytecode first; hot loops compiled mid-run |
+| **Error detection** | Syntax + static type errors caught across *all* branches before shipping | Halts only when execution reaches the faulty line | Syntax caught up front; dynamic errors at runtime | Static checks (Java) or syntax (JS) up front; runtime checks live |
+| **Translation time** | Long build step; zero wait for end user | Instant startup (`0` build wait) | Very brief bytecode step | Brief warm-up pause, then native speed |
+| **Running speed** | Fastest and most predictable | Slowest: re-decodes inside every loop | Moderate: compact opcodes, software-decoded | Approaches native compiled code once hot |
+| **Portability** | Low: separate binary per OS/CPU | High: runs wherever an interpreter exists | High: write once, run on any VM | High: same bytecode; local JIT emits native code |
+| **Examples** | C, C++, Rust, Swift | Classic shell scripts (`sh`) | Standard CPython (`.pyc`) | Java HotSpot JVM, JS V8 |
 
 <Note purple title="Across the sciences · Formal linguistics and molecular translation">
 
-In the 1950s linguist **Noam Chomsky** classified the mathematical grammars of human language; computer scientists immediately discovered that his **context-free grammars** are the exact formalism needed for compilers to parse nested expressions unambiguously into trees. Biology uses a strikingly similar two-stage pipeline: **transcription** copies a gene from archival DNA into portable mRNA (analogous to portable bytecode), and ribosomes **translate** three-base codons one step at a time into amino-acid chains—halting immediately when they hit a `STOP` codon!
+In the 1950s linguist **Noam Chomsky** classified the mathematical grammars of language; his **context-free grammars** turned out to be the exact formalism compilers use to parse nested expressions into syntax trees. Living cells mirror the two-stage bytecode pipeline too: **transcription** copies archival DNA into portable mRNA, and ribosomes **translate** codons one step at a time into proteins—halting on a `STOP` codon!
 
 </Note>
 
-### Choosing and evaluating for a real-world scenario
+### Choosing across the three syllabus scenarios
 
-The syllabus requires evaluating translation choices across three mandatory scenarios:
-
-- **Rapid development and testing.** Data scientists cleaning an ecological dataset or students prototyping an algorithm change code every thirty seconds. Waiting for a full ahead-of-time compile after every edit destroys focus; an **interpreter** or **bytecode VM** (like Python in a notebook) gives immediate feedback and interactive inspection.
-- **Performance-critical applications.** Game physics engines, 4K video codecs, operating-system kernels, pacemaker firmware and high-frequency simulations cannot afford software decoding or unpredictable JIT pauses. **Ahead-of-time compilers** optimize across functions, vectorize loops for CPU SIMD registers, and ship lean native machine code.
-- **Cross-platform development.** Web applications and enterprise tools must run identically on Windows x86 PCs, Apple Silicon Macs, Linux servers and Android phones without shipping ten separate binaries. **Bytecode + JIT** (Java's JVM or web browsers' JavaScript/WebAssembly engines) delivers a single portable artifact while still accelerating hot loops to near-native speed.
+- **Rapid development & testing:** Instant feedback beats build delays — interpreters and notebook VMs win while prototyping.
+- **Performance-critical / safety-critical apps:** Game physics, codecs, OS kernels, and heart-rate monitors demand **AOT compilation** for predictable latency, minimal RAM, and pre-flight error checks.
+- **Cross-platform deployment:** Shipping one artifact to Windows, macOS, Linux, and Android demands **bytecode + JIT** (JVM, JS/WebAssembly).
 
 <Worked title="Worked example · Structuring a 6-mark 'Evaluate' exam answer on translation">
 
-When an IB question asks you to **Evaluate** compilers versus interpreters for a scenario, hit all four examiner checkpoints:
-
-1. **Match mechanics to constraints:** name the device's physical limits (RAM, battery, CPU speed, update frequency) and connect them to *how* translation works (e.g., an interpreter must reside in RAM alongside source code; a compiler strips names and emits direct opcodes).
-2. **Weigh error-detection timing:** contrast finding type/syntax bugs across *unvisited* branches before deployment against discovering them in front of a user.
-3. **Weigh portability vs raw speed:** acknowledge whether the target hardware is fixed (one embedded microcontroller → portability irrelevant) or diverse (thousands of student laptops → bytecode/JIT shines).
-4. **Conclude with a justified synthesis:** state a clear recommendation *and* identify if a hybrid (such as CPython calling compiled C libraries like NumPy, or Java bytecode + JIT) gives the best of both worlds.
+Hit all four examiner checkpoints:
+1. **Match mechanics to constraints** (RAM, battery, CPU speed, update pace).
+2. **Weigh error-detection timing** (unvisited branches pre-launch vs runtime surprises).
+3. **Weigh portability vs raw speed** (fixed microcontroller vs diverse student laptops).
+4. **Conclude with a justified synthesis** (plus note hybrids like CPython + compiled NumPy or Java bytecode + JIT).
 
 </Worked>
 
