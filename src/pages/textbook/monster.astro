@@ -1,0 +1,190 @@
+---
+/**
+ * Computer Science Monster: Dark Sci-Fi Practice Arena with 500 parameterized
+ * question templates (20 per subtopic across all 25 subtopics, Easy -> Nightmare)
+ * and a dynamic "Think About It" conceptual questions panel on the right.
+ */
+import '../../styles/global.css';
+import '../../styles/textbook.css';
+import '../../styles/book.css';
+import '../../styles/monster.css';
+import { site } from '../../data/site';
+import { TEXTBOOK_TABS, UNITS } from '../../data/textbook';
+import { SECTION_THINK, UNIT_THINK } from '../../data/think-bank';
+import { richText } from '../../lib/richtext';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+
+const fullTitle = `Computer Science Monster · ${site.siteTitle}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImageURL = new URL('/og.png', Astro.site);
+
+const allThink = {
+  all: {
+    title: 'All Units · A1–B4',
+    items: [
+      {
+        label: 'Question 1',
+        text: 'Before revealing a markscheme, can you identify which syllabus command term (`Describe`, `Explain`, `Evaluate`, `Construct`) the question is asking for?',
+        hint: 'Match your depth to the command term and mark count: 4 marks usually needs 4 distinct causal links or steps.',
+      },
+      {
+        label: 'Question 2',
+        text: 'Why does changing the numbers or context of a problem tell you whether you learned the principle rather than memorizing one answer?',
+        hint: 'Click **↻ New Variants** after solving a set to prove you can derive the result from first principles every time.',
+      },
+      {
+        label: 'Question 3',
+        text: 'Where do Paper 1 (Concepts) ideas like caches, packets and ACID transactions appear inside Paper 2 (Programming) code?',
+        hint: 'Every software decision sits on top of physical memory, networks and algorithmic complexity.',
+      },
+    ],
+  },
+  ...UNIT_THINK,
+  ...SECTION_THINK,
+};
+
+// Serialise unit/section metadata for client-side sidebar & ring rendering
+const syllabusMeta = UNITS.map((u) => ({
+  code: u.code,
+  title: u.title,
+  theme: u.theme,
+  hlOnly: !!u.hlOnly,
+  sections: u.sections.map((s) => ({ code: s.code, title: s.title, hl: !!s.hl })),
+}));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content="Dynamic IB DP Computer Science (2027) practice arena: 20 randomized question variants per subtopic across Easy to Nightmare difficulties, with instant grading and markschemes." />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="theme-color" content="#1A0F2E" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/lab/galaxy.jpg" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('tb-theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch {}
+    </script>
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content="Become a CS Monster: 500 parameterized IB DP Computer Science problems across all 25 subtopics." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body class="tb cm-body">
+    <a href="#cm-main" class="tb-skip">Skip to questions</a>
+
+    <header class="tb-tabs">
+      <nav aria-label="Textbook">
+        <ul>
+          {TEXTBOOK_TABS.map((t) => (
+            <li>
+              <a href={t.href} class:list={['tb-tab', { 'is-active': t.key === 'monster' }]} aria-current={t.key === 'monster' ? 'page' : undefined}>
+                <span class="max-lg:hidden">{t.long}</span>
+                <span class="lg:hidden">{t.short}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="tb-theme-slot">
+        <ThemeToggle />
+      </div>
+    </header>
+
+    <div class="cm-frame">
+      <aside class="cm-sidebar" aria-label="Monster topics">
+        <div class="cm-sidebar-head">
+          <h1>Become a CS Monster</h1>
+          <p class="cm-sidebar-sub">Practice Problems · Dynamic Pool</p>
+          <span class="cm-total-pill" id="cm-total-pill">0 / 500 mastered</span>
+        </div>
+        <nav class="cm-topics" id="cm-topics" aria-label="Units and subtopics"></nav>
+      </aside>
+
+      <main id="cm-main" class="cm-main">
+        <div class="cm-filters" role="region" aria-label="Question filters">
+          <select id="cm-filter-status" class="cm-select" aria-label="Filter by status">
+            <option value="all">All Status</option>
+            <option value="incomplete">Incomplete</option>
+            <option value="completed">Completed</option>
+          </select>
+          <select id="cm-filter-paper" class="cm-select" aria-label="Filter by paper">
+            <option value="all">All Papers</option>
+            <option value="Paper 1">Paper 1 (Theme A)</option>
+            <option value="Paper 2">Paper 2 (Theme B)</option>
+          </select>
+          <select id="cm-filter-level" class="cm-select" aria-label="Filter by level">
+            <option value="all">All Levels</option>
+            <option value="SL">SL</option>
+            <option value="HL">HL</option>
+          </select>
+          <select id="cm-filter-diff" class="cm-select" aria-label="Filter by difficulty">
+            <option value="all">All Difficulties</option>
+            <option value="easy">Easy (1/5)</option>
+            <option value="medium">Medium (2/5)</option>
+            <option value="hard">Hard (3/5)</option>
+            <option value="brutal">Brutal (4/5)</option>
+            <option value="nightmare">Nightmare (5/5)</option>
+          </select>
+          <div class="cm-lang-seg" role="group" aria-label="Code language">
+            <button type="button" data-cm-lang="python" aria-pressed="true">Python</button>
+            <button type="button" data-cm-lang="java" aria-pressed="false">Java</button>
+          </div>
+          <button type="button" id="cm-toggle-pool" class="cm-action-pill is-subtle" hidden>Show all</button>
+          <button type="button" id="cm-reroll" class="cm-action-pill">↻ New Variants</button>
+        </div>
+
+        <div class="cm-status-banner">
+          <h2 class="cm-status-title" id="cm-heading">Loading question pool…</h2>
+          <p class="cm-status-meta" id="cm-meta"></p>
+        </div>
+
+        <div class="cm-questions" id="cm-questions" aria-live="polite">
+          <div class="cm-empty">Preparing 500 parameterized question templates…</div>
+        </div>
+      </main>
+    </div>
+
+    <aside class="tb-rail" data-rail aria-label="Think About It">
+      <button type="button" class="tb-rail-tab" aria-expanded="false" aria-controls="tb-rail-panel" data-rail-toggle>
+        <span class="tb-rail-text">Think About It</span>
+        <span class="tb-rail-arrow" aria-hidden="true">←</span>
+      </button>
+      <div id="tb-rail-panel" class="tb-rail-panel" hidden>
+        <div class="tb-rail-head">
+          <div>
+            <p class="tb-rail-title">Think About It</p>
+            <p class="tb-rail-kind">Conceptual Questions</p>
+          </div>
+          <button type="button" class="tb-rail-close" aria-label="Close Think About It" data-rail-close>✕</button>
+        </div>
+        {Object.entries(allThink).map(([key, group], idx) => (
+          <div data-cm-think={key} hidden={idx !== 0}>
+            <p class="tb-rail-sub">{group.title}</p>
+            <ul class="tb-rail-list is-cards">
+              {group.items.map((item) => (
+                <li class="tb-rail-card">
+                  <p class="tb-rail-qnum">{item.label}</p>
+                  <p class="tb-rail-qtext" set:html={richText(item.text)} />
+                  <p class="tb-rail-hint"><strong>Hint:</strong> <span set:html={richText(item.hint)} /></p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p class="tb-rail-foot">Hints update automatically with the topic you pick.</p>
+      </div>
+    </aside>
+
+    <script id="cm-syllabus" type="application/json" set:html={JSON.stringify(syllabusMeta)} />
+    <script>
+      import '../../scripts/monster.ts';
+    </script>
+  </body>
+</html>

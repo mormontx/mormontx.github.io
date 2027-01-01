@@ -252,7 +252,7 @@ const rates = [0.03, 0.1, 0.3, 1, 3];
       ctx.strokeRect(orect.x + 0.75, orect.y + 0.75, orect.w - 1.5, orect.h - 1.5);
       tiles.push({ rect: orect, j: -1 });
       // Inputs.
-      ctx.font = 'italic 17px "Crimson Pro Variable", Georgia, serif';
+      ctx.font = 'italic 16px "OpenDyslexic", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ['x₁', 'x₂'].forEach((label, i) => {
@@ -266,7 +266,7 @@ const rates = [0.03, 0.1, 0.3, 1, 3];
         ctx.fillStyle = LAB.ink;
         ctx.fillText(label, ix, inputs[i] + 1);
       });
-      ctx.font = '500 10px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.font = '700 9.5px "OpenDyslexic", sans-serif';
       ctx.fillStyle = LAB.mute;
       ctx.fillText('OUTPUT', ox, Math.min(h - 8, oy + o / 2 + 12));
     };

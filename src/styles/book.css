@@ -12,11 +12,11 @@
 }
 .bk-section {
   padding-block: 0.4rem;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
 }
 .bk-topic {
   padding-block: 0.28rem;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
 }
 .bk-topic .tb-side-num {
   min-width: 1.1rem;
@@ -249,7 +249,7 @@ body.sl-only .bk-sl-note {
 .bk-md h3 {
   margin-top: 1.9rem;
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   line-height: 1.3;
   color: #1a0f2e;
 }
@@ -393,10 +393,14 @@ body.sl-only .bk-sl-note {
   height: auto;
   margin-inline: auto;
 }
-.bk-diagram text,
+.bk-diagram text {
+  font-family: var(--tb-serif);
+  font-size: 9.5px;
+  fill: #1a0f2e;
+}
 .wg-svg text {
   font-family: var(--tb-serif);
-  font-size: 14px;
+  font-size: 11.5px;
   fill: #1a0f2e;
 }
 .bk-diagram .is-first {
@@ -414,7 +418,7 @@ body.sl-only .bk-sl-note {
 }
 .bk-diagram .dg-list text {
   font-family: var(--tb-mono);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
 }
 .dg-round rect {
@@ -511,10 +515,10 @@ body.sl-only .bk-sl-note {
 }
 .wg-svg .mono {
   font-family: var(--tb-mono);
-  font-size: 12px;
+  font-size: 11px;
 }
 .wg-svg .small {
-  font-size: 11.5px;
+  font-size: 10.5px;
   fill: #6b5f7d;
 }
 .wg-svg .neon {
@@ -759,4 +763,182 @@ textarea.wg-input {
   .bk-turn {
     display: none !important;
   }
+}
+
+/* ---------- Dark Mode ---------- */
+
+html.dark .bk-nav ol ol {
+  border-left-color: #332e40;
+}
+html.dark .bk-level {
+  border-color: #3b2d52;
+  background: #181a1b;
+  color: #d6d2cd;
+}
+html.dark .bk-menu {
+  background: #181a1b;
+  border-color: #3b2d52;
+}
+html.dark .bk-unit-card {
+  background: #181a1b;
+}
+html.dark .bk-unit-code,
+html.dark .bk-open-code {
+  background: #160d29;
+  border: 1px solid #2e1d52;
+}
+html.dark .bk-unit-body strong,
+html.dark .bk-md strong,
+html.dark .bk-md h3,
+html.dark .bk-table .tb-table td:first-child,
+html.dark .bk-marks {
+  color: #ece9e4;
+}
+html.dark .bk-unit-hours,
+html.dark .bk-crumb,
+html.dark .bk-turn span,
+html.dark .wg-legend,
+html.dark .wg-bit {
+  color: #a39bb0;
+}
+html.dark .bk-contents a:hover {
+  background: #232629;
+}
+html.dark .bk-md a:not([class]),
+html.dark .bk-terms a:not([class]),
+html.dark .bk-ref,
+html.dark .bk-practice > ol > li::before {
+  color: #b380ff;
+}
+html.dark .bk-ref {
+  border-color: #463366;
+}
+html.dark .bk-ref:hover {
+  background: #271d3a;
+}
+html.dark .bk-md :not(pre) > code,
+html.dark .bk-practice code,
+html.dark .bk-terms code,
+html.dark .tb-lede code {
+  background: #271d3a;
+  color: #e2d1ff;
+}
+html.dark .bk-code-tabs button {
+  background: #252131;
+  color: #c4bad8;
+}
+html.dark .bk-code-tabs button[aria-pressed='true'] {
+  background: #120921;
+  color: #39ff14;
+}
+html.dark .bk-practice summary,
+html.dark .bk-terms dt {
+  color: #7ee7a6;
+}
+html.dark .bk-practice details[open] ul {
+  background: #132117;
+  border-color: #1f6f3d;
+}
+html.dark .bk-find input,
+html.dark .wg-input {
+  background: #1f1e26;
+  border-color: #453563;
+  color: #ece9e4;
+}
+html.dark .bk-turn a {
+  background: #1b1a20;
+  border-color: #35274d;
+}
+html.dark .wg-bit button,
+html.dark .wg-cell {
+  background: #1f1e26;
+  border-color: #4c3b6e;
+  color: #ece9e4;
+}
+html.dark .wg-cell.is-now {
+  background: #31204a;
+  border-color: #a855f7;
+}
+html.dark .wg-table th,
+html.dark .wg-table td {
+  border-color: #322946;
+}
+html.dark .wg-table tr.is-on td,
+html.dark .wg-table td.is-on {
+  background: #133820;
+  color: #86efac;
+}
+html.dark .wg-table td.is-bad {
+  background: #2d1b46;
+  color: #e9d5ff;
+}
+
+/* SVG diagrams & interactive widgets in Dark Mode */
+html.dark .bk-diagram text,
+html.dark .wg-svg text {
+  fill: #eae6f3;
+}
+html.dark .wg-svg .small,
+html.dark .bk-diagram .dg-label text,
+html.dark .bk-diagram .dg-note {
+  fill: #b5acc7;
+}
+html.dark .wg-svg .neon,
+html.dark .bk-diagram .dg-night .is-first {
+  fill: #39ff14;
+}
+html.dark .dg-plain rect,
+html.dark .dg-list rect {
+  fill: #211f2a;
+  stroke: #5a4680;
+}
+html.dark .dg-round rect {
+  fill: #1b1a22;
+  stroke: #9d6bff;
+}
+html.dark .dg-green rect {
+  fill: #133820;
+  stroke: #22c55e;
+}
+html.dark .dg-label rect {
+  fill: #181a1b;
+}
+html.dark .dg-line {
+  stroke: #9587c4;
+}
+html.dark .dg-head {
+  fill: #9587c4;
+}
+html.dark .wg-svg [fill='#fff'],
+html.dark .wg-svg [fill='#ffffff'],
+html.dark .wg-svg [fill='#fcfaff'],
+html.dark .wg-svg [fill='#faf8fe'],
+html.dark .wg-svg [fill='#faf7ff'] {
+  fill: #211f2a;
+}
+html.dark .wg-svg [fill='#f3e8ff'] {
+  fill: #2e1e47;
+}
+html.dark .wg-svg [fill='#dcfce7'],
+html.dark .wg-svg [fill='#bbf7d0'] {
+  fill: #133820;
+}
+html.dark .wg-svg [fill='#fef3c7'] {
+  fill: #42280a;
+}
+html.dark .wg-svg [fill='#d8b4fe'] {
+  fill: #4c1d95;
+}
+html.dark .wg-svg rect[fill='#39ff14'],
+html.dark .wg-svg circle[fill='#39ff14'],
+html.dark .wg-svg polygon[fill='#39ff14'] {
+  fill: #166534;
+  stroke: #39ff14;
+}
+html.dark .wg-svg [stroke='#fff'],
+html.dark .wg-svg [stroke='#eee7f8'],
+html.dark .wg-svg [stroke='#e2d6f2'],
+html.dark .wg-svg [stroke='#e8dff5'],
+html.dark .wg-svg [stroke='#f3eef9'] {
+  stroke: #3c3352;
 }

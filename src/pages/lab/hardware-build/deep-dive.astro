@@ -4,14 +4,13 @@
  * cycle, with editable matrices, both systolic dataflows and a scaling
  * explorer. It keeps its own wide layout and styles, apart from LabLayout.
  */
-import '@fontsource-variable/crimson-pro/wght.css';
-import '@fontsource-variable/crimson-pro/wght-italic.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/600.css';
-import '@fontsource/ibm-plex-mono/700.css';
+import '@fontsource/opendyslexic/400.css';
+import '@fontsource/opendyslexic/400-italic.css';
+import '@fontsource/opendyslexic/700.css';
+import '@fontsource/opendyslexic/700-italic.css';
 import '../../../styles/deep-dive.css';
 import { site } from '../../../data/site';
+import ThemeToggle from '../../../components/ThemeToggle.astro';
 
 const title = `Deeper Dive: Matrix Operations · ${site.siteTitle}`;
 const description = 'Further reading for Lab 01, part 2: a conventional processor and a systolic array side by side, cycle by cycle, with your own matrices and the scaling up to 256 × 256.';
@@ -28,6 +27,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonicalURL} />
     <meta name="theme-color" content="#1A0F2E" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('tb-theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch {}
+    </script>
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -40,6 +44,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
   <nav class="textbook-topbar" aria-label="Lab Navigation">
     <a href="#sim-stage" class="topbar-tab active" data-tab="sim">Lab · Systolic Arrays</a>
     <a href="#deep-dive" class="topbar-tab" data-tab="concepts">Concepts &amp; Scaling</a>
+    <div class="dd-theme-slot"><ThemeToggle /></div>
   </nav>
 
   <!-- COSMIC PURPLE NEBULA BANNER (exact galaxy.jpg from mormontx.github.io) -->

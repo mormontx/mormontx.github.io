@@ -36,6 +36,14 @@ export const THEMES = {
   B: 'Computational thinking and problem-solving',
 } as const;
 
+export const TEXTBOOK_TABS = [
+  { key: 'cover', href: '/textbook/', long: 'Digital Textbook', short: 'Book' },
+  { key: 'A', href: '/textbook/a1/', long: 'Theme A · Concepts', short: 'Theme A' },
+  { key: 'B', href: '/textbook/b1/', long: 'Theme B · Problem-solving', short: 'Theme B' },
+  { key: 'glossary', href: '/textbook/glossary/', long: 'Glossary', short: 'Glossary' },
+  { key: 'monster', href: '/textbook/monster/', long: 'Computer Science Monster', short: 'CS Monster' },
+];
+
 const t = (code: string, term: string, title: string, hl = false): Topic => ({ code, term, title, hl });
 
 export const UNITS: Unit[] = [

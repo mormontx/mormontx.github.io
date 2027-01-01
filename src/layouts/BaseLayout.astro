@@ -26,6 +26,11 @@ const ogImageURL = new URL('/og.png', Astro.site);
     <link rel="canonical" href={canonicalURL} />
     <meta name="theme-color" content="#F9F8F6" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('tb-theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch {}
+    </script>
 
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />

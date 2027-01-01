@@ -30,6 +30,8 @@ export default defineConfig({
             ) {
               return 'vendor-react';
             }
+            // The Monster question bank lives only on /textbook/monster/.
+            if (id.includes('/src/textbook/monster/')) return 'monster-bank';
             // The textbook's figures are small: one file for all of them, except
             // the SQL one, which brings SQLite with it.
             if (id.includes('/src/textbook/') && !id.includes('/widgets/sql.')) return 'textbook-figures';

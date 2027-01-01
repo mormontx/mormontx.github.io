@@ -1,10 +1,11 @@
 ---
 import TextbookLayout from '../../layouts/TextbookLayout.astro';
 import { SECTIONS, THEMES, TOPICS, UNITS, unitHref } from '../../data/textbook';
+import { COVER_THINK } from '../../data/think-bank';
 const units = (theme: 'A' | 'B') => UNITS.filter((u) => u.theme === theme);
 ---
 
-<TextbookLayout title="Digital Textbook" description="A digital textbook for IB DP Computer Science, first assessment 2027: every topic at standard and higher level, with live figures and code in Python and Java." active="cover">
+<TextbookLayout title="Digital Textbook" description="A digital textbook for IB DP Computer Science, first assessment 2027: every topic at standard and higher level, with live figures and code in Python and Java." active="cover" think={COVER_THINK}>
   <header class="bk-cover">
     <p class="bk-cover-kicker">IB Diploma Programme · first assessment 2027</p>
     <h1>Computer Science</h1>

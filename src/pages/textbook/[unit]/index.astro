@@ -1,6 +1,7 @@
 ---
 import TextbookLayout from '../../../layouts/TextbookLayout.astro';
 import { sectionHref, slug, THEMES, topicHref, UNITS, unitHref } from '../../../data/textbook';
+import { UNIT_THINK } from '../../../data/think-bank';
 
 export function getStaticPaths() {
   return UNITS.map((u, i) => ({ params: { unit: slug(u.code) }, props: { i } }));
@@ -15,7 +16,7 @@ const spec = [
 ];
 ---
 
-<TextbookLayout title={`${u.code} ${u.title}`} description={u.blurb} active={u.theme} unit={u.code}>
+<TextbookLayout title={`${u.code} ${u.title}`} description={u.blurb} active={u.theme} unit={u.code} think={{ [u.code]: UNIT_THINK[u.code] }}>
   <header class="bk-open">
     <p class="bk-open-code" aria-hidden="true">{u.code}</p>
     <div>

@@ -3,7 +3,7 @@
    that the figure scripts inject is styled too. */
 
 .lab-mono {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
 }
 
 /* ---------- controls ---------- */
@@ -26,7 +26,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
-  font-family: 'Crimson Pro Variable', Georgia, serif;
+  font-family: 'OpenDyslexic', sans-serif;
   font-weight: 700;
   font-size: 0.78rem;
   line-height: 1.1rem;
@@ -36,7 +36,7 @@
 }
 
 .lab-field-head output {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   font-size: 0.8125rem;
   letter-spacing: 0;
@@ -115,7 +115,7 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%237E22CE' d='M3.2 5.2 8 10l4.8-4.8 1.05 1.05L8 12.1 2.15 6.25z'/%3E%3C/svg%3E")
     no-repeat right 0.55rem center / 0.75rem;
   padding: 0.4rem 1.9rem 0.4rem 0.65rem;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 0.8125rem;
   color: #1a0f2e;
   cursor: pointer;
@@ -154,7 +154,7 @@
 .lab-seg span {
   display: block;
   padding: 0.35rem 0.6rem;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 0.75rem;
   letter-spacing: 0.03em;
   color: #6b5f7d;
@@ -193,7 +193,7 @@
   border-radius: 6px;
   background: linear-gradient(135deg, #c8a2c8 0%, #9a7a9a 100%);
   padding: 0.5rem 0.95rem;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   font-size: 0.72rem;
   line-height: 1rem;
@@ -244,7 +244,7 @@
 }
 
 .lab-readouts dt {
-  font-family: 'Crimson Pro Variable', Georgia, serif;
+  font-family: 'OpenDyslexic', sans-serif;
   font-weight: 700;
   font-size: 0.75rem;
   line-height: 1.1rem;
@@ -255,7 +255,7 @@
 
 .lab-readouts dd {
   margin-top: 0.2rem;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 0.9375rem;
   color: #1a0f2e;
   font-variant-numeric: tabular-nums;
@@ -267,7 +267,7 @@
 }
 
 .lab-eq {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 0.875rem;
   line-height: 1.75;
   color: #1a0f2e;
@@ -285,7 +285,7 @@
 }
 
 .lab-note {
-  font-family: 'Crimson Pro Variable', Georgia, serif;
+  font-family: 'OpenDyslexic', sans-serif;
   font-style: italic;
   font-size: 1.06rem;
   line-height: 1.55;
@@ -312,7 +312,7 @@
 }
 
 .lab-tick {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 11px;
   fill: #6b5f7d;
   font-variant-numeric: tabular-nums;
@@ -342,7 +342,7 @@
   border-radius: 6px;
   box-shadow: 0 0 12px rgba(57, 255, 20, 0.35);
   padding: 0.35rem 0.6rem;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 0.75rem;
   line-height: 1.45;
   white-space: pre;
@@ -361,7 +361,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.1rem;
-  font-family: 'Crimson Pro Variable', Georgia, serif;
+  font-family: 'OpenDyslexic', sans-serif;
   font-weight: 700;
   font-size: 0.75rem;
   letter-spacing: 0.07em;
@@ -432,30 +432,30 @@
   fill: #1a0f2e;
 }
 .node-val {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 13px;
   fill: #1a0f2e;
   font-variant-numeric: tabular-nums;
 }
 .node-name {
-  font-family: 'Crimson Pro Variable', Georgia, serif;
+  font-family: 'OpenDyslexic', sans-serif;
   font-style: italic;
   font-size: 19px;
   fill: #1a0f2e;
 }
 .node-sigma {
-  font-family: 'Crimson Pro Variable', Georgia, serif;
+  font-family: 'OpenDyslexic', sans-serif;
   font-weight: 600;
   font-size: 26px;
   fill: #e0d0ff;
 }
 .node-small {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 11px;
   fill: #c8a2c8;
 }
 .node-wlabel {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 13px;
   fill: #1a0f2e;
   paint-order: stroke;
@@ -467,7 +467,7 @@
   fill: #7e22ce;
 }
 .node-state {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.14em;
   fill: #6b5f7d;
@@ -504,7 +504,7 @@
 .lab-table {
   width: 100%;
   border-collapse: collapse;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
@@ -543,7 +543,7 @@
 }
 
 .lab-log {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 0.75rem;
   line-height: 1.6;
   color: #1a0f2e;
@@ -581,7 +581,7 @@
 .lab-code pre {
   overflow-x: auto;
   padding: 1rem 1.1rem;
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 0.8125rem;
   line-height: 1.65;
   color: #e0d0ff;
@@ -613,7 +613,7 @@
 }
 
 .lab-code-head .meta {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: none;
@@ -668,7 +668,7 @@
   stroke-width: 2;
 }
 .hw-label {
-  font-family: 'Crimson Pro Variable', Georgia, serif;
+  font-family: 'OpenDyslexic', sans-serif;
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.08em;
@@ -679,12 +679,12 @@
   fill: #39ff14;
 }
 .hw-note {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 10.5px;
   fill: #6b5f7d;
 }
 .hw-mname {
-  font-family: 'Crimson Pro Variable', Georgia, serif;
+  font-family: 'OpenDyslexic', sans-serif;
   font-style: italic;
   font-size: 15px;
   fill: #1a0f2e;
@@ -703,13 +703,13 @@
   stroke-width: 2.5;
 }
 .hw-val {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 14px;
   fill: #1a0f2e;
   font-variant-numeric: tabular-nums;
 }
 .hw-count {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   font-size: 9.5px;
   fill: #7e22ce;
@@ -730,13 +730,13 @@
   stroke-width: 1.5;
 }
 .hw-reg-val {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   font-size: 16px;
   fill: #39ff14;
 }
 .hw-reg-name {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 10.5px;
   fill: #c8a2c8;
 }
@@ -750,13 +750,13 @@
   stroke: #39ff14;
 }
 .hw-alu-sym {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   font-size: 16px;
   fill: #e0d0ff;
 }
 .hw-reg-tag {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 9.5px;
   letter-spacing: 0.02em;
   fill: #c8a2c8;
@@ -765,7 +765,7 @@
   fill: #8b7fb8;
 }
 .hw-status {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 11px;
   letter-spacing: 0.04em;
   fill: #c8a2c8;
@@ -779,7 +779,7 @@
   stroke-width: 1.5;
 }
 .hw-packet-val {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 600;
   font-size: 13px;
   fill: #0a0014;
@@ -816,18 +816,18 @@
   stroke-width: 1.5;
 }
 .hw-tok-val {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   font-size: 12.5px;
   fill: #1a0f2e;
 }
 .hw-times {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 12px;
   fill: #39ff14;
 }
 .hw-acc {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   font-size: 15px;
   fill: #e0d0ff;
@@ -838,7 +838,7 @@
   font-weight: 400;
 }
 .hw-cycle {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-weight: 500;
   font-size: 34px;
   fill: #1a0f2e;
@@ -885,7 +885,7 @@
   fill: #16a34a;
 }
 .hw-end {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 11px;
   fill: #1a0f2e;
 }
@@ -1051,7 +1051,7 @@
   fill: #7e22ce;
 }
 .wk-text {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'OpenDyslexic', ui-monospace, monospace;
   font-size: 11px;
   fill: #1a0f2e;
 }
@@ -1074,4 +1074,75 @@
   .wk-cases label:last-child span {
     border-bottom: 0;
   }
+}
+
+/* ---------- Dark Mode ---------- */
+
+html.dark .lab-field-head,
+html.dark .lab-readouts dt {
+  color: #7ee7a6;
+}
+html.dark .lab-field-head output,
+html.dark .lab-readouts dd,
+html.dark .lab-eq {
+  color: #ece9e4;
+}
+html.dark .lab-select {
+  background-color: #1f1e26;
+  border-color: #4c3b6e;
+  color: #ece9e4;
+}
+html.dark .lab-seg {
+  border-color: #453563;
+}
+html.dark .lab-seg span {
+  color: #bfb5d0;
+  border-right-color: #3a2d52;
+}
+html.dark .lab-seg label:hover span {
+  color: #ece9e4;
+  background: #29223a;
+}
+html.dark .lab-range::-webkit-slider-runnable-track,
+html.dark .lab-range::-moz-range-track {
+  background: #302642;
+}
+html.dark .lab-readouts {
+  border-top-color: #2e2a3b;
+}
+html.dark .lab-eq strong {
+  color: #b380ff;
+}
+html.dark .lab-eq .is-dim,
+html.dark .lab-note,
+html.dark .lab-key {
+  color: #a39bb0;
+}
+html.dark .lab-note strong {
+  color: #ece9e4;
+}
+html.dark .lab-canvas {
+  background: #1e1d24;
+  outline-color: #35274d;
+}
+html.dark .lab-table th {
+  color: #7ee7a6;
+  border-bottom-color: #1f6f3d;
+}
+html.dark .lab-table td,
+html.dark .lab-log,
+html.dark .lab-log li:first-child {
+  color: #ece9e4;
+  border-bottom-color: #2e2a3b;
+}
+html.dark .lab-log li:not(:first-child) {
+  color: #a39bb0;
+  border-bottom-color: #2e2a3b;
+}
+html.dark .tb-rule {
+  background: #132117;
+}
+html.dark .tb-work-plot {
+  background: #1e1d24;
+  border-color: #35274d;
 }

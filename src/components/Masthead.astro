@@ -1,5 +1,6 @@
 ---
 import { site, navLinks } from '../data/site';
+import ThemeToggle from './ThemeToggle.astro';
 
 const pathname = Astro.url.pathname;
 const links = navLinks.map((link) => ({
@@ -13,7 +14,10 @@ const links = navLinks.map((link) => ({
     <p class="meta">
       <span class="text-accent">[01]</span> {site.siteTitle}
     </p>
-    <p class="meta">{site.name} / {site.studio}</p>
+    <div class="flex items-center gap-3">
+      <p class="meta">{site.name} / {site.studio}</p>
+      <ThemeToggle />
+    </div>
   </div>
 
   <nav class="shell" aria-label="Primary">

@@ -11,9 +11,10 @@ export default {
         accent: '#A85D6B',
       },
       fontFamily: {
-        display: ['"Fraunces Variable"', 'Georgia', 'serif'],
-        serif: ['"Newsreader Variable"', 'Georgia', 'serif'],
-        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+        display: ['"OpenDyslexic"', 'sans-serif'],
+        serif: ['"OpenDyslexic"', 'sans-serif'],
+        sans: ['"OpenDyslexic"', 'sans-serif'],
+        mono: ['"OpenDyslexic"', 'ui-monospace', 'monospace'],
       },
       fontSize: {
         meta: ['0.6875rem', { lineHeight: '1rem', letterSpacing: '0.14em' }],

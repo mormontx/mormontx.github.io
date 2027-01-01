@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import TextbookLayout from '../../layouts/TextbookLayout.astro';
 import { inline } from '../../lib/inline';
 import { sectionHref } from '../../data/textbook';
+import { GLOSSARY_THINK } from '../../data/think-bank';
 
 const entries = await getCollection('textbook');
 const terms = entries
@@ -10,7 +11,7 @@ const terms = entries
   .sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }) || a.section.localeCompare(b.section));
 ---
 
-<TextbookLayout title="Glossary" description="Every key term in the textbook, with the section it comes from." active="glossary">
+<TextbookLayout title="Glossary" description="Every key term in the textbook, with the section it comes from." active="glossary" think={GLOSSARY_THINK}>
   <header>
     <span class="tb-pill">Glossary</span>
     <h1 class="tb-h1">Words to know</h1>

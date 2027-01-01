@@ -5,8 +5,9 @@
  * its sections, and the open section to its topics.
  */
 import '../styles/book.css';
-import LabLayout, { type Tab, type ThinkGroup } from './LabLayout.astro';
+import LabLayout, { type ThinkGroup } from './LabLayout.astro';
 import BookNav from '../components/textbook/BookNav.astro';
+import { TEXTBOOK_TABS } from '../data/textbook';
 
 interface Props {
   title: string;
@@ -18,13 +19,7 @@ interface Props {
   think?: Record<string, ThinkGroup>;
 }
 const { title, description, active, unit, section, think } = Astro.props;
-
-const tabs: Tab[] = [
-  { key: 'cover', href: '/textbook/', long: 'Digital Textbook', short: 'Book' },
-  { key: 'A', href: '/textbook/a1/', long: 'Theme A · Concepts', short: 'Theme A' },
-  { key: 'B', href: '/textbook/b1/', long: 'Theme B · Problem-solving', short: 'Theme B' },
-  { key: 'glossary', href: '/textbook/glossary/', long: 'Glossary', short: 'Glossary' },
-];
+const tabs = TEXTBOOK_TABS;
 ---
 
 <LabLayout

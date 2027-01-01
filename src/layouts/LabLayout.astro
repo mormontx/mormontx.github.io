@@ -6,12 +6,11 @@
  * The rest of the portfolio keeps its paper-and-ink BaseLayout.
  */
 import '../styles/global.css';
-import '@fontsource-variable/crimson-pro/wght.css';
-import '@fontsource-variable/crimson-pro/wght-italic.css';
 import '../styles/textbook.css';
 import '../styles/lab.css';
 import { site } from '../data/site';
 import { richText } from '../lib/richtext';
+import ThemeToggle from '../components/ThemeToggle.astro';
 
 export interface NavItem {
   href: string;
@@ -26,7 +25,7 @@ export interface NavItem {
 
 export interface ThinkGroup {
   title: string;
-  items: { label: string; text: string }[];
+  items: { label: string; text: string; hint?: string }[];
 }
 
 export interface Tab {
@@ -50,6 +49,10 @@ interface Props {
   related?: NavItem[];
   /** Questions for the rail, keyed by section id. */
   think?: Record<string, ThinkGroup>;
+  /** Subtitle under "Think About It" header, e.g. "Conceptual Questions". */
+  thinkSubtitle?: string;
+  /** Default panel open on wide screens. */
+  thinkDefaultOpen?: boolean;
   footNote?: string;
 }
 
@@ -57,7 +60,9 @@ const labTabs: Tab[] = [
   { key: 'lab', href: '/lab/a4-neural-networks/', long: 'Lab 01 · Neural Networks', short: 'Neural Networks' },
   { key: 'index', href: '/lab/', long: 'All Labs', short: 'All Labs' },
 ];
-const { title, description = site.description, active, tabs = labTabs, sideTitle, sideSub, navTopic, nav = [], related = [], think, footNote = 'Every simulation runs in your browser and is seeded: same settings, same result.' } = Astro.props;
+const { title, description = site.description, active, tabs = labTabs, sideTitle, sideSub, navTopic, nav = [], related = [], think, thinkSubtitle = 'Conceptual Questions', thinkDefaultOpen = false, footNote = 'Every simulation runs in your browser and is seeded: same settings, same result.' } = Astro.props;
+const thinkEntries = think ? Object.entries(think) : [];
+const hasHints = thinkEntries.some(([, g]) => g.items.some((q) => !!q.hint));
 
 const fullTitle = `${title} · ${site.siteTitle}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -76,6 +81,11 @@ const ogImageURL = new URL('/og.png', Astro.site);
     <meta name="theme-color" content="#1A0F2E" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="image" href="/lab/galaxy.jpg" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('tb-theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch {}
+    </script>
 
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -98,14 +108,17 @@ const ogImageURL = new URL('/og.png', Astro.site);
             tabs.map((t) => (
               <li>
                 <a href={t.href} class:list={['tb-tab', { 'is-active': t.key === active }]} aria-current={t.key === active ? 'page' : undefined}>
-                  <span class="max-sm:hidden">{t.long}</span>
-                  <span class="sm:hidden">{t.short}</span>
+                  <span class="max-lg:hidden">{t.long}</span>
+                  <span class="lg:hidden">{t.short}</span>
                 </a>
               </li>
             ))
           }
         </ul>
       </nav>
+      <div class="tb-theme-slot">
+        <ThemeToggle />
+      </div>
     </header>
 
     <div class="tb-banner lg:hidden" aria-hidden="true">
@@ -173,25 +186,36 @@ const ogImageURL = new URL('/og.png', Astro.site);
 
     {
       think && (
-        <aside class="tb-rail" data-rail aria-label="Think About It">
+        <aside class="tb-rail" data-rail data-default-open={thinkDefaultOpen ? '1' : '0'} aria-label="Think About It">
           <button type="button" class="tb-rail-tab" aria-expanded="false" aria-controls="tb-rail-panel" data-rail-toggle>
             <span class="tb-rail-text">Think About It</span>
             <span class="tb-rail-arrow" aria-hidden="true">←</span>
           </button>
           <div id="tb-rail-panel" class="tb-rail-panel" hidden>
             <div class="tb-rail-head">
-              <p class="tb-rail-title">Think About It</p>
-              <button type="button" class="tb-rail-close" aria-label="Close Think About It" data-rail-close>→</button>
+              <div>
+                <p class="tb-rail-title">Think About It</p>
+                {hasHints && <p class="tb-rail-kind">{thinkSubtitle}</p>}
+              </div>
+              <button type="button" class="tb-rail-close" aria-label="Close Think About It" data-rail-close>✕</button>
             </div>
-            {Object.entries(think).map(([id, g]) => (
-              <div data-think-for={id} hidden>
+            {thinkEntries.map(([id, g], idx) => (
+              <div data-think-for={id} hidden={idx !== 0}>
                 <p class="tb-rail-sub">{g.title}</p>
-                <ul class="tb-rail-list">
-                  {g.items.map((q) => (
-                    <li class="tb-q">
-                      <strong class="tb-q-label">{q.label}.</strong> <span set:html={richText(q.text)} />
-                    </li>
-                  ))}
+                <ul class:list={['tb-rail-list', { 'is-cards': hasHints }]}>
+                  {g.items.map((q) =>
+                    q.hint ? (
+                      <li class="tb-rail-card">
+                        <p class="tb-rail-qnum">{q.label}</p>
+                        <p class="tb-rail-qtext" set:html={richText(q.text)} />
+                        <p class="tb-rail-hint"><strong>Hint:</strong> <span set:html={richText(q.hint)} /></p>
+                      </li>
+                    ) : (
+                      <li class="tb-q">
+                        <strong class="tb-q-label">{q.label}.</strong> <span set:html={richText(q.text)} />
+                      </li>
+                    ),
+                  )}
                 </ul>
               </div>
             ))}
@@ -256,13 +280,28 @@ const ogImageURL = new URL('/og.png', Astro.site);
         const toggle = rail.querySelector<HTMLButtonElement>('[data-rail-toggle]')!;
         const panel = rail.querySelector<HTMLElement>('#tb-rail-panel')!;
         const close = rail.querySelector<HTMLButtonElement>('[data-rail-close]')!;
-        const set = (open: boolean) => {
+        const set = (open: boolean, moveFocus = true) => {
           rail.classList.toggle('is-open', open);
+          document.body.classList.toggle('has-rail-open', open);
           toggle.setAttribute('aria-expanded', String(open));
           toggle.hidden = open;
           panel.hidden = !open;
-          (open ? close : toggle).focus({ preventScroll: true });
+          try {
+            localStorage.setItem('tb-rail-open', open ? '1' : '0');
+          } catch {
+            /* ignore storage errors */
+          }
+          if (moveFocus) (open ? close : toggle).focus({ preventScroll: true });
         };
+        let saved: string | null = null;
+        try {
+          saved = localStorage.getItem('tb-rail-open');
+        } catch {
+          saved = null;
+        }
+        const startOpen =
+          window.innerWidth >= 1440 && (saved === '1' || (saved === null && rail.dataset.defaultOpen === '1'));
+        if (startOpen) set(true, false);
         toggle.addEventListener('click', () => set(true));
         close.addEventListener('click', () => set(false));
         rail.addEventListener('keydown', (e) => {

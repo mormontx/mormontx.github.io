@@ -24,9 +24,9 @@
   --border-bright: #cdb8e8;
 
   /* Signature Textbook Typography */
-  --font-serif: "Crimson Pro Variable", "Crimson Pro", "Iowan Old Style", Georgia, "Palatino Linotype", Palatino, Cambria, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: "OpenDyslexic", sans-serif;
+  --font-sans: "OpenDyslexic", sans-serif;
+  --font-mono: "OpenDyslexic", ui-monospace, monospace;
 
   /* Inks */
   --text-primary: #1a0f2e;
@@ -115,7 +115,7 @@ code {
    ========================================= */
 .textbook-topbar {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 56px;
   width: 100%;
   height: 56px;
   background: linear-gradient(180deg, #1a0f2e, #0f0820);
@@ -124,6 +124,29 @@ code {
   position: sticky;
   top: 0;
   z-index: 50;
+}
+
+.dd-theme-slot {
+  display: grid;
+  place-items: center;
+  border-left: 1px solid #2d144d;
+}
+
+.dd-theme-slot .tb-theme-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(57, 255, 20, 0.45);
+  background: rgba(57, 255, 20, 0.08);
+  color: var(--tb-neon);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.dd-theme-slot .tb-theme-btn:hover {
+  background: rgba(57, 255, 20, 0.18);
+  border-color: var(--tb-neon);
 }
 
 .topbar-tab {
@@ -2296,4 +2319,43 @@ textarea:focus-visible,
 
 .lesson-section .tb-table-wrap {
   overflow-x: auto;
+}
+
+/* Dark Mode for Deep Dive */
+html.dark {
+  color-scheme: dark;
+  --bg-page: #181a1b;
+  --bg-canvas: #181a1b;
+  --bg-card: #1b1a20;
+  --bg-lilac: #211f2a;
+  --bg-lilac-deep: #2a2438;
+  --bg-elevated: #211f2a;
+  --bg-subtle: #1e1d24;
+  --border: #35274d;
+  --border-bright: #4c3b6e;
+  --text-primary: #ece9e4;
+  --text-secondary: #cfcac3;
+  --text-muted: #a39bb0;
+  --toxic-bg: #113820;
+  --toxic-border: #1f6f3d;
+  --toxic-text: #7ee7a6;
+  --color-a-dim: #2e1e47;
+  --color-b-dim: #1e2545;
+  --color-c-dim: #133820;
+  --color-bus-dim: #292c10;
+  --color-hop-dim: #133820;
+}
+html.dark .dd-theme-slot .tb-icon-moon {
+  display: none;
+}
+html.dark .dd-theme-slot .tb-icon-sun {
+  display: block;
+}
+.dd-theme-slot .tb-icon-sun {
+  display: none;
+}
+html.dark code {
+  background: #271d3a;
+  border-color: #453563;
+  color: #e2d1ff;
 }

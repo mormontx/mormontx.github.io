@@ -175,7 +175,7 @@ export function drawLabel(
 ): void {
   const { ctx } = s;
   ctx.save();
-  ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.font = '700 10.5px "OpenDyslexic", sans-serif';
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.lineWidth = 3;

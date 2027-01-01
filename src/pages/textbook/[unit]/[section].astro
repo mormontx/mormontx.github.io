@@ -13,6 +13,7 @@ import Practice from '../../../components/textbook/Practice.astro';
 import Tex from '../../../components/lab/Tex.astro';
 import { inline } from '../../../lib/inline';
 import { SECTIONS, sectionHref, slug, unitHref } from '../../../data/textbook';
+import { buildSectionThink } from '../../../data/think-bank';
 
 export async function getStaticPaths() {
   const entries = await getCollection('textbook');
@@ -28,13 +29,7 @@ const prev = SECTIONS[i - 1];
 const next = SECTIONS[i + 1];
 const { Content } = await render(entry);
 
-const think = Object.fromEntries(
-  s.topics.map((t) => {
-    const q = entry.data.think[t.code];
-    if (!q) throw new Error(`${s.code}: no think question for ${t.code}`);
-    return [slug(t.code), { title: `${t.code} · ${t.title}`, items: [{ label: 'Think', text: q }] }];
-  }),
-);
+const think = buildSectionThink(s.code, s.topics, entry.data.think);
 ---
 
 <TextbookLayout title={`${s.code} ${s.title}`} description={entry.data.intro} active={s.unit.theme} unit={s.unit.code} section={s.code} think={think}>

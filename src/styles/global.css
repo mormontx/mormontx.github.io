@@ -1,7 +1,7 @@
-@import '@fontsource-variable/fraunces';
-@import '@fontsource-variable/newsreader';
-@import '@fontsource/ibm-plex-mono/400.css';
-@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/opendyslexic/400.css';
+@import '@fontsource/opendyslexic/400-italic.css';
+@import '@fontsource/opendyslexic/700.css';
+@import '@fontsource/opendyslexic/700-italic.css';
 
 @tailwind base;
 @tailwind components;
@@ -14,7 +14,7 @@
 
   body {
     @apply bg-paper text-ink font-serif antialiased;
-    font-size: 1.125rem;
+    font-size: 1rem;
     line-height: 1.7;
   }
 
@@ -266,7 +266,7 @@
     block-size: 0;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+    @media (prefers-reduced-motion: no-preference) {
     .blueprint-summary::before {
       transition: rotate 0.2s ease;
     }
@@ -277,4 +277,80 @@
       transition-behavior: allow-discrete;
     }
   }
+}
+
+/* Global theme toggle button (also styled in textbook.css for .tb pages) */
+.tb-theme-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(168, 93, 107, 0.45);
+  background: rgba(168, 93, 107, 0.08);
+  color: #1a1a1a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.tb-theme-btn:hover {
+  background: rgba(168, 93, 107, 0.18);
+  border-color: #a85d6b;
+}
+.tb-icon-sun {
+  display: none;
+}
+html.dark .tb-icon-moon {
+  display: none;
+}
+html.dark .tb-icon-sun {
+  display: block;
+}
+
+/* Site-wide Dark Mode for portfolio pages (non-.tb) */
+html.dark {
+  color-scheme: dark;
+}
+html.dark body:not(.tb) {
+  background: #181a1b;
+  color: #ece9e4;
+}
+html.dark body:not(.tb) .bg-paper {
+  background-color: #181a1b;
+}
+html.dark body:not(.tb) .plate {
+  background-color: #1f1e26;
+  border-color: #352f42;
+}
+html.dark body:not(.tb) .text-ink {
+  color: #ece9e4;
+}
+html.dark body:not(.tb) .text-ink\/85 {
+  color: rgba(236, 233, 228, 0.86);
+}
+html.dark body:not(.tb) .text-mute {
+  color: #a39bb0;
+}
+html.dark body:not(.tb) .border-hairline {
+  border-color: #2f2b3a;
+}
+html.dark body:not(.tb) .tb-theme-btn {
+  border-color: rgba(57, 255, 20, 0.45);
+  background: rgba(57, 255, 20, 0.1);
+  color: #39ff14;
+}
+html.dark body:not(.tb) .md-content em,
+html.dark body:not(.tb) .md-content strong,
+html.dark body:not(.tb) .md-content h2,
+html.dark body:not(.tb) .md-content h3 {
+  color: #ece9e4;
+}
+html.dark body:not(.tb) * {
+  scrollbar-color: #4b3f63 #181a1b;
+}
+html.dark body:not(.tb) *::-webkit-scrollbar-track {
+  background: #181a1b;
+}
+html.dark body:not(.tb) *::-webkit-scrollbar-thumb {
+  background-color: #4b3f63;
+  border-color: #181a1b;
 }
